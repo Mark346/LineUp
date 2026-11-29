@@ -274,6 +274,8 @@
   .lvnum{width:24px;height:24px;flex:0 0 auto;border-radius:50%;background:var(--acc2);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
   .lvtx{flex:1 1 auto;min-width:0;font-size:14px}
   .lvtx b{font-weight:900;color:var(--ok)}
+  .lvtx b.kies{color:var(--ytxt);font-weight:900}
+  .lvrw .lvtx b.kies + small{color:var(--ytxt)}
   .lvtx b.uit{color:var(--red)}
   .lvtx b.dim{color:var(--muted)}
   .lvtx small{display:block;font-size:11px;color:var(--muted);font-weight:600}
@@ -2927,22 +2929,35 @@ function liveOpCard(m, times, cur, last){
   return `<div class="card lvcard">${tabs}${straks ? onder + veld : veld + onder}</div>
     ${knoppen ? `<div class="livectl stick">${cnt}${knoppen}</div>` : ''}${ctrl}`;
 }
+// spelers die bij een andere wissel gepland staan mag je hier ook kiezen: zet ze terug in het veld
+function lvPool(m, cur, steps, k){
+  const work = workLineup(m, cur, steps, k), start = m.segments[cur] || [];
+  steps.forEach((q, j) => { if (j >= k || q.skip || q.ok || !q.outId) return;
+    const i = start.indexOf(q.outId); if (i >= 0) work[i] = q.outId; });
+  return work;
+}
 // één regel in Straks: wie erin komt voor wie, met de knop Andere
 function lvRow(m, lv, k, up){
   const cur = lv.b, steps = lv.steps, s = steps[k], pos = matchPositions(m);
   const open = lv.open === k;
   const work = workLineup(m, cur, steps, k);
-  const taken = steps.map((q, j) => j !== k && !q.skip ? q.outId : null).filter(Boolean);
-  const slot = s.outId ? work.indexOf(s.outId) : -1;
+  const pool = lvPool(m, cur, steps, k);
+  // al uitgevoerde wissels liggen vast; geplande wissels mag je overnemen
+  const vast = steps.map((q, j) => j !== k && !q.skip && q.ok ? q.outId : null).filter(Boolean);
+  const bezet = {}; steps.forEach((q, j) => { if (j !== k && !q.skip && !q.ok && q.outId) bezet[q.outId] = j; });
+  const slot = s.outId ? pool.indexOf(s.outId) : -1;
   const plekNaam = slot >= 0 ? (pos[slot].line === 'K' ? 'keeper' : (POS_NAMES[pos[slot].code] || pos[slot].code)) : '';
-  const sub = s.skip || !s.outId ? 'blijft op de bank' : `${esc(plekNaam)} · ${s.outId === s.planned ? 'gepland' : 'aangepast'}`;
+  const sub = s.skip ? 'blijft op de bank'
+    : !s.outId ? (s.need ? 'kies wie eruit gaat' : 'blijft op de bank')
+    : `${esc(plekNaam)} · ${s.outId === s.planned ? 'gepland' : 'aangepast'}`;
   let pillen = '';
   if (open){
-    const pslot = s.planned ? work.indexOf(s.planned) : -1;
-    const pi = s.planned && pslot >= 0 && isIn(m, s.planned) && !taken.includes(s.planned)
-      ? [{id: s.planned, lab: pshort(player(s.planned)) + ' · gepland' + (pos[pslot].line === 'K' ? ' · dan keept ' + pshort(player(s.inId)) : '')}] : [];
-    const cs = outCands(m, work, steps, k, up, lv.more).filter(x => !taken.includes(x.id) && x.id !== s.planned)
-      .slice(0, lv.more ? 99 : 3).map(x => ({id: x.id, lab: pshort(player(x.id)) + (x.keeper ? ' · dan keept ' + pshort(player(s.inId)) : '')}));
+    const nm = x => pshort(player(x)) + (bezet[x] != null ? ` · nu bij wissel ${bezet[x] + 1}` : '');
+    const pslot = s.planned ? pool.indexOf(s.planned) : -1;
+    const pi = s.planned && pslot >= 0 && isIn(m, s.planned) && !vast.includes(s.planned)
+      ? [{id: s.planned, lab: nm(s.planned) + ' · gepland' + (pos[pslot].line === 'K' ? ' · dan keept ' + pshort(player(s.inId)) : '')}] : [];
+    const cs = outCands(m, pool, steps, k, up, lv.more).filter(x => !vast.includes(x.id) && x.id !== s.planned)
+      .slice(0, lv.more ? 99 : 3).map(x => ({id: x.id, lab: nm(x.id) + (x.keeper ? ' · dan keept ' + pshort(player(s.inId)) : '')}));
     const opts = [...pi, ...cs];
     pillen = `<div class="lvpills">
       ${opts.map(o => `<button class="lvpill ${!s.skip && s.outId === o.id ? 'on' : ''}" data-act="lvPick" data-i="${k}" data-id="${esc(o.id)}">${esc(o.lab)}</button>`).join('')}
@@ -2953,19 +2968,24 @@ function lvRow(m, lv, k, up){
   return `<div class="lvrw ${open ? 'open' : ''} ${s.ok ? 'af' : ''}">
     <div class="lvrh">
       <span class="lvnum">${k + 1}</span>
-      <span class="lvtx"><b>${esc(pshort(player(s.inId)))}</b> erin voor <b class="${s.skip || !s.outId ? 'dim' : 'uit'}">${s.skip || !s.outId ? 'niemand' : esc(pshort(player(s.outId)))}</b><small>${sub}</small></span>
+      <span class="lvtx"><b>${esc(pshort(player(s.inId)))}</b> erin voor <b class="${s.outId && !s.skip ? 'uit' : !s.skip && s.need ? 'kies' : 'dim'}">${s.skip || !s.outId ? (!s.skip && s.need ? 'nog kiezen' : 'niemand') : esc(pshort(player(s.outId)))}</b><small>${sub}</small></span>
       ${s.skip || !s.outId ? '' : `<button class="lvok ${s.ok ? 'on' : ''}" data-act="lvDone" data-i="${k}" aria-pressed="${!!s.ok}">✓ ${s.ok ? 'Gedaan' : 'Doen'}</button>`}
       <button class="lvand" data-act="lvOpen" data-i="${k}">${open ? 'Sluit' : 'Andere'}</button>
     </div>${pillen}</div>`;
 }
-// een keuze in een eerdere wissel kan de gekozen speler van een latere wissel weghalen
-function lvNormalize(m, lv){
-  const cur = lv.b;
-  for (let k = 0; k < lv.steps.length; k++){
-    const w = workLineup(m, cur, lv.steps, k), s = lv.steps[k];
-    if (s.outId && (w.indexOf(s.outId) < 0 || !isIn(m, s.outId))) s.outId = null;
-    const taken = lv.steps.map((q, j) => j !== k && !q.skip ? q.outId : null).filter(Boolean);
-    if (s.outId && taken.includes(s.outId)) s.outId = null;
+// twee wissels kunnen niet dezelfde speler eruit halen: de regel waar je net op tikte wint,
+// de andere blijft staan maar wordt leeg zodat je daar iemand anders kiest
+function lvNormalize(m, lv, keep){
+  const cur = lv.b, steps = lv.steps;
+  const rang = i => steps[i].ok ? 0 : i === keep ? 1 : 2;
+  const volgorde = steps.map((q, i) => i).sort((a, b) => (rang(a) - rang(b)) || (a - b));
+  const zit = {};
+  volgorde.forEach(i => { const s = steps[i];
+    if (s.skip || !s.outId) return;
+    if (zit[s.outId] != null){ s.outId = null; s.need = true; } else zit[s.outId] = i; });
+  for (let k = 0; k < steps.length; k++){
+    const w = workLineup(m, cur, steps, k), s = steps[k];
+    if (s.outId && (w.indexOf(s.outId) < 0 || !isIn(m, s.outId))){ s.outId = null; s.need = true; }
   }
 }
 // de wissels van Straks vastleggen en het volgende blok starten
@@ -4662,12 +4682,15 @@ document.addEventListener('click', async e => {
       lv.open = lv.open === k ? null : k; lv.more = false; render(); } break; }
     case 'lvMore': { const lv = ui.lv; if (lv){ lvStop(); lv.more = true; render(); } break; }
     case 'lvPick': { const lv = ui.lv; if (lv){ lvStop();
-      const st = lv.steps[+el.dataset.i]; if (st){ st.outId = id; st.skip = false; st.ok = false; }
-      lvNormalize(m, lv); lv.open = null; lv.more = false; flipPrep(); render(); } break; }
+      const k = +el.dataset.i, st = lv.steps[k]; if (st){ st.outId = id; st.skip = false; st.ok = false; st.need = false; }
+      lvNormalize(m, lv, k);
+      const leeg = lv.steps.findIndex((q, j) => j !== k && q.need && !q.skip && !q.outId);
+      lv.open = leeg >= 0 ? leeg : null; lv.more = false; flipPrep(); render(); } break; }
     case 'lvSkip': { const lv = ui.lv; if (lv){ lvStop();
       const st = lv.steps[+el.dataset.i];
-      if (st){ st.skip = !st.skip; st.ok = false; if (!st.skip && !st.outId) st.outId = st.planned; }
-      lvNormalize(m, lv); lv.open = null; lv.more = false; flipPrep(); render(); } break; }
+      const kk = +el.dataset.i;
+      if (st){ st.skip = !st.skip; st.ok = false; st.need = false; if (!st.skip && !st.outId) st.outId = st.planned; }
+      lvNormalize(m, lv, kk); lv.open = null; lv.more = false; flipPrep(); render(); } break; }
     case 'lvMid': lvStop(); await midSubPick(m); break;
     case 'lvGo': lvStop(); await lvConfirm(m, (m.cur || 0) + 1); break;
     case 'regenRest': generate(m, false, ui.seg + 1); m.edited = true; commit(); toast('De rest van de wedstrijd is opnieuw eerlijk verdeeld'); break;
@@ -6798,7 +6821,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-11-27.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-11-29.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
