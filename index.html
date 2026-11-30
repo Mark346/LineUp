@@ -36,7 +36,7 @@
   body{--soft:color-mix(in srgb,var(--acc) 16%,transparent)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:16px}
-  body{background:var(--bg2),var(--bg);background-attachment:fixed;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body{background:var(--bg2),var(--bg);min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   h1,h2,.mt,.bigscore,.tile b,.brand .app{font-family:var(--disp);letter-spacing:-.02em}
   a{color:var(--acc)}
   select,input,textarea{font:inherit;color:var(--txt);background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;outline:none;transition:border-color .15s, box-shadow .15s}
@@ -196,7 +196,7 @@
   .bench.grid3 .benchp .bd{display:none}
   .bench.grid3 .benchp i{font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
   .bench.grid3 .benchp.low i{color:var(--outc)}
-  .livectl.stick{position:fixed;left:14px;right:14px;max-width:520px;margin:0 auto;bottom:calc(16px + env(safe-area-inset-bottom));z-index:35;display:flex;flex-direction:column;gap:8px;padding-right:62px}
+  .livectl.stick{position:fixed;left:14px;right:14px;max-width:520px;margin:0 auto;bottom:calc(16px + env(safe-area-inset-bottom));z-index:35;display:flex;flex-direction:column;gap:8px;padding-right:62px;transform:translateZ(0);will-change:transform;backface-visibility:hidden}
   body:not(.hashelp) .livectl.stick{padding-right:0}
   body.livenow .livectl.stick{padding-right:0}
   .step.vast{border:0;background:none;padding:0;justify-content:center}
@@ -219,11 +219,11 @@
   .wizhead .wizb{border:0;background:none;font:inherit;font-weight:800;font-size:14px;color:var(--acc2);cursor:pointer;min-height:44px;padding:0 6px 0 0;flex:0 0 auto}
   .wizhead .wizt{min-width:0}
   .lvbtns .sec{background:var(--solid);color:var(--txt);border:1.5px solid var(--line);font-size:13.5px;font-weight:800;line-height:1.15;min-height:56px}
-  .livectl .btn.sec{background:var(--solid);color:var(--txt);border:1.5px solid var(--line);font-weight:800;box-shadow:0 4px 14px rgba(12,61,31,.12)}
+  .livectl .btn.sec{background:var(--acc2);color:#fff;border:0;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3)}
   .midsub{margin:-4px 0 8px;font-size:12.5px}
   .livectl.stick .btn{box-shadow:0 8px 24px rgba(0,0,0,.3)}
   .livectl .prim{min-height:56px;font-size:17px;font-weight:900}
-  .livectl .sec{min-height:48px;font-weight:800}
+  .livectl .sec{min-height:54px;font-size:16px;font-weight:900}
   .livectl .tiny{min-height:44px;border:0;background:none;color:var(--muted);font-size:13px;font-weight:700;text-decoration:underline}
   .modal.sheetup{align-items:flex-end;padding:0}
   .modal.sheetup>.box{max-width:520px;border-radius:24px 24px 0 0;max-height:92vh;padding:12px 18px calc(20px + env(safe-area-inset-bottom));animation:sheetup .22s ease-out}
@@ -2804,17 +2804,17 @@ function liveOpCard(m, times, cur, last){
     : (!straks && !einde)
     ? `<div class="lvna"><small>NA DIT ${esc(blockWord(m)).toUpperCase()}</small><span>${toB == null ? 'Dit is het laatste ' + esc(blockWord(m)) + '.' : (actief.length ? `${actief.length} wissel${actief.length === 1 ? '' : 's'} · tik ze aan bij Straks` : 'geen wissels gepland')}</span></div>`
     : einde ? ''
-    : `<div class="lvna"><small>TIK OP EEN KAARTJE</small><span>${actief.length ? 'Bevestigen of iemand anders kiezen.' : 'Geen wissels gepland: iedereen blijft staan.'}</span></div>`;
+    : `<div class="lvna"><small>TIK OP EEN KAARTJE</small><span>${actief.length ? 'Bevestigen of aanpassen.' : 'Geen wissels gepland.'}</span></div>`;
 
   const cnt = '';
   const ctrl = '';
   const knoppen = viewB != null
     ? `<button class="btn pri full prim" data-act="lvTab" data-v="nu">‹ Terug naar ${esc(blockLabel(m, cur))}</button>`
     : (!straks && !einde)
-    ? `<button class="btn sec full" data-act="lvMid">Tussendoor wisselen</button>`
+    ? `<button class="btn sec full" data-act="lvMid">⇄ Tussendoor wisselen</button>`
     : einde
     ? `<button class="btn pri full prim" data-act="phase" data-v="post">Wedstrijd afsluiten</button>`
-    : `<button class="btn pri full prim" data-act="lvGo">✓ ${actief.length ? `Bevestig ${actief.length} wissel${actief.length === 1 ? '' : 's'} · start ${esc(blockLabel(m, toB))}` : `Start ${esc(blockLabel(m, toB))} zonder wissels`}</button>`;
+    : `<button class="btn pri full prim" data-act="lvGo">✓ ${actief.length ? 'Wissels klaar, naar volgend blok' : 'Geen wissels, naar volgend blok'}</button>`;
 
   return `<div class="card lvcard">${tabs}${straks ? onder + veld : veld + onder}</div>
     ${knoppen ? `<div class="livectl stick">${cnt}${knoppen}</div>` : ''}${ctrl}`;
@@ -6703,7 +6703,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-11-30.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-11-30.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
