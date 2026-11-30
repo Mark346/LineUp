@@ -266,46 +266,36 @@
   .lvna{display:flex;align-items:center;gap:8px;padding:6px 4px 2px}
   .lvna small{font-size:11px;font-weight:900;letter-spacing:.5px;color:var(--muted);white-space:nowrap}
   .lvna span{flex:1 1 auto;font-size:13px;font-weight:700}
-  .lvrows{display:flex;flex-direction:column;gap:6px;padding-top:8px}
-  .lvcard .lvrows + .pitch{margin-top:10px}
-  .lvrw{border-radius:12px;background:var(--surf2);border:1.5px solid transparent}
-  .lvrw.open{background:color-mix(in srgb,var(--acc2) 12%,transparent);border-color:var(--acc2)}
-  .lvrh{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 10px}
-  .lvnum{width:24px;height:24px;flex:0 0 auto;border-radius:50%;background:var(--acc2);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
-  .lvtx{flex:1 1 auto;min-width:0;font-size:14px}
-  .lvtx b{font-weight:900;color:var(--ok)}
-  .lvtx b.kies{color:var(--ytxt);font-weight:900}
-  .lvrw .lvtx b.kies + small{color:var(--ytxt)}
-  .lvtx b.uit{color:var(--red)}
-  .lvtx b.dim{color:var(--muted)}
-  .lvtx small{display:block;font-size:11px;color:var(--muted);font-weight:600}
-  .lvok{min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--solid);
-    color:var(--muted);font:inherit;font-size:13px;font-weight:900;cursor:pointer;flex:0 0 auto}
-  .lvok.on{border-color:var(--inc);background:color-mix(in srgb,var(--inc) 16%,transparent);color:var(--ok)}
-  .lvrw.af .lvtx{opacity:.7}
-  .lvand{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--acc2);background:var(--solid);color:var(--acc2);font:inherit;font-size:13px;font-weight:900;cursor:pointer;flex:0 0 auto}
-  .lvpills{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px}
-  .lvpill{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--solid);color:var(--txt);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .lvpills{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 2px}
+  .lvpills.big{gap:8px}
+  .lvpill{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--solid);color:var(--txt);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
   .lvpill.on{border:2px solid var(--acc2);background:color-mix(in srgb,var(--acc2) 14%,transparent)}
   .lvpill.alt{border-style:dashed;color:var(--acc2);font-weight:800}
   .lvpill.geen{color:var(--muted)}
-  /* wissel voor wissel laten zien */
-  .pitch.lvp .pl.dim{opacity:.38;filter:saturate(.5);transition:opacity .3s}
-  .pitch.lvp .pl.act{z-index:9}
-  .pitch.lvp .pl .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;opacity:0;pointer-events:none}
-  .pitch.lvp .pl.pulseout .dot::after{border:3px solid var(--outc);animation:lvpuls 820ms ease-out infinite}
-  .pitch.lvp .pl.pulsein .dot::after{border:3px solid var(--inc);animation:lvpuls 820ms ease-out infinite}
-  @keyframes lvpuls{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
-  .lvarrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;opacity:0;transition:opacity .25s}
-  .lvarrow.on{opacity:1}
-  .lvarrow path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
-  .lvarrow.on path{animation:lvteken .5s ease forwards}
-  @keyframes lvteken{to{stroke-dashoffset:0}}
-  .lvarrow polygon{fill:#fff;opacity:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-  .lvarrow.on polygon{animation:lvkom .25s ease .4s forwards}
-  @keyframes lvkom{to{opacity:1}}
-  .lvrw.af{opacity:.6}
-  .lvrw.af .lvnum{background:var(--inc)}
+  .subq{margin:0 0 2px;font-size:20px;line-height:1.25}
+  .subqs{margin:0 0 14px;font-size:13px}
+  /* wisselbord-kaartjes op het veld */
+  .pitch.lvp .pl.vaag{opacity:.45}
+  .pitch.lvp .pl.vaag .dot{box-shadow:none}
+  .subc{position:absolute;transform:translate(-50%,-50%);width:var(--cw);box-sizing:border-box;z-index:7;
+    background:#161716;border:2px solid #f5d547;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35);
+    padding:6px 5px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-height:44px;justify-content:center;
+    font-family:Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  .subc.af{border-color:#4f8a5f;opacity:.75}
+  .subc span{display:flex;align-items:baseline;gap:3px;line-height:1.1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .subc b{font-size:9px;line-height:1;flex:none}
+  .subc i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .subc .sin{color:#7ee2a0;font-size:calc(var(--tf) * .95);font-weight:900}
+  .subc .sout{color:#ffb37a;font-size:calc(var(--tf) * .88);font-weight:800}
+  .bkpils{position:absolute;left:6px;right:6px;top:20px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+  .bkp{min-height:30px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--solid);
+    color:var(--txt);font:inherit;font-size:calc(var(--tf) * .92);font-weight:800;cursor:pointer;max-width:100%;
+    overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .bkp.uit{border-color:#e08a3c;color:#b4601a;background:color-mix(in srgb,#e08a3c 12%,var(--solid))}
+  .bkp.done{border-color:var(--inc);color:var(--ok);background:color-mix(in srgb,var(--inc) 12%,var(--solid))}
+  .bkp.kies{border-color:var(--ybd);color:var(--ytxt);background:var(--ybg)}
+  .bkp.stay{color:var(--muted)}
+  .bkp[disabled]{cursor:default}
   /* ---- wissel voor wissel ---- */
   .wizhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
   .wizhead small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
@@ -2149,18 +2139,6 @@ function renderHeader(){
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const abn = document.getElementById('admBtn'); if (abn) abn.classList.toggle('on', ui.tab === 'beheer');
 }
-// bolletjes laten meeschuiven als de opstelling verandert (FLIP)
-let flipSnap = null;
-function flipPrep(){ flipSnap = {}; try { app.querySelectorAll('[data-pid]').forEach(el => flipSnap[el.dataset.pid] = el.getBoundingClientRect()); } catch(e){ flipSnap = null; } }
-function flipRun(){
-  const prev = flipSnap; flipSnap = null; if (!prev) return;
-  app.querySelectorAll('[data-pid]').forEach(el => {
-    const o = prev[el.dataset.pid]; if (!o) return;
-    const r = el.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top;
-    if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
-    try { el.animate([{transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`}, {transform: 'translate(-50%,-50%)'}], {duration: 650, easing: 'ease'}); } catch(e){}
-  });
-}
 function render(){
   if (typeof WIE_ID !== 'undefined' && WIE_ID){ renderWie(); return; }
   if (typeof SURVEY_ID !== 'undefined' && SURVEY_ID){ renderSurvey(); return; }
@@ -2177,8 +2155,6 @@ function render(){
   let ban = ''; try { ban = loginBanner() + (watching ? '' : (ui.matchId ? '' : joinReqCard())); } catch(e){}
   if (watching && ui.tab === 'beheer') ui.tab = 'matches';
   app.innerHTML = iconize(ban + ({matches: ui.matchId ? viewMatch : (ui.tourId ? viewTour : viewMatches), stats: viewStats, settings: viewSettings, beheer: viewBeheer}[ui.tab] || viewMatches)());
-  try { flipRun(); } catch(e){}
-  try { lvMaybeStart(); } catch(e){}
   try { tmSync(); } catch(e){}
   try { const t = app.querySelector('.lvtabs .on'), st = t && t.parentNode;
     if (st && st.scrollWidth > st.clientWidth + 4) st.scrollLeft = Math.max(0, t.offsetLeft - (st.clientWidth - t.offsetWidth) / 2); } catch(e){}
@@ -2653,7 +2629,9 @@ function lvGet(m, cur, to){
   return ui.lv;
 }
 // het veld met de reservestrook eronder; elk bolletje heeft data-pid zodat het meeschuift
-function lvPitch(m, lu, bench, mark, lab, rowOf, tap){
+function lvPitch(m, lu, bench, mark, lab, rowOf, tap, opt){
+  opt = opt || {};
+  const kaart = opt.cards || null, pil = opt.pills || null;
   const pos = matchPositions(m);
   const size = pos.length <= 7 ? 'lg' : pos.length <= 9 ? 'md' : 'sm';
   // de bolletjes worden zo groot als er naast elkaar past; elke linie krijgt een eigen rij
@@ -2675,7 +2653,10 @@ function lvPitch(m, lu, bench, mark, lab, rowOf, tap){
   const cols = Math.max(1, Math.min(Math.floor(350 / tw), bench.length));
   const rows = Math.max(1, Math.ceil(bench.length / cols));
   const bh = Math.round(tokenH * .85 + 14);
-  const H = G + 22 + rows * bh;
+  const pcols = pil ? Math.max(1, Math.min(3, pil.length)) : 1;
+  const prows = pil ? Math.max(1, Math.ceil(pil.length / pcols)) : 0;
+  const pih = Math.round(tf * 2.5 + 20);
+  const H = G + 22 + (pil ? 6 + prows * pih : rows * bh);
   const topF = y => (tokenH / 2 + 10 + ys.indexOf(Math.round(y)) * rowH) / H * 100;
   const topB = r => (G + 22 + bh / 2 + r * bh) / H * 100;
   const vars = `--tw:${tw}px;--td:${td}px;--tf:${tf}px;--tm:${tm}px`;
@@ -2689,12 +2670,41 @@ function lvPitch(m, lu, bench, mark, lab, rowOf, tap){
       <div class="nm">${esc(pshort(p))}</div>
       <div class="pmin">${esc(lab[id] || '')}</div></div>`;
   };
+  // wisselbord-kaartjes: per linie naast elkaar passend maken en niet over elkaar heen
+  const kx = {};
+  if (kaart){
+    const perLijn = {};
+    Object.keys(kaart).forEach(i => { const y = Math.round(pos[i].y); (perLijn[y] = perLijn[y] || []).push(+i); });
+    Object.values(perLijn).forEach(idx => {
+      const cw = Math.max(52, Math.min(92, (350 - 8) / idx.length - 4));
+      idx.sort((a, b) => pos[a].x - pos[b].x);
+      const xs = idx.map(i => pos[i].x / 100 * 350);
+      const lo = cw / 2 + 3, hi = 350 - cw / 2 - 3;
+      for (let j = 0; j < xs.length; j++) xs[j] = Math.max(j ? xs[j - 1] + cw + 4 : lo, xs[j]);
+      for (let j = xs.length - 1; j >= 0; j--) xs[j] = Math.min(j < xs.length - 1 ? xs[j + 1] - cw - 4 : hi, xs[j]);
+      idx.forEach((i, j) => kx[i] = {x: Math.max(lo, Math.min(hi, xs[j])) / 350 * 100, w: Math.round(cw)});
+    });
+  }
+  const kcard = (i, top) => {
+    const c = kaart[i], inP = player(c.inId), uitP = player(c.outId), g = kx[i];
+    const plek = pos[i].line === 'K' ? 'keeper' : (POS_NAMES[pos[i].code] || pos[i].code);
+    return `<div class="subc${c.ok ? ' af' : ''}" style="left:${g.x}%;top:${top}%;--cw:${g.w}px"
+      data-act="lvCard" data-i="${c.k}" role="button" tabindex="0"
+      aria-label="${esc(pname(c.inId))} erin voor ${esc(pname(c.outId))}, ${esc(plek)}${c.ok ? ', gedaan' : ''}">
+      <span class="sin"><b aria-hidden="true">▲</b>${esc(pshort(inP))}<i>erin</i></span>
+      <span class="sout"><b aria-hidden="true">▼</b>${esc(pshort(uitP))}<i>eruit</i></span></div>`;
+  };
   const veld = pos.map((p, i) => {
     const id = lu[i];
+    if (kaart && kaart[i]) return kcard(i, topF(p.y));
     if (!id) return `<div class="pl emptyp" style="left:${p.x}%;top:${topF(p.y)}%"><div class="dot">${p.line === 'K' ? '🧤' : esc(p.code)}</div><div class="nm">—</div><div class="pmin">leeg</div></div>`;
-    return tok(id, p.x, topF(p.y), p.line === 'K' ? ' k' : '', i);
+    return tok(id, p.x, topF(p.y), (p.line === 'K' ? ' k' : '') + (kaart ? ' vaag' : ''), i);
   }).join('');
   const bank = bench.map((id, i) => tok(id, ((i % cols) + .5) / cols * 100, topB(Math.floor(i / cols)), ' bch', null)).join('');
+  if (pil) return `<div class="pitch ${size} livebig lvp kaartjes" style="aspect-ratio:350/${H};--g:${(G / H * 100).toFixed(2)}%;${vars}">
+    <div class="ln mid"></div><div class="ln circ"></div><div class="ln box t"></div><div class="ln box b"></div>
+    <div class="lvbank" style="height:${((H - G) / H * 100).toFixed(2)}%"><small>NAAR DE BANK</small>
+      <div class="bkpils">${pil.map(q => `<button class="bkp ${q.cls}"${q.k != null ? ` data-act="lvCard" data-i="${q.k}"` : ' disabled'}>${esc(q.txt)}</button>`).join('')}</div></div>${veld}</div>`;
   if (!bench.length) return `<div class="pitch ${size} livebig lvp" style="aspect-ratio:350/${H};--g:${(G / H * 100).toFixed(2)}%;${vars}">
     <div class="ln mid"></div><div class="ln circ"></div><div class="ln box t"></div><div class="ln box b"></div>
     <div class="lvbank" style="height:${((H - G) / H * 100).toFixed(2)}%"><small>GEEN RESERVES</small></div>${veld}</div>`;
@@ -2704,140 +2714,6 @@ function lvPitch(m, lu, bench, mark, lab, rowOf, tap){
     <div class="lvbank" style="height:${((H - G) / H * 100).toFixed(2)}%"><small>RESERVES</small></div>
     ${veld}${bank}
   </div>`;
-}
-// ---- wissel voor wissel laten zien, net zolang tot de wissels gedaan zijn ----
-let lvBusy = false, lvHalt = false;
-const lvSleep = ms => new Promise(r => setTimeout(r, ms));
-// wacht in stukjes, zodat we meteen kunnen stoppen als er iets anders gebeurt
-async function lvPauze(ms){
-  for (let over = ms; over > 0; over -= 50){ if (lvHalt) throw new Error('stop'); await lvSleep(Math.min(50, over)); }
-  if (lvHalt) throw new Error('stop');
-}
-// pijl van de invaller naar de speler die eruit gaat
-function lvArrow(pitchEl, a, b, aan){
-  let sv = pitchEl.querySelector('.lvarrow');
-  if (!aan){ if (sv) sv.classList.remove('on'); return; }
-  if (!sv){
-    sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    sv.setAttribute('class', 'lvarrow'); sv.setAttribute('viewBox', '0 0 350 485'); sv.setAttribute('aria-hidden', 'true');
-    sv.innerHTML = '<path></path><polygon></polygon>';
-    pitchEl.appendChild(sv);
-  }
-  const p = pitchEl.getBoundingClientRect();
-  const mid = el => { const r = el.getBoundingClientRect();
-    return {x: (r.left + r.width / 2 - p.left) / p.width * 350, y: (r.top + r.height / 2 - p.top) / p.height * 485}; };
-  const A = mid(a), B = mid(b), len0 = Math.hypot(B.x - A.x, B.y - A.y) || 1, inzet = 30 / len0;
-  const ax = A.x + (B.x - A.x) * inzet, ay = A.y + (B.y - A.y) * inzet;
-  const bx = B.x - (B.x - A.x) * inzet, by = B.y - (B.y - A.y) * inzet;
-  const pad = sv.querySelector('path'), punt = sv.querySelector('polygon');
-  pad.setAttribute('d', `M ${ax} ${ay} L ${bx} ${by}`);
-  pad.style.setProperty('--len', pad.getTotalLength());
-  const h = Math.atan2(by - ay, bx - ax), L = 13, W = 7;
-  const hoek = (t, o) => `${(bx - Math.cos(h) * t + Math.cos(h + Math.PI / 2) * o).toFixed(1)},${(by - Math.sin(h) * t + Math.sin(h + Math.PI / 2) * o).toFixed(1)}`;
-  punt.setAttribute('points', `${bx.toFixed(1)},${by.toFixed(1)} ${hoek(L, W)} ${hoek(L, -W)}`);
-  sv.classList.remove('on'); void sv.offsetWidth; sv.classList.add('on');
-}
-// één speler in een boogje naar een nieuwe plek
-function lvMove(pitchEl, el, naar, dur, bocht){
-  const p = pitchEl.getBoundingClientRect();
-  const vanX = parseFloat(el.style.left) / 100 * p.width, vanY = parseFloat(el.style.top) / 100 * p.height;
-  const dx = parseFloat(naar.left) / 100 * p.width - vanX, dy = parseFloat(naar.top) / 100 * p.height - vanY;
-  const mx = dx / 2 + bocht, my = dy / 2 - Math.abs(dy) * .08;
-  const a = el.animate([
-    {transform: 'translate(-50%,-50%) translate(0px,0px) scale(1)'},
-    {transform: `translate(-50%,-50%) translate(${mx}px,${my}px) scale(1.14)`, offset: .5},
-    {transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(1)`}
-  ], {duration: dur, easing: 'cubic-bezier(.42,0,.26,1)', fill: 'forwards'});
-  return (a.finished || Promise.resolve()).then(() => {
-    try { a.cancel(); } catch(e){}
-    el.style.left = naar.left; el.style.top = naar.top;
-  }).catch(() => {});
-}
-// de opstelling met een stel wissels al uitgevoerd
-function lvApply(m, cur, gedaan, up){
-  const lu = (m.segments[cur] || []).slice(), bench = lvBench(m, cur, up);
-  (gedaan || []).forEach(st => {
-    if (!st || st.skip || !st.outId || !st.inId) return;
-    const i = lu.indexOf(st.outId); if (i < 0) return;
-    lu[i] = st.inId;
-    const j = bench.indexOf(st.inId); if (j >= 0) bench[j] = st.outId;
-  });
-  return {lu, bench};
-}
-// het veld opnieuw tekenen met die stand van zaken
-function lvDraw(m, cur, gedaan, up){
-  const {lu, bench} = lvApply(m, cur, gedaan, up);
-  const lab = {};
-  lu.concat(bench).forEach(id => { if (id) lab[id] = Math.round(up[id] || 0) + "'"; });
-  const oud = app.querySelector('.pitch.lvp');
-  if (oud) oud.outerHTML = lvPitch(m, lu, bench, {}, lab, {}, () => '');
-  return !!oud;
-}
-// één wissel laten zien
-async function lvAnimOne(m, cur, st){
-  const pitchEl = app.querySelector('.pitch.lvp'); if (!pitchEl) throw new Error('stop');
-  const inEl = pitchEl.querySelector(`[data-pid="${st.inId}"]`), uitEl = pitchEl.querySelector(`[data-pid="${st.outId}"]`);
-  if (!inEl || !uitEl) return;
-  const lv = ui.lv, k = lv ? (lv.steps || []).indexOf(st) : -1;
-  const rij = k >= 0 ? app.querySelectorAll('.lvrw')[k] : null;
-  if (rij) rij.classList.add('bezig');
-  pitchEl.querySelectorAll('.pl').forEach(e => { if (e !== inEl && e !== uitEl) e.classList.add('dim'); });
-  inEl.classList.add('act', 'rin', 'pulsein'); uitEl.classList.add('act', 'rout', 'pulseout');
-  try {
-    await lvPauze(260);
-    lvArrow(pitchEl, inEl, uitEl, true);
-    await lvPauze(640);
-    lvArrow(pitchEl, inEl, uitEl, false);
-    inEl.classList.remove('pulsein'); uitEl.classList.remove('pulseout');
-    const pa = {left: inEl.style.left, top: inEl.style.top}, pb = {left: uitEl.style.left, top: uitEl.style.top};
-    inEl.classList.remove('bch'); uitEl.classList.add('bch');
-    await Promise.all([lvMove(pitchEl, inEl, pb, 1150, 20), lvMove(pitchEl, uitEl, pa, 1150, -20)]);
-    await lvPauze(360);
-  } finally {
-    if (rij) rij.classList.remove('bezig');
-    pitchEl.querySelectorAll('.pl').forEach(e => e.classList.remove('dim', 'act', 'rin', 'rout', 'pulsein', 'pulseout'));
-  }
-}
-// blijft rondgaan zolang er wissels zijn die nog niet gedaan zijn
-async function lvRunLoop(m){
-  if (lvBusy) return;
-  lvBusy = true; lvHalt = false;
-  const cur = m.cur || 0, up = playedUpTo(m, cur);
-  try {
-    for (;;){
-      const lv = ui.lv;
-      if (!lv || lvHalt || lv.tab !== 'straks' || lv.b !== cur) break;
-      const alle = (lv.steps || []).filter(x => !x.skip && x.outId && x.inId);
-      const gedaan = alle.filter(x => x.ok), rest = alle.filter(x => !x.ok);
-      if (!rest.length) break;
-      const bezig = [];
-      for (const st of rest){
-        if (lvHalt || !ui.lv || ui.lv.tab !== 'straks') throw new Error('stop');
-        if (!lvDraw(m, cur, gedaan.concat(bezig), up)) throw new Error('stop');
-        await lvAnimOne(m, cur, st);
-        bezig.push(st);
-        await lvPauze(420);
-      }
-      await lvPauze(900);
-    }
-  } catch(e){}
-  lvBusy = false;
-  if (!lvHalt && ui.lv && ui.lv.tab === 'straks'){ flipPrep(); render(); }
-  else setTimeout(() => { try { lvMaybeStart(); } catch(e){} }, 60);   // onderbroken? kijk of hij weer moet lopen
-}
-// de lopende animatie afbreken (bij elke andere handeling)
-function lvStop(){ lvHalt = true; }
-// na elke render: loopt er nog iets wat getoond moet worden?
-function lvMaybeStart(){
-  if (lvBusy || !ui.matchId || ui.tab !== 'matches') return;
-  let m = null; try { m = match(); } catch(e){ return; }
-  if (!m || m.phase !== 'live' || ui.peek) return;
-  const lv = ui.lv;
-  if (!lv || lv.tab !== 'straks' || lv.b !== (m.cur || 0)) return;
-  if (!app.querySelector('.pitch.lvp')) return;
-  if (!(lv.steps || []).some(x => !x.skip && x.outId && x.inId && !x.ok)) return;
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  lvRunLoop(m);
 }
 // de opstellingskaart met de tabs Nu en Straks (of Einde in het laatste blok)
 function liveOpCard(m, times, cur, last){
@@ -2857,8 +2733,6 @@ function liveOpCard(m, times, cur, last){
   const rowOf = {}; steps.forEach((s, k) => { if (s.inId) rowOf[s.inId] = k; if (s.outId) rowOf[s.outId] = k; });
 
   const viewB = typeof lv.tab === 'number' && lv.tab !== cur ? Math.max(0, Math.min(last, lv.tab)) : null;
-  const open2 = (lv.steps || []).filter(x => !x.skip && x.outId && x.inId && !x.ok);
-  const bezig = lv.tab === 'straks' && toB != null && open2.length > 0;   // de wissels lopen nog rond
   const straks = lv.tab === 'straks' && toB != null;
   const einde = lv.tab === 'straks' && toB == null;
   const mark = {}, lab = {};
@@ -2885,13 +2759,30 @@ function liveOpCard(m, times, cur, last){
   lijst.forEach(id => { if (id && hurt(id)){ mark[id] = 'hurt'; lab[id] = 'komt er niet meer in'; } });
 
   const tapNow = (id, slot) => slot != null ? `data-act="tapField" data-i="${slot}" role="button" tabindex="0"` : '';
-  const tapNext = id => rowOf[id] != null ? `data-act="lvOpen" data-i="${rowOf[id]}" role="button" tabindex="0"` : '';
-  const veld = bezig && straks
-    ? (() => { const g = (lv.steps || []).filter(x => x.ok && !x.skip && x.outId && x.inId), st2 = lvApply(m, cur, g, up);
-        return lvPitch(m, st2.lu, st2.bench, {}, Object.fromEntries(st2.lu.concat(st2.bench).filter(Boolean).map(id => [id, Math.round(up[id] || 0) + "'"])), {}, () => ''); })()
-    : viewB != null
+  const tapNext = id => rowOf[id] != null ? `data-act="lvCard" data-i="${rowOf[id]}" role="button" tabindex="0"` : '';
+  // in Straks: wisselbord-kaartjes op de plek van de wissel, de rest staat er vaag bij
+  const bordLu = (m.segments[cur] || []).slice();
+  steps.forEach(st => { if (!st.ok || st.skip || !st.outId || !st.inId) return;
+    const i = bordLu.indexOf(st.outId); if (i >= 0) bordLu[i] = st.inId; });
+  const kaarten = {}; const pillen = [];
+  if (straks){
+    steps.forEach((st, k) => {
+      if (st.skip){ pillen.push({txt: pshort(player(st.inId)) + ' · blijft zitten', cls: 'stay', k}); return; }
+      if (!st.outId){ pillen.push({txt: pshort(player(st.inId)) + ' · nog kiezen', cls: 'kies', k}); return; }
+      if (st.ok){ pillen.push({txt: pshort(player(st.outId)) + ' · gedaan', cls: 'done', k}); return; }
+      const i = bordLu.indexOf(st.outId);
+      if (i >= 0) kaarten[i] = {inId: st.inId, outId: st.outId, k, ok: false};
+      pillen.push({txt: pshort(player(st.outId)), cls: 'uit', k});
+    });
+    (m.present || []).forEach(id => { if (!player(id) || nextLu.includes(id) || ins.includes(id)) return;
+      if (!steps.some(st => st.outId === id || st.inId === id)) pillen.push({txt: pshort(player(id)) + ' · blijft', cls: 'stay', k: null}); });
+  }
+  const bordLab = {}; bordLu.forEach(id => { if (id) bordLab[id] = Math.round((up[id] || 0) + lenNext) + "'"; });
+  const veld = viewB != null
     ? lvPitch(m, viewLu, viewBench, mark, lab, {}, () => '')
-    : (straks || einde)
+    : straks
+    ? lvPitch(m, bordLu, [], {}, bordLab, {}, null, {cards: kaarten, pills: pillen})
+    : einde
     ? lvPitch(m, nextLu, nextBench, mark, lab, rowOf, id => tapNext(id))
     : lvPitch(m, nowLu, nowBench, mark, lab, rowOf, (id, slot) => tapNow(id, slot));
 
@@ -2905,16 +2796,15 @@ function liveOpCard(m, times, cur, last){
   if (toB == null) chips.push(chip('straks', einde, 'Einde', 'eindminuten', 'wide'));
   const tabs = `<div class="lvtabs">${chips.join('')}</div>`;
 
-  const samen = actief.map(s => `${esc(pshort(player(s.inId)))} ⇄ ${esc(pshort(player(s.outId)))}`).join(' · ');
   const vSub = viewB != null && viewB > 0
     ? (m.segments[viewB - 1] || []).filter(id => id && !viewLu.includes(id)).map(id => esc(pshort(player(id)))).join(', ')
     : '';
   const onder = viewB != null
     ? `<div class="lvna"><small>${viewB < cur ? 'GESPEELD' : 'LATER'}</small><span>${esc(blockLabel(m, viewB))} · ${times[viewB][0]}'–${times[viewB][1]}'${vSub ? ' · eruit ' + vSub : ''}</span></div>`
     : (!straks && !einde)
-    ? `<div class="lvna"><small>NA DIT ${esc(blockWord(m)).toUpperCase()}</small><span>${toB == null ? 'Dit is het laatste ' + esc(blockWord(m)) + '.' : (samen || 'geen wissels gepland')}</span></div>`
+    ? `<div class="lvna"><small>NA DIT ${esc(blockWord(m)).toUpperCase()}</small><span>${toB == null ? 'Dit is het laatste ' + esc(blockWord(m)) + '.' : (actief.length ? `${actief.length} wissel${actief.length === 1 ? '' : 's'} · tik ze aan bij Straks` : 'geen wissels gepland')}</span></div>`
     : einde ? ''
-    : `<div class="lvrows">${steps.map((s, k) => lvRow(m, lv, k, up)).join('') || '<div class="muted" style="padding:4px 2px">Geen wissels gepland: iedereen blijft staan.</div>'}</div>`;
+    : `<div class="lvna"><small>TIK OP EEN KAARTJE</small><span>${actief.length ? 'Bevestigen of iemand anders kiezen.' : 'Geen wissels gepland: iedereen blijft staan.'}</span></div>`;
 
   const cnt = '';
   const ctrl = '';
@@ -2936,42 +2826,51 @@ function lvPool(m, cur, steps, k){
     const i = start.indexOf(q.outId); if (i >= 0) work[i] = q.outId; });
   return work;
 }
-// één regel in Straks: wie erin komt voor wie, met de knop Andere
-function lvRow(m, lv, k, up){
-  const cur = lv.b, steps = lv.steps, s = steps[k], pos = matchPositions(m);
-  const open = lv.open === k;
-  const work = workLineup(m, cur, steps, k);
-  const pool = lvPool(m, cur, steps, k);
-  // al uitgevoerde wissels liggen vast; geplande wissels mag je overnemen
-  const vast = steps.map((q, j) => j !== k && !q.skip && q.ok ? q.outId : null).filter(Boolean);
-  const bezet = {}; steps.forEach((q, j) => { if (j !== k && !q.skip && !q.ok && q.outId) bezet[q.outId] = j; });
-  const slot = s.outId ? pool.indexOf(s.outId) : -1;
-  const plekNaam = slot >= 0 ? (pos[slot].line === 'K' ? 'keeper' : (POS_NAMES[pos[slot].code] || pos[slot].code)) : '';
-  const sub = s.skip ? 'blijft op de bank'
-    : !s.outId ? (s.need ? 'kies wie eruit gaat' : 'blijft op de bank')
-    : `${esc(plekNaam)} · ${s.outId === s.planned ? 'gepland' : 'aangepast'}`;
-  let pillen = '';
-  if (open){
+// tik op een kaartje: bevestigen, iemand anders kiezen of de wissel overslaan
+function subSheet(m, lv, k){
+  const cur = lv.b, up = playedUpTo(m, cur), pos = matchPositions(m);
+  let kies = !lv.steps[k].outId && !lv.steps[k].skip, meer = false;
+  return liveDialog(() => {
+    const steps = lv.steps, s = steps[k];
+    const pool = lvPool(m, cur, steps, k);
+    const vast = steps.map((q, j) => j !== k && !q.skip && q.ok ? q.outId : null).filter(Boolean);
+    const bezet = {}; steps.forEach((q, j) => { if (j !== k && !q.skip && !q.ok && q.outId) bezet[q.outId] = j; });
     const nm = x => pshort(player(x)) + (bezet[x] != null ? ` · nu bij wissel ${bezet[x] + 1}` : '');
-    const pslot = s.planned ? pool.indexOf(s.planned) : -1;
-    const pi = s.planned && pslot >= 0 && isIn(m, s.planned) && !vast.includes(s.planned)
-      ? [{id: s.planned, lab: nm(s.planned) + ' · gepland' + (pos[pslot].line === 'K' ? ' · dan keept ' + pshort(player(s.inId)) : '')}] : [];
-    const cs = outCands(m, pool, steps, k, up, lv.more).filter(x => !vast.includes(x.id) && x.id !== s.planned)
-      .slice(0, lv.more ? 99 : 3).map(x => ({id: x.id, lab: nm(x.id) + (x.keeper ? ' · dan keept ' + pshort(player(s.inId)) : '')}));
-    const opts = [...pi, ...cs];
-    pillen = `<div class="lvpills">
-      ${opts.map(o => `<button class="lvpill ${!s.skip && s.outId === o.id ? 'on' : ''}" data-act="lvPick" data-i="${k}" data-id="${esc(o.id)}">${esc(o.lab)}</button>`).join('')}
-      ${lv.more ? '' : `<button class="lvpill alt" data-act="lvMore" data-i="${k}">Wissel met andere…</button>`}
-      <button class="lvpill ${s.skip ? 'on' : ''} geen" data-act="lvSkip" data-i="${k}">Geen wissel</button>
-    </div>`;
-  }
-  return `<div class="lvrw ${open ? 'open' : ''} ${s.ok ? 'af' : ''}">
-    <div class="lvrh">
-      <span class="lvnum">${k + 1}</span>
-      <span class="lvtx"><b>${esc(pshort(player(s.inId)))}</b> erin voor <b class="${s.outId && !s.skip ? 'uit' : !s.skip && s.need ? 'kies' : 'dim'}">${s.skip || !s.outId ? (!s.skip && s.need ? 'nog kiezen' : 'niemand') : esc(pshort(player(s.outId)))}</b><small>${sub}</small></span>
-      ${s.skip || !s.outId ? '' : `<button class="lvok ${s.ok ? 'on' : ''}" data-act="lvDone" data-i="${k}" aria-pressed="${!!s.ok}">✓ ${s.ok ? 'Gedaan' : 'Doen'}</button>`}
-      <button class="lvand" data-act="lvOpen" data-i="${k}">${open ? 'Sluit' : 'Andere'}</button>
-    </div>${pillen}</div>`;
+    const slot = s.outId ? pool.indexOf(s.outId) : -1;
+    const plek = slot >= 0 ? (pos[slot].line === 'K' ? 'keeper' : (POS_NAMES[pos[slot].code] || pos[slot].code)) : '';
+    if (!kies){
+      return `<h3 class="subq">${esc(pshort(player(s.outId)))} eruit voor ${esc(pshort(player(s.inId)))}?</h3>
+        <p class="muted subqs">${esc(plek)}${s.outId === s.planned ? ' · gepland' : ' · aangepast'}<br>${esc(pshort(player(s.outId)))} speelde ${Math.round(up[s.outId] || 0)}', ${esc(pshort(player(s.inId)))} ${Math.round(up[s.inId] || 0)}'</p>
+        <button class="btn pri full prim" data-x="ok">✓ ${s.ok ? 'Toch nog niet gedaan' : 'Bevestig deze wissel'}</button>
+        <div class="grid2" style="margin-top:8px"><button class="btn" data-x="and">Andere</button><button class="btn" data-x="skip">Geen wissel</button></div>`;
+    }
+    const opts = [];
+    const ps = s.planned ? pool.indexOf(s.planned) : -1;
+    if (s.planned && ps >= 0 && isIn(m, s.planned) && !vast.includes(s.planned))
+      opts.push({id: s.planned, lab: nm(s.planned) + ' · gepland' + (pos[ps].line === 'K' ? ' · dan keept ' + pshort(player(s.inId)) : '')});
+    outCands(m, pool, steps, k, up, meer).filter(x => !vast.includes(x.id) && x.id !== s.planned)
+      .slice(0, meer ? 99 : 3).forEach(x => opts.push({id: x.id, lab: nm(x.id) + (x.keeper ? ' · dan keept ' + pshort(player(s.inId)) : '')}));
+    return `<h3 class="subq">Wie gaat eruit voor ${esc(pshort(player(s.inId)))}?</h3>
+      <div class="lvpills big">${opts.map(o => `<button class="lvpill ${!s.skip && s.outId === o.id ? 'on' : ''}" data-x="pick" data-v="${esc(o.id)}">${esc(o.lab)}</button>`).join('')}
+        ${meer ? '' : '<button class="lvpill alt" data-x="meer">Wissel met andere…</button>'}
+        <button class="lvpill ${s.skip ? 'on' : ''} geen" data-x="skip">Geen wissel</button></div>
+      ${s.outId ? '<button class="btn full" style="margin-top:10px" data-x="terug">‹ Terug</button>' : ''}`;
+  }, (x, v, close) => {
+    const steps = lv.steps, s = steps[k];
+    if (x === 'ok'){ s.ok = !s.ok; close('ok'); return false; }
+    if (x === 'and'){ kies = true; meer = false; return true; }
+    if (x === 'terug'){ kies = false; meer = false; return true; }
+    if (x === 'meer'){ meer = true; return true; }
+    if (x === 'skip'){ s.skip = !s.skip; s.ok = false; s.need = false;
+      if (!s.skip && !s.outId) s.outId = s.planned;
+      lvNormalize(m, lv, k); close('skip'); return false; }
+    if (x === 'pick'){ s.outId = v; s.skip = false; s.ok = false; s.need = false;
+      lvNormalize(m, lv, k);
+      const leeg = steps.findIndex((q, j) => j !== k && q.need && !q.skip && !q.outId);
+      if (leeg >= 0){ k = leeg; kies = true; meer = false; return true; }
+      close('pick'); return false; }
+    return false;
+  }, fontLevel());
 }
 // twee wissels kunnen niet dezelfde speler eruit halen: de regel waar je net op tikte wint,
 // de andere blijft staan maar wordt leeg zodat je daar iemand anders kiest
@@ -2996,7 +2895,7 @@ async function lvConfirm(m, to){
   const dev = steps.filter(x => x.skip || x.outId !== x.planned).length;
   if (dev) m.segments[to] = workLineup(m, cur, steps, steps.length);
   const back = cur;
-  m.cur = to; ui.seg = to; ui.sel = null; ui.lv = null; lvStop(); commit(); logMet('blockNext', 0, String(dev));
+  m.cur = to; ui.seg = to; ui.sel = null; ui.lv = null; commit(); logMet('blockNext', 0, String(dev));
   toastUndo(`${blockLabel(m, to)} loopt`, () => {
     m.cur = back; ui.seg = back; m.segments = before; ui.lv = null; commit(); toast(`Terug naar ${blockLabel(m, back)}`);
   });
@@ -4671,28 +4570,11 @@ document.addEventListener('click', async e => {
       m.mid.splice(k, 1); commit(); toast('Wissel teruggedraaid'); break;
     }
     case 'wisselMenu': await wisselMenu(m); break;
-    case 'lvTab': { const lv = ui.lv; if (lv){ lvStop(); const v = el.dataset.v;
-      lv.tab = (v === 'nu' || v === 'straks') ? v : +v; lv.open = null; lv.more = false;
-      flipPrep(); render(); } break; }
-    case 'lvDone': { const lv = ui.lv; if (lv){ lvStop(); const st = lv.steps[+el.dataset.i];
-      if (st) st.ok = !st.ok;
-      lv.open = null; lv.more = false; flipPrep(); render(); } break; }
-    case 'lvOpen': { const lv = ui.lv; if (lv){ lvStop(); const k = +el.dataset.i;
-      if (lv.tab !== 'straks'){ lv.tab = 'straks'; flipPrep(); }
-      lv.open = lv.open === k ? null : k; lv.more = false; render(); } break; }
-    case 'lvMore': { const lv = ui.lv; if (lv){ lvStop(); lv.more = true; render(); } break; }
-    case 'lvPick': { const lv = ui.lv; if (lv){ lvStop();
-      const k = +el.dataset.i, st = lv.steps[k]; if (st){ st.outId = id; st.skip = false; st.ok = false; st.need = false; }
-      lvNormalize(m, lv, k);
-      const leeg = lv.steps.findIndex((q, j) => j !== k && q.need && !q.skip && !q.outId);
-      lv.open = leeg >= 0 ? leeg : null; lv.more = false; flipPrep(); render(); } break; }
-    case 'lvSkip': { const lv = ui.lv; if (lv){ lvStop();
-      const st = lv.steps[+el.dataset.i];
-      const kk = +el.dataset.i;
-      if (st){ st.skip = !st.skip; st.ok = false; st.need = false; if (!st.skip && !st.outId) st.outId = st.planned; }
-      lvNormalize(m, lv, kk); lv.open = null; lv.more = false; flipPrep(); render(); } break; }
-    case 'lvMid': lvStop(); await midSubPick(m); break;
-    case 'lvGo': lvStop(); await lvConfirm(m, (m.cur || 0) + 1); break;
+    case 'lvTab': { const lv = ui.lv; if (lv){ const v = el.dataset.v;
+      lv.tab = (v === 'nu' || v === 'straks') ? v : +v; render(); } break; }
+    case 'lvCard': { const lv = ui.lv; if (lv && lv.steps[+el.dataset.i]){ await subSheet(m, lv, +el.dataset.i); render(); } break; }
+    case 'lvMid': await midSubPick(m); break;
+    case 'lvGo': await lvConfirm(m, (m.cur || 0) + 1); break;
     case 'regenRest': generate(m, false, ui.seg + 1); m.edited = true; commit(); toast('De rest van de wedstrijd is opnieuw eerlijk verdeeld'); break;
     case 'resetPos': delete m.posOverride; commit(); break;
     case 'addSub': await addSubFlow(m); break;
@@ -6821,7 +6703,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-11-29.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-11-30.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
