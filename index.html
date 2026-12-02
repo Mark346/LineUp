@@ -2215,10 +2215,16 @@ function viewMatches(){
     <button class="btn full" data-act="${se.matches.length ? 'newMatch' : 'firstMatch'}" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>＋ ${se.matches.length ? 'Nieuwe wedstrijd' : 'Eerste wedstrijd'}</button>
     <button class="btn full" data-act="tourNew" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>🏆 Toernooi toevoegen</button>
   </div>
-  <div class="card list">
-    <h2>✅ Gespeeld</h2>
-    ${[...tDone.map(t => ({d: t.date || '', h: tourRow(t)})), ...done.map(m => ({d: m.date || '', h: matchRow(m)})), ...(se.history || []).map(h => ({d: h.date || '', h: histRow(h)}))].sort((a, b) => b.d.localeCompare(a.d)).map(x => x.h).join('') || `<div class="empty"><b>🏁</b>Nog geen gespeelde wedstrijden dit seizoen.</div>`}
-  </div>`;
+  ${(() => {
+    const rijen = [...tDone.map(t => ({d: t.date || '', h: tourRow(t)})), ...done.map(m => ({d: m.date || '', h: matchRow(m)})), ...(se.history || []).map(h => ({d: h.date || '', h: histRow(h)}))]
+      .sort((a, b) => b.d.localeCompare(a.d));
+    return `<div class="card list">
+      <details data-key="done" ${ui.open.done ? 'open' : ''}>
+        <summary>✅ Gespeeld <span class="muted" style="font-weight:400">${rijen.length}</span></summary>
+        <div style="margin-top:10px">${rijen.map(x => x.h).join('') || `<div class="empty"><b>🏁</b>Nog geen gespeelde wedstrijden dit seizoen.</div>`}</div>
+      </details>
+    </div>`;
+  })()}`;
 }
 
 function pitchHTML(m, s, interactive, badges){
@@ -6717,7 +6723,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-11-30.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-02.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
