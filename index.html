@@ -556,6 +556,8 @@
   .knvbhint{background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:14px}
   .shead{margin:4px 2px 14px}
   .shead h2{margin:0 0 4px;font-size:24px;font-weight:900}
+  .nieuwrij{margin:10px 0 2px}
+  .nieuwrij .btn{white-space:nowrap;min-height:44px}
   .sgroup{margin:20px 4px 10px;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .tlist{display:flex;flex-direction:column;gap:8px}
   .trow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surf2);border:1px solid var(--line);border-radius:16px;padding:12px;font:inherit;color:var(--txt);cursor:pointer;transition:transform .08s}
@@ -2193,10 +2195,10 @@ function viewMatches(){
   const se = season(), t = team();
   if (t.name === PLACEHOLDER && !hasContent(t) && pendList().length && S.teams.length === 1)
     return `${pendCard()}<div class="card empty"><b>⏳</b>Zodra een trainer je toelaat, verschijnt het team hier vanzelf. Je hoeft niets te doen.</div>`;
-  const order = {live:0, post:1, prep:2};
-  const open = se.matches.filter(m => m.phase !== 'done' && !m.tourId).sort((a, b) => (order[a.phase] - order[b.phase]) || (a.date || '').localeCompare(b.date || ''));
+  const dkey = x => x.date || '9999-99-99';
+  const open = se.matches.filter(m => m.phase !== 'done' && !m.tourId).sort((a, b) => dkey(a).localeCompare(dkey(b)));
   const done = se.matches.filter(m => m.phase === 'done' && !m.tourId).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const tOpen = (se.tours || []).filter(t => t.phase !== 'done').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const tOpen = (se.tours || []).filter(t => t.phase !== 'done').sort((a, b) => dkey(a).localeCompare(dkey(b)));
   const tDone = (se.tours || []).filter(t => t.phase === 'done').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return `
   ${pendCard()}
@@ -2205,16 +2207,17 @@ function viewMatches(){
   <div class="summary" data-act="goSettings2">
     <div><b>${esc(teamLabel(t))}</b> · ${settingsLine(se)} · ${se.players.length} spelers</div><span style="padding:12px;margin:-12px">⚙️ wijzigen</span>
   </div>
-  ${open.length || tOpen.length ? `<div class="sgroup" style="margin-top:6px">In voorbereiding & bezig</div>${tOpen.map(tourBig).join('')}
-    ${open.map(m => `<button class="mbig ${m.phase}" data-act="openMatch" data-id="${m.id}" aria-label="Open wedstrijd ${esc(matchTitle(m))}, ${esc(String(phaseName(m.phase)).replace(/[^\p{L}\s-]/gu, '').trim())}">
+  <div class="grid2 nieuwrij">
+    <button class="btn sm full" data-act="${se.matches.length ? 'newMatch' : 'firstMatch'}" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>＋ ${se.matches.length ? 'Nieuwe wedstrijd' : 'Eerste wedstrijd'}</button>
+    <button class="btn sm full" data-act="tourNew" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>🏆 Toernooi</button>
+  </div>
+  ${open.length || tOpen.length ? `<div class="sgroup">Komende wedstrijden</div>${
+    [...tOpen.map(t => ({d: dkey(t), h: tourBig(t)})),
+     ...open.map(m => ({d: dkey(m), h: `<button class="mbig ${m.phase}" data-act="openMatch" data-id="${m.id}" aria-label="Open wedstrijd ${esc(matchTitle(m))}, ${esc(String(phaseName(m.phase)).replace(/[^\p{L}\s-]/gu, '').trim())}">
       <span class="mbt"><b>${esc(matchTitle(m))}</b><small>${fmtDate(m.date)} · ${m.present.length} spelers${hasScore(m) ? ' · ' + scoreLine(m) : ''}</small></span>
       <span class="mph">${phaseName(m.phase)}</span>
-    </button>`).join('')}` : ''}
+    </button>`}))].sort((a, b) => a.d.localeCompare(b.d)).map(x => x.h).join('')}` : ''}
   ${!se.matches.length && !(se.tours || []).length && !(se.history || []).length && se.players.length ? `<div class="card empty"><b>📅</b>Nog geen wedstrijden.<br>Plan je eerste wedstrijd; de app loopt even met je door de instellingen.</div>` : ''}
-  <div class="grid2" style="margin-bottom:12px">
-    <button class="btn full" data-act="${se.matches.length ? 'newMatch' : 'firstMatch'}" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>＋ ${se.matches.length ? 'Nieuwe wedstrijd' : 'Eerste wedstrijd'}</button>
-    <button class="btn full" data-act="tourNew" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>🏆 Toernooi toevoegen</button>
-  </div>
   ${(() => {
     const rijen = [...tDone.map(t => ({d: t.date || '', h: tourRow(t)})), ...done.map(m => ({d: m.date || '', h: matchRow(m)})), ...(se.history || []).map(h => ({d: h.date || '', h: histRow(h)}))]
       .sort((a, b) => b.d.localeCompare(a.d));
@@ -6723,7 +6726,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-02.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-03.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
