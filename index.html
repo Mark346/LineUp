@@ -1148,6 +1148,8 @@
   .lfp.k{background:#6fa5f0;color:#0d2244}.lfp.k i{color:#21406e}
   .lfp.rout{outline:3px solid #f08a3c}
   .lfp.rin{outline:3px solid #2f9e57}
+  .lfp.rverv{outline:3px dashed #c2410c}
+  .lrb.plan.rin{border:2px solid #2f9e57;outline:0;background:#e6efe7}.lrb.plan.rin b{color:#1d3b22}
   .lfp.vaag{opacity:.45;box-shadow:none}
   .lfp.hurt{background:#d7ded8;color:#51615a}.lfp.hurt .ln1{text-decoration:line-through}
   .lfp.kies{outline:2px dashed #f5d547;outline-offset:1px;cursor:pointer}
@@ -3001,20 +3003,22 @@ function liveCompact(m, times, cur, last){
     const lu = chain[viewB - cur - 1].to, upV = playedUpTo(m, viewB);
     const tn = chain.find(x => x.b === viewB);
     lu.forEach((id, i) => { items[i] = id ? {t: 'chip', id, min: minOf(upV, id)} : {t: 'leeg'}; });
+    // alleen de opstelling van dat blok; randen tonen wie er na dit blok uit (oranje) en in (groen) gaat
     const insN = [];
     if (tn) tn.pairs.forEach(p => {
-      if (p.verv){ if (p.vslot >= 0 && items[p.vslot] && items[p.vslot].t === 'chip') items[p.vslot] = {t: 'verv', inId: p.inId, outId: p.outId}; return; }
+      const j = lu.indexOf(p.outId);
+      if (p.verv){ if (j >= 0 && items[j] && items[j].t === 'chip'){ items[j].cls = 'rverv'; items[j].lab = 'geplande wissel vervalt'; } return; }
       if (p.loos || p.at == null) return;
-      const j = lu.indexOf(p.outId); if (j >= 0){ items[j] = {t: 'ghost', inId: p.inId, outId: p.outId}; insN.push(p.inId); }
+      if (j >= 0){ items[j].cls = 'rout'; items[j].lab = 'eruit na dit blok'; insN.push(p.inId); }
     });
     const nv = vervIn(viewB);
     caption = viewB === last ? 'Alleen bekijken · laatste blok, geen wissels meer'
-      : nv ? 'Alleen bekijken · rood bordje = vervalt, de rest blijft' : `Alleen bekijken · plan voor de wissels na ${esc(lcFirst(blockLabel(m, viewB)))}`;
+      : `Alleen bekijken · oranje = eruit na dit blok · groen = erin${nv ? ' · rood = vervalt' : ''}`;
     caption = I('eye') + caption;
     fieldCls = 'flets';
     benchTitle = `BANK IN ${esc(blockShort(m, viewB)).toUpperCase()} (PLAN)`;
     bench = (m.present || []).filter(id => player(id) && !lu.includes(id)).sort((a, b) => (upV[a] || 0) - (upV[b] || 0))
-      .map(id => ({name: pshort(player(id)), note: hurt(id) && viewB >= m.out[id] ? 'doet niet meer mee' : insN.includes(id) ? 'erin na dit blok' : 'op de bank', cls: 'plan'}));
+      .map(id => ({name: pshort(player(id)), note: hurt(id) && viewB >= m.out[id] ? 'doet niet meer mee' : insN.includes(id) ? 'erin na dit blok' : 'op de bank', cls: insN.includes(id) ? 'plan rin' : 'plan'}));
     knop = `<button class="btn full lvk wit" data-act="lvView" data-v="nu">Terug naar nu</button>`;
   } else if (mode === 'plan'){
     // wisselstand, geplande wissels: donkere wisselborden, vervallen bordjes zijn tikbaar
@@ -7146,7 +7150,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-06.5';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-06.6';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
