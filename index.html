@@ -2003,11 +2003,9 @@ function keeperSlots(st){
   }
   return [{label:'Hele wedstrijd', segs:[...Array(n).keys()]}];
 }
-// Posities van deze wedstrijd (met eventueel zelf verschoven plekken)
+// Posities van deze wedstrijd: altijd vast volgens het gekozen systeem (bv. 1-4-3-3); zelf verschuiven kan niet meer
 function matchPositions(m){
-  const pos = positions(m.settings.fieldPlayers, m.settings.formation);
-  const o = m.posOverride || {};
-  return pos.map((p, i) => o[i] ? {...p, x:o[i].x, y:o[i].y} : p);
+  return positions(m.settings.fieldPlayers, m.settings.formation);
 }
 // Minuten per speler in blok 0..upto (incl.)
 function playedUpTo(m, upto){ return minsOfSegs(m, m.segments, upto); }
@@ -2481,7 +2479,6 @@ function viewMatch(){
         ${ui.seg > 0 ? `<button class="btn sm" data-act="delSub">🗑️ Wisselmoment weg</button>` : ''}
         ${ph === 'prep' && m.cutsLocked ? `<button class="btn sm" data-act="resetSubs">↩️ Standaard wisselmomenten</button>` : ''}
         <button class="btn sm" data-act="clearSeg">🧹 Leeg</button>
-        ${m.posOverride && Object.keys(m.posOverride).length ? `<button class="btn sm" data-act="resetPos">↩️ Posities terug</button>` : ''}
       </div>`}` : ''}
     </div>`;
 
@@ -4310,7 +4307,6 @@ function liveMore(m, last){
   return `<details class="livemore" data-key="liveMore" ${ui.open.liveMore ? 'open' : ''}><summary aria-label="Meer opties"><span>•••</span> Meer opties</summary><div class="morelist">
     ${b('addSub', '＋ Extra wisselmoment', 'Voegt een blok toe aan de wedstrijd.')}
     ${ui.seg < last ? b('regenRest', '🔄 Rest eerlijk verdelen', 'Laat alles t/m dit blok staan en verdeelt de blokken erna opnieuw.') : ''}
-    ${m.posOverride && Object.keys(m.posOverride).length ? b('resetPos', '↩️ Posities terug', 'Zet verschoven posities terug naar de formatie.') : ''}
     ${ui.seg > 0 ? b('copyPrev', '📋 Neem vorige over', 'Dit blok gelijk maken aan het vorige.') : ''}
     ${ui.seg > 0 ? b('delSub', '🗑️ Wisselmoment weg') : ''}
     ${b('clearSeg', '🧹 Blok leegmaken')}
@@ -7150,7 +7146,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-06.4';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-06.5';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -8429,7 +8425,7 @@ function endDrag(e, cancel){
   const m = match(); if (!m || !m.segments || !t) { render(); return; }
   const lu = m.segments[ui.seg];
   if (t.type === 'pitch'){
-    if (src.type === 'f'){ m.posOverride = m.posOverride || {}; m.posOverride[src.i] = {x:t.x, y:t.y}; }
+    if (src.type === 'f'){ toast(`De plekken liggen vast volgens ${m.settings.formation}. Sleep op een speler om te ruilen.`); render(); return; }
     else {
       // reservespeler op het veld losgelaten: naar dichtstbijzijnde lege plek
       const pos = matchPositions(m);
