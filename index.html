@@ -1105,6 +1105,8 @@
   .sbar.compact .smid{display:flex;flex-direction:column;align-items:center}
   .sbar.compact .sblive{font-size:10px;margin:0;gap:5px;line-height:1}
   .sbar.compact .sb>.ic{display:none}
+  .sbundo{border:0;background:none;color:#9aa39c;font:inherit;font-size:11px;font-weight:800;text-decoration:underline;padding:2px 6px;margin-top:2px;cursor:pointer;position:relative}
+  .sbundo::after{content:"";position:absolute;inset:-10px -6px}
   .lfp.st{flex-direction:column;gap:0;line-height:1.05;padding:0 6px}
   .lfp.st i{font-size:10.5px;line-height:1}
   .sbar.compact .sblive i{width:7px;height:7px}
@@ -2587,7 +2589,7 @@ function viewMatch(){
     <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div>`;
   else if (ph === 'live') body = ui.peek
     ? tourCard + scoreBar(m, cur) + liveHead(m, times, cur, last) + lineupCard + minutesCard + rulesCard
-    : tourCard + scoreBar(m, cur) + liveCompact(m, times, cur, last) + minutesCard + rulesCard;
+    : tourCard + (ui.lv && ui.lv.mid === m.id && ui.lv.mode ? '' : scoreBar(m, cur)) + liveCompact(m, times, cur, last) + minutesCard + rulesCard;
   else if (ph === 'post') body = `${tourCard}${postCard}<div style="height:12px"></div>${vloopCard(m, times)}`;
   else body = `${tourCard}${scoreCard}${vloopCard(m, times)}
     <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div>
@@ -3049,7 +3051,8 @@ function liveCompact(m, times, cur, last){
     });
     const telt = steps.filter(st => !lvOpen(st) && !st.skip && st.outId);
     const y = telt.length, x = telt.filter(st => st.ok).length;
-    knop = `<button class="btn full lvk groen" data-act="lvGo">${y === 0 ? `Start ${esc(lcFirst(nextLab))} zonder wissels` : x === y ? `✓ Start ${esc(lcFirst(nextLab))} met ${y} wissel${y === 1 ? '' : 's'}` : `Bevestig ${x} van ${y} · start ${esc(lcFirst(nextLab))}`}</button>`;
+    const kort = esc(lcFirst(blockShort(m, cur + 1)));
+    knop = `<button class="btn full lvk groen" data-act="lvGo">${y === 0 ? `Start ${kort} zonder wissels` : x === y ? `✓ Start ${kort} met ${y} wissel${y === 1 ? '' : 's'}` : `Bevestig ${x} van ${y} · start ${kort}`}</button>`;
   } else {
     // wisselstand, extra wissel: tik op wie eruit gaat
     const lu = m.segments[cur] || [], ex = lv.ex;
@@ -3746,7 +3749,7 @@ function scoreBar(m, cur){
   const L = m.home === false ? [op, 'THUIS'] : [me, 'THUIS'], R = m.home === false ? [me, 'UIT'] : [op, 'UIT'];
   const sc = m.home === false ? `${ga} – ${gf}` : `${gf} – ${ga}`;
   return `<div class="sbar compact">
-    <div class="sline"><div class="steam"><small>${L[1]}</small>${esc(L[0])}</div><div class="smid"><div class="sblive"><i></i>LIVE</div><div class="sscore ${ui.bump === m.id ? 'bump' : ''}">${sc}</div></div><div class="steam r"><small>${R[1]}</small>${esc(R[0])}</div></div>
+    <div class="sline"><div class="steam"><small>${L[1]}</small>${esc(L[0])}</div><div class="smid"><div class="sblive"><i></i>LIVE</div><div class="sscore ${ui.bump === m.id ? 'bump' : ''}">${sc}</div>${(m.events || []).length ? '<button class="sbundo" data-act="goalUndoLast">Laatste ongedaan</button>' : ''}</div><div class="steam r"><small>${R[1]}</small>${esc(R[0])}</div></div>
     <div class="sbtns">${tmPill(m)}${m.home === false
       ? `<button class="sb them" data-act="goalThem">Tegen</button><button class="sb us" data-act="goalUs">⚽ Wij scoren</button>`
       : `<button class="sb us" data-act="goalUs">⚽ Wij scoren</button><button class="sb them" data-act="goalThem">Tegen</button>`}</div></div>`;
@@ -5076,6 +5079,9 @@ document.addEventListener('click', async e => {
     case 'goalUs': await goalUs(m); break;
     case 'goalThem': addGoal(m, {us: false}); break;
     case 'goalDel': delGoal(m, id); break;
+    case 'goalUndoLast': { const g = (m.events || [])[m.events.length - 1]; if (!g) break;
+      const wie = g.us ? (g.by ? pshort(player(g.by)) : g.og ? 'eigen doelpunt tegenstander' : 'doelpunt') : 'tegendoelpunt';
+      if (await ask(`Laatste score weghalen (${wie})?`, 'Weghalen')){ delGoal(m, g.id); toast('Score weggehaald'); } break; }
     case 'togglePos': se.usePositions = !se.usePositions; commit(); toast(se.usePositions ? 'Voorkeursposities aan' : 'Voorkeursposities uit'); break;
     case 'rulesSheet': { const r = await autoSheet(m);
       if (r === 'auto'){
@@ -7150,7 +7156,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-06.6';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-06.7';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
