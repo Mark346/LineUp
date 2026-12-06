@@ -3139,7 +3139,7 @@ async function lvExtra(m, slot){
 function lvSim(m, slot, outId, inId, reason, lu, min){
   const c = {...m, segments: m.segments.map(x => (x || []).slice()), mid: (m.mid || []).concat([{blk: m.cur || 0, slot, out: outId, in: inId, reason, min}]), out: {...(m.out || {})}};
   c.segments[c.cur || 0] = lu;
-  if (reason === 'blessure'){ for (let s = (c.cur || 0) + 1; s < c.segments.length; s++){ const j = c.segments[s].indexOf(outId); if (j >= 0) c.segments[s][j] = null; } c.out[outId] = (c.cur || 0) + 1; }
+  if (reason === 'blessure') c.out[outId] = (c.cur || 0) + 1;
   return c;
 }
 // tik op een vervallen bordje: iemand anders erin, of laten staan
@@ -4090,12 +4090,8 @@ async function midCommit(m, slot, outId, res, vv){
   m.mid = m.mid || [];
   m.mid.push({id: uid(), blk: cur, slot, out: outId, in: res.inId, reason: res.reason, min: res.min, at: Date.now()});
   m.segments[cur] = res.lu;
-  const plannedLater = m.segments.some((lu, s) => s > cur && (lu || []).includes(outId));
+  // bij een blessure blijft het plan staan: zijn geplande wissels worden vervallen bordjes die je zelf oplost
   if (res.reason === 'blessure'){
-    for (let s = cur + 1; s < m.segments.length; s++){
-      const l2 = m.segments[s]; if (!l2) continue;
-      const j = l2.indexOf(outId); if (j >= 0) l2[j] = null;
-    }
     m.out = m.out || {}; m.out[outId] = cur + 1;
   }
   m.edited = true;
@@ -4103,15 +4099,7 @@ async function midCommit(m, slot, outId, res, vv){
   toastUndo(`${pshort(player(res.inId))} erin voor ${pshort(player(outId))} op ${res.min}'`, () => {
     m.segments = before.segments; m.mid = before.mid; m.out = before.out; commit(); toast('Wissel teruggedraaid');
   });
-  // geen herplan-scherm meer: terug naar het live-scherm, waar vervallen wissels als bordje staan.
-  // Alleen bij een blessure met latere geplande blokken vallen er plekken leeg; dan wordt de rest vanzelf opnieuw verdeeld.
-  if (cur < m.segments.length - 1 && res.reason === 'blessure' && plannedLater){
-    const x = m.mid[m.mid.length - 1], plWas = m.planLu && m.planLu[cur] ? m.planLu[cur].slice() : null;
-    generate(m, false, cur + 1); x.np = 1; if (m.planLu) delete m.planLu[cur]; m.edited = true; commit(); logMet('replan', 0, 'nieuw');
-    toastUndo(`${pshort(player(outId))} doet niet meer mee · rest opnieuw verdeeld`, () => {
-      m.segments = before.segments; m.mid = before.mid; m.out = before.out; if (plWas){ m.planLu = m.planLu || {}; m.planLu[cur] = plWas; } commit(); toast('Wissel teruggedraaid');
-    });
-  }
+  // geen herplan-scherm: terug naar het live-scherm, waar vervallen wissels als bordje staan
 }
 
 /* ---- scherm 5: naar het volgende blok, wissel voor wissel ---- */
@@ -7166,7 +7154,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-06.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-06.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
