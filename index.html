@@ -3114,8 +3114,6 @@ async function lvExtra(m, slot){
         ${vv.length ? `<div class="lvwarn">Hierdoor ${vv.length === 1 ? 'vervalt deze geplande wissel' : `vervallen deze ${vv.length} geplande wissels`}:${vv.map(p => `<br>· ${esc(lvVervTxt(m, p))}`).join('')}<br>De andere wissels blijven staan.</div>` : ''}
         <div class="lvexr"><span>Minuut</span><button class="minb" data-x="min" data-v="-1" aria-label="Een minuut eerder">−</button><b>${st.min}'</b><button class="minb" data-x="min" data-v="1" aria-label="Een minuut later">+</button></div>
         ${sug ? `<div class="segs two lvsch"><button class="pill ${st.mode === 'plek' ? 'on' : ''}" data-x="mode" data-v="plek">${esc(pshort(player(st.inId)))} op ${esc(isK ? 'keeper' : P.code)}</button><button class="pill ${st.mode === 'schuif' ? 'on' : ''}" data-x="mode" data-v="schuif">${esc(pshort(player(sug.id)))} schuift naar ${esc(P.code)}</button></div>` : ''}
-        <div class="swrow"><span class="swnm"><b>Komt er niet meer in</b><small>Bij een blessure: ${esc(pshort(player(outId)))} valt uit alle volgende blokken.</small></span>
-          <button class="switch ${st.reason === 'blessure' ? 'on' : ''}" data-x="reason" data-v="${st.reason === 'blessure' ? 'tact' : 'blessure'}" role="switch" aria-checked="${st.reason === 'blessure'}" aria-label="Komt er niet meer in"><i></i></button></div>
         ${showSubCounter(m) && subMoments(m) >= maxSubMoments(m) ? `<div class="midnote red">Je hebt alle ${maxSubMoments(m)} wisselmomenten gebruikt. Deze wissel telt er nog een bij.</div>` : ''}
         <button class="btn full lvk groen" data-x="ok">${vv.length ? 'Toch wisselen' : '✓ Bevestig wissel'}</button>
         <button class="btn full" style="margin-top:8px" data-x="ander">Andere speler erin</button>`;
@@ -4038,8 +4036,6 @@ async function midSubFlow(m, slot){
       ${showSubCounter(m) && subMoments(m) >= maxSubMoments(m) ? `<div class="midnote red">Je hebt alle ${maxSubMoments(m)} wisselmomenten gebruikt. Deze wissel telt er nog een bij.</div>` : ''}
       ${isK ? `<div class="midnote">🧤 Je wisselt de keeper. ${esc(pshort(player(st.inId)))} staat na de wissel op goal.</div>` : ''}
       ${sug ? `<div class="midnote">Tip: ${esc(pshort(player(sug.id)))} past beter op ${esc(P.code)}. Je kunt op het volgende scherm kiezen om door te schuiven.</div>` : ''}
-      <div class="swrow"><span class="swnm"><b>Komt er niet meer in</b><small>Bijvoorbeeld bij een blessure: hij valt uit alle volgende blokken.</small></span>
-        <button class="switch ${st.reason === 'blessure' ? 'on' : ''}" data-x="reason" data-v="${st.reason === 'blessure' ? 'tact' : 'blessure'}" role="switch" aria-checked="${st.reason === 'blessure'}" aria-label="Komt er niet meer in"><i></i></button></div>
       <button class="btn pri full sheetbtn" data-x="ok">Nu wisselen</button>
       <div class="sheetalt"><button data-x="step" data-v="2">Bekijk op het veld</button><button data-x="swap">Alleen van plek ruilen</button></div>
       <div class="sheetalt"><button data-x="close">Annuleren</button></div>`;
@@ -7154,7 +7150,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-06.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-06.4';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
