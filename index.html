@@ -2843,10 +2843,13 @@ function lvPairs(a, b){
   return ins;
 }
 // opstelling van het lopende blok zoals het plan hem kende: extra wissels na het laatste "nieuw schema" teruggedraaid
+// staat er een plan-opstelling bewaard (m.planLu, gezet bij de blokovergang als de echte opstelling afweek), dan geldt die
 function lvBase(m, cur){
-  const lu = (m.segments[cur] || []).slice();
   const mids = (m.mid || []).filter(x => x.blk === cur);
   let k = -1; mids.forEach((x, i) => { if (x.np) k = i; });
+  const bewaard = m.planLu && m.planLu[cur];
+  if (bewaard && k < 0) return {lu: bewaard.slice(), mids};
+  const lu = (m.segments[cur] || []).slice();
   for (let i = mids.length - 1; i > k; i--){ const x = mids[i], j = lu.indexOf(x.in); if (j >= 0 && !lu.includes(x.out)) lu[j] = x.out; }
   return {lu, mids: mids.slice(k + 1)};
 }
@@ -2867,6 +2870,7 @@ function lvChain(m){
         if (!inOn && work[p.slot] == null && isIn(m, p.inId)){ work[p.slot] = p.inId; p.at = p.slot; } else p.loos = true;
         pairs.push(p); return;
       }
+      if (inOn && !outOn){ p.done = true; pairs.push(p); return; }   // staat al zoals gepland: A erin, B eruit
       if (inOn || !outOn || !isIn(m, p.inId)){
         p.verv = true; p.outOn = outOn;
         p.why = inOn ? `${pshort(player(p.inId))} staat al in het veld` : !outOn ? `${pshort(player(p.outId))} staat niet meer in het veld` : `${pshort(player(p.inId))} doet niet meer mee`;
@@ -2883,7 +2887,7 @@ const lvVervTxt = (m, p) => `${pshort(player(p.inId))} erin voor ${pshort(player
 // stand van het live-scherm; bouwt opnieuw op zodra het schema verandert
 function lvGet(m){
   const cur = m.cur || 0;
-  const sig = JSON.stringify([m.segments.slice(cur), (m.mid || []).length, (m.mid || []).map(x => x.np ? 1 : 0).join(''), m.out || {}, m.present.length]);
+  const sig = JSON.stringify([m.segments.slice(cur), m.planLu || null, (m.mid || []).length, (m.mid || []).map(x => x.np ? 1 : 0).join(''), m.out || {}, m.present.length]);
   if (!ui.lv || ui.lv.mid !== m.id || ui.lv.b !== cur || ui.lv.sig !== sig){
     const old = ui.lv && ui.lv.mid === m.id && ui.lv.b === cur ? ui.lv : null;
     ui.lv = {mid: m.id, b: cur, sig, tab: old && typeof old.tab === 'number' ? old.tab : 'nu', mode: null, ex: null, steps: lvSteps(m)};
@@ -2989,7 +2993,8 @@ function liveCompact(m, times, cur, last){
     bench = lvBench(m, cur, up).map(id => ({name: pshort(player(id)), note: hurt(id) ? 'doet niet meer mee' : minOf(up, id) + (ins.includes(id) ? ' · straks erin' : ''), cls: hurt(id) ? 'hurt' : ins.includes(id) ? 'rin' : ''}));
     if (verv.length){
       const eerst = verv.find(p => p.b === cur) ? 'plan' : String(verv[0].b + 1);
-      banner = `<div class="lvban"><span>${verv.length === 1 ? 'Vervallen door je extra wissel: ' : `Vervallen door je extra wissel (${verv.length}):`}${verv.map(p => `<br>· ${esc(lvVervTxt(m, p))}`).join('')}</span><button data-act="lvBekijk" data-v="${eerst}">Bekijk</button></div>`;
+      const door = (m.mid || []).length ? 'je extra wissel' : 'een aangepaste wissel';
+      banner = `<div class="lvban"><span>${verv.length === 1 ? `Vervallen door ${door}: ` : `Vervallen door ${door} (${verv.length}):`}${verv.map(p => `<br>· ${esc(lvVervTxt(m, p))}`).join('')}</span><button data-act="lvBekijk" data-v="${eerst}">Bekijk</button></div>`;
     }
     knop = cur < last
       ? `<button class="btn full lvk zwart" data-act="lvMenu">${I('swap')}Wisselen</button>`
@@ -3243,11 +3248,16 @@ async function lvConfirm(m, to){
   const dev = steps.filter(x => x.skip || x.outId !== x.planned).length;
   // wijkt de opstelling af van het plan (aangepaste of vervallen wissels, of een extra wissel), dan geldt wat er echt staat
   const echt = workLineup(m, cur, steps, steps.length), zelfde = (a, b) => a.filter(Boolean).sort().join() === b.filter(Boolean).sort().join();
-  if (dev || !zelfde(echt, m.segments[to])) m.segments[to] = echt;
+  const planWas = m.planLu ? JSON.parse(JSON.stringify(m.planLu)) : null;
+  if (dev || !zelfde(echt, m.segments[to])){
+    // het plan van dit blok bewaren, zodat vervallen wissels in latere blokken blijven staan tot ze weer kloppen of zijn opgelost
+    if (!zelfde(echt, m.segments[to]) && to < m.segments.length - 1){ m.planLu = m.planLu || {}; m.planLu[to] = m.segments[to].slice(); }
+    m.segments[to] = echt;
+  }
   const back = cur;
   m.cur = to; ui.seg = to; ui.sel = null; ui.lv = null; commit(); logMet('blockNext', 0, String(dev));
   toastUndo(`${blockLabel(m, to)} loopt`, () => {
-    m.cur = back; ui.seg = back; m.segments = before; ui.lv = null; commit(); toast(`Terug naar ${blockLabel(m, back)}`);
+    m.cur = back; ui.seg = back; m.segments = before; if (planWas) m.planLu = planWas; else delete m.planLu; ui.lv = null; commit(); toast(`Terug naar ${blockLabel(m, back)}`);
   });
 }
 // kaart tijdens de wedstrijd: kop + compacte tijdlijn
@@ -4287,7 +4297,9 @@ async function replanSheet(m, hurtId, hurtPlanned){
   });
   // het nieuwe schema gaat uit van de opstelling van nu: geplande wissels van vóór de extra wissel vervallen dan niet meer
   const npMid = (m.mid || []).filter(x => x.blk === cur).slice(-1)[0], npWas = npMid ? npMid.np : undefined;
-  const npZet = () => { if (npMid) npMid.np = 1; }, npTerug = () => { if (npMid){ if (npWas) npMid.np = npWas; else delete npMid.np; } };
+  const plWas = m.planLu && m.planLu[cur] ? m.planLu[cur].slice() : null;
+  const npZet = () => { if (npMid) npMid.np = 1; if (m.planLu) delete m.planLu[cur]; },
+    npTerug = () => { if (npMid){ if (npWas) npMid.np = npWas; else delete npMid.np; } if (plWas){ m.planLu = m.planLu || {}; m.planLu[cur] = plWas; } };
   if (r == null && oldBad){ m.segments = newSegs.map(x => x.slice()); npZet(); m.edited = true; commit(); toast('Rest opnieuw verdeeld'); return; }
   if (r === 'use'){
     const before = oldSegs.map(x => x.slice());
@@ -4942,7 +4954,7 @@ document.addEventListener('click', async e => {
     case 'lvCard': { const lv = ui.lv; if (lv && lv.steps[+el.dataset.i]){ await subSheet(m, lv, +el.dataset.i); render(); } break; }
     case 'lvMid': await midSubPick(m); break;
     case 'lvGo': await lvConfirm(m, (m.cur || 0) + 1); break;
-    case 'regenRest': generate(m, false, ui.seg + 1); if (m.phase === 'live' && ui.seg === (m.cur || 0)){ const x = (m.mid || []).filter(q => q.blk === ui.seg).slice(-1)[0]; if (x) x.np = 1; } m.edited = true; commit(); toast('De rest van de wedstrijd is opnieuw eerlijk verdeeld'); break;
+    case 'regenRest': generate(m, false, ui.seg + 1); if (m.phase === 'live' && ui.seg === (m.cur || 0)){ const x = (m.mid || []).filter(q => q.blk === ui.seg).slice(-1)[0]; if (x) x.np = 1; if (m.planLu) delete m.planLu[ui.seg]; } m.edited = true; commit(); toast('De rest van de wedstrijd is opnieuw eerlijk verdeeld'); break;
     case 'resetPos': delete m.posOverride; commit(); break;
     case 'addSub': await addSubFlow(m); break;
     case 'delSub': {
