@@ -1295,6 +1295,44 @@
   .lvexr .minb{width:44px;height:44px;font-size:22px}
   .lvsch{margin-top:4px}
   body.livenow .modal.sheetup{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,15,12,.45)}
+  /* ---- wisselplan ---- */
+  .wsq{font-weight:800;font-size:15px;margin:12px 0 6px}
+  .wkzs{display:flex;flex-direction:column;gap:6px}
+  .wkz{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .wkz i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #9aa79c}
+  .wkz.on{border-color:#2f7d3a;background:#eef6ef}
+  .wkz.on i{border:6px solid #2f7d3a}
+  .wkz small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+  .wsedit{background:var(--surf2);border-radius:12px;padding:0 10px;margin:4px 0}
+  .wsvb{margin-top:10px;background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px}
+  .wsvb .tl{margin-bottom:22px}
+  .wsnames{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:4px}
+  .wsnames li{display:flex;align-items:baseline;gap:6px;font-size:13px;min-width:0}
+  .wsnames li span{flex:none;width:18px;height:18px;border-radius:50%;background:#161716;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  .wsnames li b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wsnames li small{margin-left:auto;color:var(--muted);font-weight:700}
+  .wsper{margin-top:8px;font-size:13px}
+  .wsprep{margin:0 0 10px}
+  .wsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px;font-size:13px}
+  .wsrow span{min-width:0;line-height:1.35}
+  .wsrow em{font-style:normal;font-size:11px;font-weight:800;color:#5c4a00;background:#f5d547;border-radius:6px;padding:1px 6px}
+  .wsbox{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:4px 10px 10px;margin-top:-6px;padding-top:10px}
+  .wsconv{margin-top:10px;background:#fff8d6;border:1px solid #f5d547;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+  .vwk{background:#161716;color:#fff;border-radius:14px;padding:8px 8px 4px 12px;margin:0 0 6px}
+  .vwk1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .vwk1 small{display:block;font-size:10px;font-weight:900;letter-spacing:.6px;color:#f5d547}
+  .vwk1 b{display:block;font-size:17px;font-weight:900;line-height:1.15}
+  .vwkgo{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#f5d547;color:#161716;font-weight:900;font-size:16px;display:flex;align-items:center;gap:6px}
+  .vwkgo .ic{width:18px;height:18px}
+  .vwk2{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin-top:4px;font-size:12px;color:#d6dcd7}
+  .vwk2 .vv{font-weight:800;color:#fca5a5}
+  .vwk2 button{margin-left:auto;background:none;border:0;color:#d6dcd7;font:inherit;font-size:12px;font-weight:700;text-decoration:underline;padding:8px 0;min-height:32px;cursor:pointer}
+  .vwk2 i{font-style:normal;font-weight:800}
+  .vwk2 i.in{color:#86efac}
+  .vwk2 i.uit{color:#fdba74}
+  .vwk3{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:2px}
+  .vwk3 .vv{font-size:12px;font-weight:800;color:#fca5a5;margin-right:auto}
+  .vwk3 button{background:none;border:0;color:#d6dcd7;font:inherit;font-size:12px;font-weight:700;text-decoration:underline;padding:6px 0;cursor:pointer}
   /* ---- tijdlijn: pauze = open ruimte, wissel = streep, stukje = blok ---- */
   .tl{margin:2px 0 20px}
   .tlrow{display:flex;align-items:flex-end}
@@ -1443,9 +1481,9 @@ const CODES = {
 const KMODES = [
   {v:'vast',  t:'Eén kieper', s:'hele wedstrijd'},
   {v:'helft', t:'Wissel in rust', s:'2 kiepers'},
-  {v:'blok',  t:'Elk wisselmoment', s:'per blok'}
+  {v:'blok',  t:'Elk wisselmoment', s:'na elke wissel'}
 ];
-const LIMITS = {fieldPlayers:[4,11,1], subMoments:[0,12,1], matchMinutes:[10,120,5], maxSubs:[0,20,1], periods:[1,8,1], perPeriod:[1,6,1]};
+const LIMITS = {fieldPlayers:[4,11,1], subMoments:[0,12,1], matchMinutes:[10,120,5], maxSubs:[1,20,1], periods:[1,8,1], perPeriod:[1,6,1]};
 
 function getFormation(fp, name){ const list = FORMATIONS[fp] || FORMATIONS[11]; return list.find(f => f.n === name) || list[0]; }
 function positions(fp, name){
@@ -1515,6 +1553,7 @@ function normalize(){
     if (m.settings.base === undefined) m.settings.base = Array.isArray(m.settings.cuts) ? null : m.settings.subMoments + 1;
     if (m.settings.periods == null) Object.assign(m.settings, splitPeriods((m.settings.subMoments || 0) + 1, m.settings.base));
     m.settings.base = m.settings.periods;
+    if (m.settings.wissel && m.phase === 'prep' && !m.cutsLocked){ applyWissel(m.settings); }
     if (!m.segments){ const n = positions(m.settings.fieldPlayers, m.settings.formation).length; m.segments = Array.from({length: m.settings.subMoments + 1}, () => Array(n).fill(null)); }
   })));
 }
@@ -1950,7 +1989,7 @@ function autoSheet(m){
         <p class="muted" style="margin-top:-4px">Deze regels gelden alleen voor <b>deze wedstrijd</b>. De app houdt er rekening mee bij het verdelen.</p>
         ${rules.length ? `<div class="item"><div class="grow"><div class="name">Regels gebruiken</div><div class="muted">${uit ? 'Staan allemaal uit voor deze wedstrijd' : 'Worden meegenomen bij het verdelen'}</div></div>
           <button class="btn sm ${uit ? 'pri' : ''}" data-x="all">${uit ? 'Aanzetten' : 'Alles uit'}</button></div>` : ''}
-        ${!uit && warn.length ? `<div class="card pend" style="margin:8px 0">${warn.map(w => `<div><b>⚠️ ${esc(ruleLabel(w.r))}</b> – ${esc(ruleKindName(w.r.type))} lukt niet in ${w.n} blok${w.n === 1 ? '' : 'ken'}.</div>`).join('')}
+        ${!uit && warn.length ? `<div class="card pend" style="margin:8px 0">${warn.map(w => `<div><b>⚠️ ${esc(ruleLabel(w.r))}</b> – ${esc(ruleKindName(w.r.type))} lukt niet bij ${w.n} wisselmoment${w.n === 1 ? '' : 'en'}.</div>`).join('')}
           <div class="muted" style="margin-top:6px">Er zijn te weinig spelers, of twee regels botsen. Zet een regel uit, of pas de opstelling met de hand aan.</div></div>` : ''}
         ${rules.length ? rules.map(r => { const off = uit || (m.ruleOff || []).includes(r.id), mis = !(m.present || []).includes(r.a) || (isPairRule(r.type) && !(m.present || []).includes(r.b));
           return `<div class="item"><div class="grow"><div class="name">${esc(ruleLabel(r))}</div><div class="muted">${esc(ruleKindName(r.type))}${mis ? ' · niet (allebei) aanwezig' : off ? ' · uit' : ''}</div></div>
@@ -2107,6 +2146,7 @@ function admImportCard(){
 /* ===================== Opstelling berekenen ===================== */
 function shuffled(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function segTimes(st){
+  if (st.wissel && !(Array.isArray(st.cuts) && st.cuts.length === st.subMoments)) applyWissel(st);
   const n = st.subMoments + 1;
   if (Array.isArray(st.cuts) && st.cuts.length === n - 1){
     const b = [0, ...st.cuts, st.matchMinutes];
@@ -2118,7 +2158,7 @@ function segTimes(st){
 // Kiepersloten: vast = 1, helft = 2, blok = aantal blokken
 function keeperSlots(st){
   const times = segTimes(st), n = times.length;
-  if (st.keeperMode === 'blok') return times.map((t, i) => ({label:`Blok ${i+1} · ${t[0]}'–${t[1]}'`, segs:[i]}));
+  if (st.keeperMode === 'blok') return times.map((t, i) => ({label:`${i === 0 ? 'Aftrap' : wisselKort(st, t[0])} · ${fmtMin(t[0])}'–${fmtMin(t[1])}'`, segs:[i]}));
   if (st.keeperMode === 'helft' && n > 1){
     const half = st.matchMinutes / 2;
     let h = times.findIndex(t => t[0] >= half); if (h <= 0) h = Math.ceil(n / 2);
@@ -2355,7 +2395,7 @@ function settingsBlock(st, scope, kort, geenFormatie){
 function segStrip(m, times){
   const st = m.settings, P = periodCount(st), per = periodOfSeg(st);
   const groep = per.some(k => blocksIn(per, k) > 1);
-  const pill = i => `<button class="pill ${i === ui.seg ? 'on' : ''}" data-act="seg" data-i="${i}"><span>${esc(groep ? `Blok ${i + 1}` : blockLabel(m, i))}</span><span>${times[i][0]}'–${times[i][1]}'</span></button>`;
+  const pill = i => `<button class="pill ${i === ui.seg ? 'on' : ''}" data-act="seg" data-i="${i}"><span>${esc(groep ? blockShort(m, i) : blockLabel(m, i))}</span><span>${times[i][0]}'–${times[i][1]}'</span></button>`;
   if (!groep) return `<div class="segs">${times.map((t, i) => pill(i)).join('')}</div>`;
   let out = '';
   for (let k = 0; k < P; k++){
@@ -2540,8 +2580,12 @@ function viewMatch(){
   const ph = m.phase || 'prep';
   if (ph === 'prep' && !m.cutsLocked){ // in de voorbereiding volgt de wedstrijd de instellingen
     let changed = false;
-    ['fieldPlayers', 'formation', 'subMoments', 'matchMinutes', 'periods', 'perPeriod'].forEach(k => { if (m.settings[k] !== se[k]){ m.settings[k] = se[k]; changed = true; } });
-    if (changed){ delete m.settings.cuts; delete m.posOverride; fitSegments(m); save(); }
+    (m.ownPlan ? ['fieldPlayers', 'formation'] : ['fieldPlayers', 'formation', 'subMoments', 'matchMinutes', 'periods', 'perPeriod']).forEach(k => { if (m.settings[k] !== se[k]){ m.settings[k] = se[k]; changed = true; } });
+    if (!m.ownPlan && JSON.stringify([m.settings.delen, m.settings.wissel]) !== JSON.stringify([se.delen, se.wissel])){
+      if (se.wissel){ m.settings.delen = se.delen; m.settings.wissel = JSON.parse(JSON.stringify(se.wissel)); } else { delete m.settings.delen; delete m.settings.wissel; }
+      changed = true;
+    }
+    if (changed){ delete m.settings.cuts; if (m.settings.wissel) applyWissel(m.settings); delete m.posOverride; fitSegments(m); save(); }
     if (m.settings.base !== periodCount(m.settings)){ m.settings.base = periodCount(m.settings); save(); }
   }
   if (ph === 'prep' && autoLineup(m)){ ui.seg = 0; save(); }
@@ -2586,7 +2630,7 @@ function viewMatch(){
     <div class="card">
       <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '📋 Opstelling' : '📋 Opstelling'}</h2>
 
-      ${ph === 'live' || ph === 'post' ? '' : ph === 'prep' ? prepTijdlijn(m, times) : `<div>${segStrip(m, times)}</div>`}
+      ${ph === 'live' || ph === 'post' ? '' : ph === 'prep' ? prepTijdlijn(m, times) + prepPlanLine(m) : `<div>${segStrip(m, times)}</div>`}
       ${ph === 'post' ? `<div class="segnow">Opstelling van <b>${esc(blockLabel(m, ui.seg))}</b> · ${times[ui.seg][0]}'–${times[ui.seg][1]}'</div>` : ''}
       ${ph === 'live' && ui.peek ? `<div class="peekbar"><span>👁️ Je kijkt alleen naar <b>${esc(blockLabel(m, ui.seg))}</b>. Nu loopt <b>${esc(blockLabel(m, cur))}</b>.</span><button class="btn sm" data-act="seg" data-i="${cur}">Terug naar ${esc(blockLabel(m, cur))}</button></div>` : ''}
       ${ui.seg > 0 && ph !== 'prep' && !(ph === 'live' && !ui.peek) ? (() => {
@@ -2598,7 +2642,7 @@ function viewMatch(){
       ${editable ? `${ph === 'prep' ? '' : `
       <div class="benchtitle">${ph === 'live' ? 'Bank · minst gespeeld eerst' : '🪑 Reserves'} <span>${ph === 'live'
         ? `doel ± ${Math.round(m.settings.matchMinutes * m.settings.fieldPlayers / Math.max(1, (m.present || []).filter(id => player(id)).length))}'`
-        : 'minuten gespeeld t/m dit blok'}</span></div>
+        : 'minuten gespeeld tot nu'}</span></div>
       <div class="bench ${ph === 'live' ? 'grid3' : ''}" id="benchZone">${bench.length ? bench.map(id => {
         const p = player(id);
         return `<div class="benchp tapfocus ${ui.sel && ui.sel.type === 'b' && ui.sel.id === id ? 'sel' : ''} ${up[id] === minUp && bench.length > 1 ? 'low' : ''}" data-act="tapBench" data-drag="b" data-id="${id}" role="button" tabindex="0" aria-label="Reserve ${esc(pshort(p))}. Tik om hem in het veld te zetten"><span class="bd">${esc(p.number || p.name.charAt(0).toUpperCase())}</span><span class="bn">${esc(pshort(p))}${prefTag(p)}</span><i>${Math.round(up[id])}'</i></div>`;
@@ -2651,7 +2695,7 @@ function viewMatch(){
     <div class="attgrid" style="margin-top:10px">
       ${roster.map(p => { const on = isIn(m, p.id); return `<button class="attb ${on ? 'ja' : 'nee'}" data-act="togglePresent" data-id="${p.id}">${on ? '✅' : '❌'} <span>${esc(pshort(p))}${p.guest ? ' <small>invaller</small>' : ''}</span></button>`; }).join('') || '<span class="muted">Nog geen spelers – voeg ze toe bij Instellingen.</span>'}
     </div>
-    <div class="muted" style="margin-top:6px">Tik op een naam om iemand af of aan te melden.${ph === 'live' ? ' Tijdens de wedstrijd geldt dat vanaf het huidige blok; zijn plek wordt opgevuld door de reserve met de minste minuten.' : ''}</div>
+    <div class="muted" style="margin-top:6px">Tik op een naam om iemand af of aan te melden.${ph === 'live' ? ' Tijdens de wedstrijd geldt dat vanaf nu; zijn plek wordt opgevuld door de reserve met de minste minuten.' : ''}</div>
     ${ph === 'prep' ? '' : `<div class="row" style="margin-top:10px"><input id="guestName" placeholder="Invaller (naam)" list="otherNames" style="flex:3"><button class="btn sm" style="flex:none" data-act="addGuest">＋ Invaller</button></div>
     <datalist id="otherNames">${S.teams.flatMap(t => t.id === team().id ? [] : t.seasons[t.seasons.length - 1].players.map(p => `<option value="${esc(p.name)}">`)).join('')}</datalist>
     ${(m.guests || []).length ? `<div class="muted" style="margin-top:8px">Invallers: ${m.guests.map(g => `${esc(pshort(g))} <button class="x" style="font-size:16px" data-act="delGuest" data-id="${g.id}">×</button>`).join(' ')}</div>` : ''}`}
@@ -2801,15 +2845,15 @@ function vloopRow(it, m, opts){
     const s = it.end && hasScore(m) ? {us: +m.goalsFor || 0, them: +m.goalsAgainst || 0} : scoreUpto(m, it.b);
     const plus = o.edit && !it.end && it.b + 1 < m.segments.length
       ? `<button class="vplus" data-act="subAdd" data-id="${it.b + 1}" aria-label="Wissel toevoegen in ${esc(blockLabel(m, it.b + 1))}">＋</button>` : '';
-    return `<div class="vrow c"><span class="vpill"${o.edit ? '' : tap(it.b)}>${it.end ? 'EINDE WEDSTRIJD' : 'EINDE ' + esc(blockLabel(m, it.b)).toUpperCase()} · ${s.us} – ${s.them}</span>${plus}</div>`;
+    return `<div class="vrow c"><span class="vpill"${o.edit ? '' : tap(it.b)}>${it.end ? 'EINDE WEDSTRIJD' : esc(wisselNaam(m.settings, segTimes(m.settings)[it.b + 1][0])).toUpperCase()} · ${s.us} – ${s.them}</span>${plus}</div>`;
   }
   if (it.t === 'now') return `<div class="vrow c"><span class="vpill nu">NU${it.sub ? ' · ' + esc(it.sub).toUpperCase() : ''}</span></div>`;
   if (it.t === 'plan'){
     const n = it.subs.length;
     const go = o.dlg ? ` data-x="goto" data-v="${it.b}" role="button" tabindex="0"` : o.go ? ` data-act="seg" data-i="${it.b}" role="button" tabindex="0"` : '';
     return `<div class="vrow"><div class="vcard l plan"${go}>
-      <small>GEPLAND · NA DIT ${esc(blockWord(m)).toUpperCase()}</small>
-      <b>${n ? `${n} wissel${n === 1 ? '' : 's'}` : 'Geen wissels'}${go ? ' ›' : ''}</b>
+      <small>GEPLAND · ${it.b} VAN ${times.length - 1}${n ? '' : ' · GEEN WISSELS'}</small>
+      <b>${esc(wisselKort(m.settings, times[it.b][0]))}${go ? ' ›' : ''}</b>
       ${it.subs.slice(0, 3).map(x => `<span class="vln"><i class="up" aria-hidden="true">↑</i>${esc(x.inId ? pname(x.inId) : '–')}<em>erin</em></span>`).join('')}
     </div><span class="vdot dash">${times[it.b][0]}'</span><div></div></div>`;
   }
@@ -2861,7 +2905,8 @@ function vloopRow(it, m, opts){
 const blockWord = m => { const st = m.settings, P = periodCount(st), per = periodOfSeg(st);
   if (per.some((x, i) => blocksIn(per, x) > 1)) return 'blok';
   return P === 4 ? 'kwart' : P === 2 ? 'helft' : 'blok'; };
-const shortBlock = (m, b) => { const l = blockShort(m, b), mm = l.match(/^(\d+e)/); return mm ? mm[1] : String(b + 1); };
+const shortBlock = (m, b) => { const t = segTimes(m.settings)[b] || [0], {P, plen} = partsOf(m.settings), k = Math.min(P - 1, Math.floor((t[0] + 0.01) / plen));
+  return P === 2 ? `${k + 1}e` : P === 4 ? `Kw${k + 1}` : `${fmtMin(t[0])}'`; };
 const teamOpp = m => (m.opponent || '').trim();
 
 /* ===================== LIVE: OPSTELLING NU, RESERVES EN STRAKS ===================== */
@@ -2878,7 +2923,7 @@ function vloopPlain(it, m){
     const e = it.e, s = scoreUpto(m, it.b);
     return `${esc(shortBlock(m, it.b))} ${s.us}–${s.them} · ${e.us ? (e.og ? 'eigen doelpunt tegenstander' : (e.by ? pshort(player(e.by)) : 'doelpunt')) : 'tegendoelpunt'}`;
   }
-  if (it.t === 'edge') return `einde ${blockLabel(m, it.b)}`;
+  if (it.t === 'edge') return `${lcNaam(wisselNaam(m.settings, segTimes(m.settings)[it.b + 1][0]))}`;
   return '';
 }
 // de reserves van links naar rechts, zoals ze op de reservestrook staan
@@ -3145,11 +3190,11 @@ function liveCompact(m, times, cur, last){
       tabs.push(chip(String(i), viewB === i, esc(blockShort(m, i)), n ? `${n} wissel${n === 1 ? ' vervalt' : 's vervallen'}` : 'bekijken', 'fut', n ? 'vv' : '')); }
     const badge = {}; for (let i = cur + 1; i <= last; i++) if (vervIn(i)) badge[i] = 1;
     const vb = viewB == null ? cur : viewB;
-    kop = tijdlijnHTML(m.settings, times, {mode: 'live', cur, view: vb, badge}) + `<div class="tlnext">${viewB == null
-      ? (cur < last ? `Volgende: <b>${esc(wisselNaam(m.settings, times[cur + 1][0]))}</b> · ${wmTekst(cur + 1, last)}` : 'Geen wissels meer')
-      : `Je bekijkt: <b>vanaf ${esc(lcNaam(wisselNaam(m.settings, times[viewB][0])))}</b> · ${wmTekst(viewB, last)}`}</div>`;
+    kop = tijdlijnHTML(m.settings, times, {mode: 'live', cur, view: vb, badge}) + (viewB == null
+      ? (cur < last ? volgendeKaart(m, times, cur, last, valid0, t0) : '<div class="tlnext">Geen wissels meer</div>')
+      : `<div class="tlnext">Je bekijkt: <b>vanaf ${esc(lcNaam(wisselNaam(m.settings, times[viewB][0])))}</b> · ${wmTekst(viewB, last)}</div>`);
   } else {
-    kop = `<div class="lvmode"><span><small>WISSELEN</small><b>${mode === 'plan' ? `Geplande wissels · naar ${esc(lcFirst(nextLab))}` : `Extra wissel · in ${esc(lcFirst(blockLabel(m, cur)))}`}</b></span><button data-act="lvCancel">Annuleer</button></div>`;
+    kop = `<div class="lvmode"><span><small>${mode === 'plan' ? `WISSELEN · ${wmTekst(cur + 1, last).toUpperCase()}` : 'EXTRA WISSEL · TELT NIET MEE'}</small><b>${mode === 'plan' ? esc(wisselNaam(m.settings, times[cur + 1][0])) : 'Tik op wie eruit gaat'}</b></span><button data-act="lvCancel">Annuleer</button></div>`;
   }
 
   if (!mode && viewB == null){
@@ -3164,7 +3209,7 @@ function liveCompact(m, times, cur, last){
       const door = (m.mid || []).length ? 'je extra wissel' : 'een aangepaste wissel';
       banner = `<div class="lvban"><span>${verv.length === 1 ? `Vervallen door ${door}: ` : `Vervallen door ${door} (${verv.length}):`}${verv.map(p => `<br>· ${esc(lvVervTxt(m, p))}`).join('')}</span><button data-act="lvBekijk" data-v="${eerst}">Bekijk</button></div>`;
     }
-    knop = `<div class="lvk2"><button class="btn full lvk zwart" data-act="lvMenu">${I('swap')}Wisselen</button><button class="btn full lvk wit" data-act="phase" data-v="post">Einde wedstrijd</button></div>`;
+    knop = `<div class="lvk2"><button class="btn full lvk zwart" data-act="lvExtraGo">${I('swap')}Extra wissel</button><button class="btn full lvk wit" data-act="phase" data-v="post">Einde wedstrijd</button></div>`;
   } else if (!mode){
     // kijkstand, toekomstig blok: opstelling volgens het plan met de wissels naar het blok erna als lichte bordjes
     const lu = chain[viewB - cur - 1].to, upV = playedUpTo(m, viewB);
@@ -3216,8 +3261,7 @@ function liveCompact(m, times, cur, last){
     });
     const telt = steps.filter(st => !lvOpen(st) && !st.skip && st.outId);
     const y = telt.length, x = telt.filter(st => st.ok).length;
-    const kort = esc(lcFirst(blockShort(m, cur + 1)));
-    knop = `<button class="btn full lvk groen" data-act="lvGo">${y === 0 ? `Start ${kort} zonder wissels` : x === y ? `✓ Start ${kort} met ${y} wissel${y === 1 ? '' : 's'}` : `Bevestig ${x} van ${y} · start ${kort}`}</button>`;
+    knop = `<button class="btn full lvk groen" data-act="lvGo">${y === 0 ? 'Verder zonder wissels' : x === y ? `✓ Gewisseld (${y} wissel${y === 1 ? '' : 's'})` : `Bevestig ${x} van ${y}`}</button>`;
   } else {
     // wisselstand, extra wissel: tik op wie eruit gaat
     const lu = m.segments[cur] || [], ex = lv.ex;
@@ -3238,6 +3282,15 @@ function liveCompact(m, times, cur, last){
     ${banner}</div>
     <div class="livectl stick lvbot">${knop}</div>`;
 }
+// kaart "Volgende wissel": naam, wisselmoment x van y, wie erin en eruit, één knop Gewisseld
+function volgendeKaart(m, times, cur, last, valid0, t0){
+  const nv = t0 ? t0.pairs.filter(p => p.verv).length : 0;
+  const pairs = valid0.filter(p => p.outId && p.inId);
+  return `<div class="vwk"><div class="vwk1"><div><small>VOLGENDE · ${wmTekst(cur + 1, last).toUpperCase()}</small>
+      <b>${esc(wisselNaam(m.settings, times[cur + 1][0]))}</b></div>
+      <button class="btn vwkgo" data-act="lvGewisseld">${I('check')}Gewisseld</button></div>
+    <div class="vwk2">${pairs.length ? pairs.map(p => `<span><i class="in">${esc(pshort(player(p.inId)))}</i> voor <i class="uit">${esc(pshort(player(p.outId)))}</i></span>`).join('') : '<span>Geen wissels gepland</span>'}${nv ? `<span class="vv">${nv} wissel${nv === 1 ? ' vervalt' : 's vervallen'}</span>` : ''}<button data-act="lvAanpassen">Aanpassen</button></div></div>`;
+}
 // keuzeblad onder de knop Wisselen
 async function lvMenu(m){
   const cur = m.cur || 0, last = m.segments.length - 1, lv = lvGet(m);
@@ -3246,10 +3299,10 @@ async function lvMenu(m){
   const plan = cur < last
     ? `<button class="wkeus plan" data-r="plan"><small>NA ${esc(blockLabel(m, cur)).toUpperCase()} · VOLGENS PLAN</small><b>Geplande wissels</b>
         <span>${telt.length ? `${telt.length} wissel${telt.length === 1 ? '' : 's'} · ${esc(ins.join(', '))} erin` : 'Geen wissels gepland'}${nv ? ` · ${nv} wissel${nv === 1 ? '' : 's'} vervallen` : ''}</span></button>`
-    : `<button class="wkeus plan" data-r="none" disabled><small>VOLGENS PLAN</small><b>Geplande wissels</b><span>Dit is het laatste blok</span></button>`;
+    : `<button class="wkeus plan" data-r="none" disabled><small>VOLGENS PLAN</small><b>Geplande wissels</b><span>Er komen geen wissels meer</span></button>`;
   const r = await sheetPick(`<h3 class="wktit">Wisselen</h3>${plan}
     <button class="wkeus extra" data-r="extra"><small>NU · TIJDENS ${esc(blockLabel(m, cur)).toUpperCase()}</small><b>Extra wissel</b>
-      <span>Blessure, tactiek of moe · telt als half blok. Je ziet vooraf welke geplande wissels vervallen.</span></button>
+      <span>Blessure, tactiek of moe · telt niet als wisselmoment. Je ziet vooraf welke geplande wissels vervallen.</span></button>
     <button class="btn full wkann" data-r="no">Annuleer</button>`);
   if (r === 'plan' || r === 'extra'){ const l2 = lvGet(m); l2.mode = r; l2.tab = 'nu'; l2.ex = null; if (r === 'plan') l2.steps = lvSteps(m); render(); window.scrollTo(0, 0); }
 }
@@ -3266,7 +3319,7 @@ async function lvExtra(m, slot){
   lv.ex = {slot, inId: null}; render();
   for (;;){
     const inId = await liveDialog(() => `<h3 class="subq">Wie komt erin voor ${esc(pshort(player(outId)))}?</h3>
-      <p class="muted subqs">Minst gespeeld eerst · telt als half blok</p>
+      <p class="muted subqs">Minst gespeeld eerst · ieder speelt de helft van dit stuk</p>
       <div class="lvkies">${bench.map((id, k) => `<button class="lvkb" data-x="in" data-v="${esc(id)}"><b>${esc(pshort(player(id)))}</b><span>${Math.round(upNu[id] || 0)}'${k === 0 ? ' · minst gespeeld' : ''}</span></button>`).join('')}</div>
       <button class="btn full" style="margin-top:10px" data-x="terug">Terug</button>`,
       (x, v, close) => { close(x === 'in' ? v : null); return false; }, fontLevel());
@@ -3279,7 +3332,7 @@ async function lvExtra(m, slot){
       const vv = lvVervOf(lvChain(lvSim(m, slot, outId, st.inId, st.reason, after(), st.min)));
       const sug = shiftSuggest(m, slot, st.inId);
       return `<h3 class="subq">${esc(pshort(player(st.inId)))} erin voor ${esc(pshort(player(outId)))}</h3>
-        <p class="muted subqs">Beiden krijgen een half blok.${isK ? ` ${esc(pshort(player(st.inId)))} staat daarna op goal.` : ''}</p>
+        <p class="muted subqs">Beiden spelen de helft van dit stuk.${isK ? ` ${esc(pshort(player(st.inId)))} staat daarna op goal.` : ''}</p>
         ${vv.length ? `<div class="lvwarn">Hierdoor ${vv.length === 1 ? 'vervalt deze geplande wissel' : `vervallen deze ${vv.length} geplande wissels`}:${vv.map(p => `<br>· ${esc(lvVervTxt(m, p))}`).join('')}<br>De andere wissels blijven staan.</div>` : ''}
         <div class="lvexr"><span>Minuut</span><button class="minb" data-x="min" data-v="-1" aria-label="Een minuut eerder">−</button><b>${st.min}'</b><button class="minb" data-x="min" data-v="1" aria-label="Een minuut later">+</button></div>
         ${sug ? `<div class="segs two lvsch"><button class="pill ${st.mode === 'plek' ? 'on' : ''}" data-x="mode" data-v="plek">${esc(pshort(player(st.inId)))} op ${esc(isK ? 'keeper' : P.code)}</button><button class="pill ${st.mode === 'schuif' ? 'on' : ''}" data-x="mode" data-v="schuif">${esc(pshort(player(sug.id)))} schuift naar ${esc(P.code)}</button></div>` : ''}
@@ -3328,7 +3381,7 @@ async function lvVervSheet(m, lv, k){
   } else opts.push({v: 'stay', lab: 'Laat deze wissel vervallen', grey: true});
   if (st.res) opts.push({v: 'reset', lab: 'Terug naar vervallen', grey: true});
   const r = await liveDialog(() => `<h3 class="subq">Deze wissel vervalt</h3>
-    <p class="muted subqs">${esc(pshort(player(st.vA)))} erin voor ${esc(pshort(player(st.vB)))} kan niet meer: ${esc(st.why)}. De andere wissels van dit blok gaan gewoon door.</p>
+    <p class="muted subqs">${esc(pshort(player(st.vA)))} erin voor ${esc(pshort(player(st.vB)))} kan niet meer: ${esc(st.why)}. De andere wissels van dit wisselmoment gaan gewoon door.</p>
     <div class="lvkies">${opts.map(o => `<button class="lvkb${o.grey ? ' grijs' : ''}" data-x="r" data-v="${esc(o.v)}"><b>${esc(o.lab)}</b></button>`).join('')}</div>`,
     (x, v, close) => { close(v); return false; }, fontLevel());
   if (!r) return;
@@ -3423,8 +3476,9 @@ async function lvConfirm(m, to){
   }
   const back = cur;
   m.cur = to; ui.seg = to; ui.sel = null; ui.lv = null; commit(); logMet('blockNext', 0, String(dev));
-  toastUndo(`${blockLabel(m, to)} loopt`, () => {
-    m.cur = back; ui.seg = back; m.segments = before; if (planWas) m.planLu = planWas; else delete m.planLu; ui.lv = null; commit(); toast(`Terug naar ${blockLabel(m, back)}`);
+  const wn = wisselNaam(m.settings, segTimes(m.settings)[to][0]);
+  toastUndo(`${wn} · gewisseld`, () => {
+    m.cur = back; ui.seg = back; m.segments = before; if (planWas) m.planLu = planWas; else delete m.planLu; ui.lv = null; commit(); toast(`${wn} teruggedraaid`);
   });
 }
 // kaart tijdens de wedstrijd: kop + compacte tijdlijn
@@ -3436,7 +3490,7 @@ function liveHead(m, times, cur, last){
   top.push({t: 'now', sub: piece ? piece.label : ''});
   const recent = items.filter(x => x.t !== 'start').slice(0, 2);
   return `<div class="card livehead">
-    <div class="lhblk">${esc(blockLabel(m, cur))} van ${times.length}</div>
+    <div class="lhblk">${cur ? 'Na ' + esc(lcNaam(wisselKort(m.settings, times[cur][0]))) : 'Vanaf de aftrap'} · ${wmTekst(cur, times.length - 1)}</div>
     <div class="lhsub ${piece ? 'split' : ''}">${piece
       ? `${esc(piece.label)} · ${piece.from}' – ${piece.to}'`
       : `${times[cur][0]}' – ${times[cur][1]}' · ${esc(blockWord(m))}en van ${Math.round(times[cur][1] - times[cur][0])} min`}</div>
@@ -3812,9 +3866,9 @@ async function wisselMenu(m){
     <span class="wmnm"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="wmar">›</span></button>`;
   const html = `<p>Wisselen · ${esc(blockLabel(m, cur))}</p>
     ${cur < last
-      ? row('plan', 'Geplande wissels', nPlan ? `Naar ${blockLabel(m, cur + 1)} · ${nPlan} wissel${nPlan === 1 ? '' : 's'}, één voor één` : `Naar ${blockLabel(m, cur + 1)} · geen wissels gepland`)
-      : row('none', 'Geplande wissels', 'Dit is het laatste blok', true)}
-    ${row('extra', 'Extra wissel', `Nu iemand wisselen · telt als een half blok van ${Math.round((times[cur][1] - times[cur][0]) / 2)} min`)}
+      ? row('plan', 'Geplande wissels', nPlan ? `${wisselNaam(m.settings, times[cur + 1][0])} · ${nPlan} wissel${nPlan === 1 ? '' : 's'}, één voor één` : `${wisselNaam(m.settings, times[cur + 1][0])} · geen wissels gepland`)
+      : row('none', 'Geplande wissels', 'Er komen geen wissels meer', true)}
+    ${row('extra', 'Extra wissel', `Nu iemand wisselen · ieder speelt ongeveer ${Math.round((times[cur][1] - times[cur][0]) / 2)} min van dit stuk`)}
     <div class="sheetalt"><button data-r="no">Sluiten</button></div>`;
   const r = await sheetPick(html);
   if (r === 'plan') await goLiveBlock(m, cur + 1);
@@ -4083,7 +4137,7 @@ function slotOccFor(m, segs, s, i){
 }
 const midCount = m => (m.mid || []).length;
 const subMoments = m => (m.cur || 0) + midCount(m);
-const maxSubMoments = m => +((season() || {}).maxSubs) || 0;
+const maxSubMoments = m => { const se = season() || {}; return maxSubsOn(se) ? (+se.maxSubs || 0) : 0; };
 const showSubCounter = m => maxSubMoments(m) > 0 && (m.settings.fieldPlayers >= 11);
 
 /* ---- melding met "Ongedaan maken" ---- */
@@ -4438,7 +4492,7 @@ async function replanSheet(m, hurtId, hurtPlanned){
   const draw = () => {
     const segs = st.view === 'new' ? newSegs : oldSegs, mins = st.view === 'new' ? minsNew : minsOld;
     return `<p>🧮 Rest van de wedstrijd opnieuw verdelen</p>
-    <div class="muted">${hurtId ? `${esc(pshort(player(hurtId)))} speelt niet meer mee. ` : ''}Gespeelde blokken liggen vast; alleen de blokken hierna veranderen.</div>
+    <div class="muted">${hurtId ? `${esc(pshort(player(hurtId)))} speelt niet meer mee. ` : ''}Wat al gespeeld is ligt vast; alleen de wissels hierna veranderen.</div>
     <div class="segs two" style="margin-top:8px"><button class="pill ${st.view === 'new' ? 'on' : ''}" data-x="view" data-v="new">Nieuw schema</button><button class="pill ${st.view === 'old' ? 'on' : ''}" data-x="view" data-v="old">Huidig schema</button></div>
     <div class="ovwrap"><table class="ov mx"><thead><tr><th>Speler</th>${times.map((t, s) => `<th class="${s < cur ? 'past' : s === cur ? 'cur' : ''}">${s + 1}</th>`).join('')}<th>Tot.</th></tr></thead><tbody>
     ${ids.map(id => `<tr><td>${esc(pshort(player(id)))}</td>${times.map((t, s) => { const c = cell(segs, s, id), o = cell(oldSegs, s, id);
@@ -4446,7 +4500,7 @@ async function replanSheet(m, hurtId, hurtPlanned){
       return `<td class="${c.k} ${ch ? 'chg' : ''}">${esc(c.c)}</td>`; }).join('')}<td><b>${Math.round(mins[id] || 0)}'</b></td></tr>`).join('')}
     </tbody></table></div>
     <div class="midstats"><span>Spreiding <b>${spread(mins)}'</b></span><span>Eerlijkheid <b>${score(mins) == null ? '–' : score(mins)}</b></span></div>
-    ${oldBad ? `<div class="midnote red">Het huidige schema kan niet blijven staan: ${esc(pshort(player(hurtId)))} stond ingepland voor de blokken hierna, maar doet niet meer mee. Er vallen dan plekken leeg.</div>` : ''}
+    ${oldBad ? `<div class="midnote red">Het huidige schema kan niet blijven staan: ${esc(pshort(player(hurtId)))} stond ingepland voor de wissels hierna, maar doet niet meer mee. Er vallen dan plekken leeg.</div>` : ''}
     ${nVerv && !oldBad ? `<div class="midnote">Met het huidige schema ${nVerv === 1 ? 'vervalt 1 geplande wissel' : `vervallen ${nVerv} geplande wissels`}. Het nieuwe schema gaat uit van de opstelling van nu.</div>` : ''}
     <button class="btn full" style="margin-top:12px" data-x="keep" ${oldBad ? 'disabled' : ''}>Huidig schema houden</button>
     <button class="btn full" style="margin-top:8px" data-x="edit">Zelf aanpassen</button>
@@ -4468,7 +4522,7 @@ async function replanSheet(m, hurtId, hurtPlanned){
     toastUndo('Nieuw schema in gebruik', () => { m.segments = before; npTerug(); commit(); toast('Oude schema terug'); });
   } else if (r === 'edit'){
     ui.seg = Math.min(cur + 1, m.segments.length - 1); ui.peek = {m: m.id, i: ui.seg}; commit(); logMet('replan', 0, 'zelf');
-    toast('Pas het blok hieronder zelf aan');
+    toast('Pas de opstelling hieronder zelf aan');
   } else if (r === 'keep'){ logMet('replan', 0, 'oud'); commit(); }
   else commit();
 }
@@ -4477,12 +4531,12 @@ async function replanSheet(m, hurtId, hurtPlanned){
 function liveMore(m, last){
   const cur = m.cur || 0, b = (act, txt, note) => `<button class="moreitem" data-act="${act}"><b>${txt}</b>${note ? `<small>${note}</small>` : ''}</button>`;
   return `<details class="livemore" data-key="liveMore" ${ui.open.liveMore ? 'open' : ''}><summary aria-label="Meer opties"><span>•••</span> Meer opties</summary><div class="morelist">
-    ${b('addSub', '＋ Extra wisselmoment', 'Voegt een blok toe aan de wedstrijd.')}
-    ${ui.seg < last ? b('regenRest', '🔄 Rest eerlijk verdelen', 'Laat alles t/m dit blok staan en verdeelt de blokken erna opnieuw.') : ''}
-    ${ui.seg > 0 ? b('copyPrev', '📋 Neem vorige over', 'Dit blok gelijk maken aan het vorige.') : ''}
+    ${b('addSub', '＋ Extra wisselmoment', 'Voegt een wisselmoment toe aan de wedstrijd.')}
+    ${ui.seg < last ? b('regenRest', '🔄 Rest eerlijk verdelen', 'Laat alles tot hier staan en verdeelt de rest opnieuw.') : ''}
+    ${ui.seg > 0 ? b('copyPrev', '📋 Neem vorige over', 'Deze opstelling gelijk maken aan de vorige.') : ''}
     ${ui.seg > 0 ? b('delSub', '🗑️ Wisselmoment weg') : ''}
-    ${b('clearSeg', '🧹 Blok leegmaken')}
-    ${cur > 0 ? b('restartMatch', '⏮ Opnieuw beginnen', 'Terug naar het eerste blok.') : ''}
+    ${b('clearSeg', '🧹 Opstelling leegmaken')}
+    ${cur > 0 ? b('restartMatch', '⏮ Opnieuw beginnen', 'Terug naar de aftrap.') : ''}
   </div></details>`;
 }
 function fontDialog(){
@@ -4615,7 +4669,7 @@ function viewStats(){
           <td><b>${r.goals || ''}</b></td><td><b>${r.assists || ''}</b></td><td class="kp">${r.kmins ? Math.round(r.kmins) + "'" : ''}</td><td class="w">${r.bench}×</td></tr>`;
       }).join('')}
     </table></div>
-    <div class="muted" style="margin-top:8px">Reserve = aantal blokken als reserve. Rood = duidelijk onder het haalbare gemiddelde van ${fairPct}%; één blok meer of minder is normaal.</div>`
+    <div class="muted" style="margin-top:8px">Reserve = aantal keer reserve. Rood = duidelijk onder het haalbare gemiddelde van ${fairPct}%; één keer meer of minder is normaal.</div>`
     : `<div class="muted" style="margin-bottom:4px">Deel van de minuten in wedstrijden waarbij de speler er was. Tik op een speler voor meer.</div>
     ${list.slice().sort((a, b) => pct(b) - pct(a) || b.mins - a.mins).map(r => `<button class="strow" data-act="statP" data-id="${r.p.id}"><div class="st1"><span class="nm">${esc(pshort(r.p))}</span><span class="pc${tooLow(r) ? ' low' : ''}">${r.possible ? pct(r) + '%' : '–'}</span><span class="chev">›</span></div><div class="bar"><i style="width:${pct(r)}%"></i></div></button>`).join('')}
     <div class="muted" style="margin-top:8px">Rood = duidelijk minder dan gemiddeld (${fairPct}%).</div>`}
@@ -4704,6 +4758,16 @@ function settingsHome(){
 </div>`;
 }
 
+// team met de oude indeling (periodes × blokken): laat zien hoe het wordt en zet pas om na een tik
+function convertCard(se, t){
+  const c = convertPlanOf(se, t.name), nw = {...se, delen: c.delen, wissel: c.wissel, cuts: null};
+  const P = periodCount(se), bp = Math.max(1, +se.perPeriod || 1), mins = wisselMins(nw);
+  return `<div class="wsconv"><b>Nieuw: wisselplan</b>
+    <div class="muted">Nu: ${P} periode${P === 1 ? '' : 's'}, ${bp} blok${bp === 1 ? '' : 'ken'} per periode, ${se.matchMinutes} min.</div>
+    <div>Straks: <b>${esc(speelwijzeText(nw))}</b>, ${esc(wisselPlanText(nw).toLowerCase())}${mins.length ? ` (${mins.map(x => fmtMin(x) + "'").join(', ')})` : ''}.</div>
+    <div class="muted" style="font-size:12px">Gespeelde wedstrijden blijven precies zoals ze zijn.</div>
+    <button class="btn pri full" style="margin-top:8px" data-act="planConvert">Omzetten</button></div>`;
+}
 function viewSettings(){
   const se = season(), t = team();
   const tabs = [['team', '⚙️ Wedstrijd'], ['spelers', '👥 Spelers']];
@@ -4716,11 +4780,12 @@ function viewSettings(){
     <h2>⚙️ Wedstrijd</h2>
     ${(() => { const k = knvbFor(t.name); const ok = knvbMatches(se, t.name); return `<div class="knvb ${ok ? 'ok' : ''}"><div><b>📏 KNVB ${esc(k.label)}</b><small>${ok ? 'Alles staat volgens de KNVB-regels' : k.t}</small></div>${ok ? '<span>✓ standaard</span>' : '<button class="btn sm pri" data-act="knvb">Toepassen</button>'}</div>`; })()}
     <div class="set"><div class="lbl">📐 Formatie</div><select data-act="formation" data-scope="season" style="width:auto;flex:none">${FORMATIONS[se.fieldPlayers].map(f => `<option ${f.n === se.formation ? 'selected' : ''}>${esc(f.n)}</option>`).join('')}</select></div>
+    ${usesPlan(se) ? wisselPlanBlock(se, 'season', se.players.length) : convertCard(se, t)}
   </div>
   ${advBtn}
   ${!adv ? '' : `<div class="card">
-    <h2>⏱️ Speelduur en wissels</h2>
-    ${settingsBlock(se, 'season', false, true)}
+    <h2>⏱️ Wissels</h2>
+    ${usesPlan(se) ? wisselAdvBlock(se) : settingsBlock(se, 'season', false, true)}
   </div>
   ${se.players.length > 1 ? `<div class="card list">
     <h2>🔁 Wisselregels <span class="muted" style="font-weight:400">(${(se.rules || []).length})</span></h2>
@@ -4859,9 +4924,15 @@ function fitSegments(m){
   while (segs.length < n) segs.push(segs.length ? segs[segs.length - 1].slice() : Array(len).fill(null));
   m.segments = segs;
 }
+// na een wijziging in speelwijze of wisselplan: wedstrijd bijwerken (alleen deze wedstrijd bij scope match)
+function planChanged(st, patch, scope, m){
+  setPlan(st, patch);
+  if (scope === 'match' && m){ m.ownPlan = true; ui.seg = Math.min(ui.seg || 0, st.subMoments); fitSegments(m); regenIfNeeded(m); }
+  commit();
+}
 function regenIfNeeded(m){
   if (!m || !m.segments) return;
-  if (m.manual){ fitSegments(m); toast('Blokken aangepast'); }
+  if (m.manual){ fitSegments(m); toast('Wisselmomenten aangepast'); }
   else { generate(m, false); toast('Opstelling bijgewerkt'); }
 }
 function addPlayerFromForm(){
@@ -4929,7 +5000,7 @@ document.addEventListener('click', async e => {
       const v = el.dataset.v;
       if (v === 'done'){ await saveDone(m); break; }
       if (v === 'post' && m.phase === 'live' && !await ask('Wedstrijd afsluiten? Je gaat naar Afronden om de eindstand en doelpunten te controleren. Per ongeluk? Daar kun je terug naar Live.', 'Afsluiten')) break;
-      if (v === 'prep' && m.phase === 'live' && !await ask('Terug naar de voorbereiding? De stand en de opstelling blijven staan. Bij opnieuw starten begin je weer bij het eerste blok.', 'Terug')) break;
+      if (v === 'prep' && m.phase === 'live' && !await ask('Terug naar de voorbereiding? De stand en de opstelling blijven staan. Bij opnieuw starten begin je weer bij de aftrap.', 'Terug')) break;
       if (v !== 'prep') m.cutsLocked = true;
       if (v === 'prep'){ m.cur = 0; ui.seg = 0; }
       if (v === 'live' && m.phase === 'prep'){ logMet('lineupSave', ui.lineupAt ? Date.now() - ui.lineupAt : 0); ui.lineupAt = 0; }
@@ -4950,11 +5021,11 @@ document.addEventListener('click', async e => {
     case 'prevSeg': {
       if (!(m.cur > 0)) break;
       m.cur--; ui.seg = m.cur; ui.sel = null;
-      commit(); toast(`Wissel teruggedraaid – blok ${m.cur + 1} loopt weer`); window.scrollTo(0, 0); break;
+      commit(); toast('Wissel teruggedraaid'); window.scrollTo(0, 0); break;
     }
     case 'restartMatch': {
-      if (!await ask('Wedstrijd opnieuw beginnen? Je gaat terug naar het eerste blok. De opstelling en de stand blijven staan.', 'Opnieuw beginnen')) break;
-      m.cur = 0; ui.seg = 0; ui.sel = null; commit(); window.scrollTo(0, 0); toast('Terug naar het eerste blok'); break;
+      if (!await ask('Wedstrijd opnieuw beginnen? Je gaat terug naar de aftrap. De opstelling en de stand blijven staan.', 'Opnieuw beginnen')) break;
+      m.cur = 0; ui.seg = 0; ui.sel = null; commit(); window.scrollTo(0, 0); toast('Terug naar de aftrap'); break;
     }
     case 'score': { const k = el.dataset.k, d = +el.dataset.d, us = k === 'goalsFor', now = Math.max(0, +m[k] || 0);
       if (d < 0 && !now) break;
@@ -5005,7 +5076,7 @@ document.addEventListener('click', async e => {
         ${row('Wedstrijden', r.matches)}${row('Minuten', Math.round(r.mins) + "'")}
         ${row('Speeltijd', `<span style="color:${x.low ? 'var(--red)' : 'inherit'}">${r.possible ? x.pct + '%' : '–'}</span>`)}
         ${r.goals ? row('⚽ Goals', r.goals) : ''}${r.assists ? row('🤝 Assists', r.assists) : ''}
-        ${row('🧤 Keeper', r.kmins ? Math.round(r.kmins) + "'" : '–')}${row('Reserve', r.bench + (r.bench === 1 ? ' blok' : ' blokken'))}
+        ${row('🧤 Keeper', r.kmins ? Math.round(r.kmins) + "'" : '–')}${row('Reserve', r.bench + ' keer')}
         ${top ? row('Posities', top) : ''}</div>
         <button class="btn full wkann" style="margin-top:8px" data-r="no">Sluiten</button>`);
       break; }
@@ -5021,8 +5092,8 @@ document.addEventListener('click', async e => {
       const it = (r, t) => `<button data-r="${r}">${t}</button>`;
       const r = await sheetPick(`<h3 class="wktit">Meer</h3><div class="mlist">
         ${it('rulesSheet', '🔁 Wisselregels')}${it('autoMix', '🔀 Andere verdeling')}${it('addSub', '＋ Wisselmoment toevoegen')}
-        ${ui.seg > 0 ? it('delSub', '🗑️ Wisselmoment weghalen') + it('copyPrev', '📋 Vorig blok overnemen') : ''}
-        ${m.cutsLocked ? it('resetSubs', '↩️ Standaard wisselmomenten') : ''}${it('clearSeg', '🧹 Blok leegmaken')}
+        ${ui.seg > 0 ? it('delSub', '🗑️ Wisselmoment weghalen') + it('copyPrev', '📋 Vorige opstelling overnemen') : ''}
+        ${m.cutsLocked ? it('resetSubs', '↩️ Standaard wisselmomenten') : ''}${it('clearSeg', '🧹 Opstelling leegmaken')}
         ${it('speeltijd', '⏱️ Speeltijdtabel')}${it('share', '📤 Delen')}${it('print', '🖨️ Printen')}
         <button data-r="delMatch" class="red">🗑️ Wedstrijd verwijderen</button></div>
         <button class="btn full wkann" style="margin-top:8px" data-r="no">Sluiten</button>`);
@@ -5105,6 +5176,27 @@ document.addEventListener('click', async e => {
       if (el.dataset.scope === 'match'){ if (k === 'fieldPlayers') delete m.posOverride; if (k === 'periods' || k === 'perPeriod') fitSegments(m); regenIfNeeded(m); }
       commit(); break;
     }
+    case 'wsOpen': ui.wsOpen = ui.wsOpen === el.dataset.scope ? null : el.dataset.scope; render(); break;
+    case 'wsPrep': ui.wsPrep = ui.wsPrep === m.id ? null : m.id; render(); break;
+    case 'wsKeuze': case 'wsAantal': case 'wsMin': {
+      const P = partsOf(tgt).P, w = {...(tgt.wissel || defaultWissel(P))};
+      const patch = {};
+      if (act === 'wsKeuze'){ w.keuze = el.dataset.v; if (w.keuze === 'gelijk' && w.aantal == null) w.aantal = wisselMins(tgt).length || 2; patch.wissel = w; }
+      if (act === 'wsAantal'){ w.aantal = Math.max(0, Math.min(12, (+w.aantal || 0) + (+el.dataset.d))); patch.wissel = w; }
+      if (act === 'wsMin') patch.minDeel = Math.max(2, Math.min(60, Math.round(partsOf(tgt).plen) + (+el.dataset.d)));
+      planChanged(tgt, patch, el.dataset.scope, m); break;
+    }
+    case 'wsZelf': {
+      const v = ((document.getElementById('wsZelf') || {}).value || '').split(/[^0-9.,]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => x > 0 && x < se.matchMinutes);
+      if (!v.length){ toast('Vul minuten in, bijvoorbeeld 12, 25, 47'); break; }
+      planChanged(se, {wissel: {keuze: 'zelf', minuten: [...new Set(v)].sort((a, b) => a - b)}}, 'season', m); toast('Eigen wisselminuten gebruikt'); break;
+    }
+    case 'wsMaxOn': se.maxSubsOn = !maxSubsOn(se); if (se.maxSubsOn && !(+se.maxSubs > 0)) se.maxSubs = 3; commit(); break;
+    case 'wsTeam': delete m.ownPlan; ui.wsPrep = null; m.settings.wissel = null; commit(); break;
+    case 'planConvert': {
+      const t = team(), c = convertPlanOf(se, t.name);
+      setPlan(se, c); commit(); toast('Omgezet naar het nieuwe wisselplan'); break;
+    }
     case 'kmode':
       tgt.keeperMode = el.dataset.v;
       if (el.dataset.scope === 'match'){ m.keepers = {}; regenIfNeeded(m); }
@@ -5128,7 +5220,7 @@ document.addEventListener('click', async e => {
     case 'seg': {
       if ((m.phase || 'prep') === 'live'){ await goLiveBlock(m, +el.dataset.i); break; }
       ui.seg = +el.dataset.i; ui.sel = null;
-      if (ui.seg > 0 && isEmptySeg(m.segments[ui.seg]) && !isEmptySeg(m.segments[ui.seg - 1])){ m.segments[ui.seg] = m.segments[ui.seg - 1].slice(); save(); toast('Vorig blok overgenomen – pas de wissels aan'); }
+      if (ui.seg > 0 && isEmptySeg(m.segments[ui.seg]) && !isEmptySeg(m.segments[ui.seg - 1])){ m.segments[ui.seg] = m.segments[ui.seg - 1].slice(); save(); toast('Vorige opstelling overgenomen – pas de wissels aan'); }
       render(); break;
     }
     case 'manual': {
@@ -5138,7 +5230,7 @@ document.addEventListener('click', async e => {
       m.manual = true; m.edited = true; ui.seg = 0; ui.sel = null; ui.open.setup = false; commit();
       toast('Sleep spelers van de reserves naar het veld'); break;
     }
-    case 'copyPrev': m.segments[ui.seg] = m.segments[ui.seg - 1].slice(); m.edited = true; commit(); toast('Vorig blok overgenomen'); break;
+    case 'copyPrev': m.segments[ui.seg] = m.segments[ui.seg - 1].slice(); m.edited = true; commit(); toast('Vorige opstelling overgenomen'); break;
     case 'clearSeg': m.segments[ui.seg] = m.segments[ui.seg].map(() => null); m.edited = true; commit(); break;
     case 'midSub': await midSubPick(m); break;
     case 'vloop': await vloopSheet(m); break;
@@ -5172,6 +5264,12 @@ document.addEventListener('click', async e => {
     case 'wisselMenu': await wisselMenu(m); break;
     case 'lvView': { const lv = lvGet(m); lv.tab = el.dataset.v === 'nu' ? 'nu' : +el.dataset.v; render(); break; }
     case 'lvMenu': await lvMenu(m); break;
+    case 'lvExtraGo': { const l2 = lvGet(m); l2.mode = 'extra'; l2.tab = 'nu'; l2.ex = null; render(); window.scrollTo(0, 0); break; }
+    case 'lvAanpassen': { const l2 = lvGet(m); l2.mode = 'plan'; l2.tab = 'nu'; l2.steps = lvSteps(m); render(); window.scrollTo(0, 0); break; }
+    case 'lvGewisseld': { const l2 = lvGet(m); l2.steps = lvSteps(m);
+      // vervallen wissels eerst oplossen in de wisselstand; anders meteen door naar het volgende stuk
+      if (l2.steps.some(st => st.verv)){ l2.mode = 'plan'; l2.tab = 'nu'; render(); window.scrollTo(0, 0); toast('Eerst de vervallen wissels oplossen'); break; }
+      await lvConfirm(m, (m.cur || 0) + 1); break; }
     case 'lvCancel': ui.lv = null; render(); break;
     case 'lvOut': { const lv = lvGet(m); if (lv.mode === 'extra'){ await lvExtra(m, +el.dataset.i); render(); } break; }
     case 'lvVerv': { const lv = lvGet(m); if (lv.steps[+el.dataset.i]){ await lvVervSheet(m, lv, +el.dataset.i); render(); } break; }
@@ -5187,16 +5285,16 @@ document.addEventListener('click', async e => {
     case 'delSub': {
       const t = segTimes(m.settings)[ui.seg];
       const happened = m.phase === 'live' && ui.seg <= (m.cur || 0);
-      if (!await ask(`Wisselmoment op ${t[0]}' (${blockLabel(m, ui.seg)}) weghalen?${happened ? ' Deze wissel is al gebeurd: de spelers van het blok ervoor tellen dan door tot ' + t[1] + "'." : ' De opstelling van het blok ervoor loopt dan door.'}`, 'Weghalen')) return;
+      if (!await ask(`Wisselmoment op ${t[0]}' (${blockLabel(m, ui.seg)}) weghalen?${happened ? ' Deze wissel is al gebeurd: de spelers van daarvoor tellen dan door tot ' + t[1] + "'." : ' De opstelling van daarvoor loopt dan door.'}`, 'Weghalen')) return;
       removeSubMoment(m, ui.seg); commit(); toast('Wisselmoment weggehaald'); break;
     }
     case 'resetSubs': {
       if (!await ask('Terug naar de standaard wisselmomenten uit Instellingen?', 'Ja')) return;
-      m.cutsLocked = false; delete m.settings.cuts; m.settings.subMoments = -1; ui.seg = 0; commit(); break;
+      m.cutsLocked = false; delete m.settings.cuts; m.settings.subMoments = -1; if (m.settings.wissel){ applyWissel(m.settings); fitSegments(m); } ui.seg = 0; commit(); break;
     }
     case 'splitSeg': {
       const t = segTimes(m.settings)[ui.seg];
-      if (t[1] - t[0] < 2){ await tell('Dit blok is te kort om te splitsen.'); return; }
+      if (t[1] - t[0] < 2){ await tell('Dit stuk is te kort om te splitsen.'); return; }
       const sug = Math.round((t[0] + t[1]) / 2);
       const v = await askNum(`Op welke minuut wil je een extra wissel? (tussen ${t[0] + 1} en ${t[1] - 1})`, sug);
       if (v === null) return;
@@ -5318,7 +5416,7 @@ document.addEventListener('click', async e => {
     case 'rulesSheet': { const r = await autoSheet(m);
       if (r === 'auto'){
         const filled = m.segments.some(lu => !isEmptySeg(lu));
-        if (filled && !await ask('Alle blokken opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', 'Invullen')){ render(); break; }
+        if (filled && !await ask('De hele opstelling opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', 'Invullen')){ render(); break; }
         generate(m, false, 0); autoMark(m); m.edited = true; ui.autoAt = Date.now(); ui.seg = 0; ui.sel = null; commit(); logMet('autoAll'); toast('Hele wedstrijd opgesteld ⚡'); break; }
       if (r === 'regen'){ generate(m, false, ui.seg + 1); m.edited = true; commit(); toast('De rest van de wedstrijd is opnieuw eerlijk verdeeld'); break; }
       if (m.phase === 'prep') regenIfNeeded(m);
@@ -5326,7 +5424,7 @@ document.addEventListener('click', async e => {
     case 'autoAll': case 'autoMix': {
       const mix = act === 'autoMix';
       const filled = m.segments.some(lu => !isEmptySeg(lu));
-      if (filled && !isAutoLineup(m) && !await ask(mix ? 'Een andere verdeling maken? Wat je zelf hebt neergezet wordt vervangen.' : 'Alle blokken opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', mix ? 'Andere verdeling' : 'Invullen')) return;
+      if (filled && !isAutoLineup(m) && !await ask(mix ? 'Een andere verdeling maken? Wat je zelf hebt neergezet wordt vervangen.' : 'De hele opstelling opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', mix ? 'Andere verdeling' : 'Invullen')) return;
       generate(m, mix, 0); autoMark(m); m.edited = true; ui.autoAt = Date.now(); ui.seg = 0; ui.sel = null; commit(); logMet('autoAll');
       const noPos = season().players.filter(p => m.present.includes(p.id) && !prefsOf(p).length).length;
       toast(noPos ? `Klaar – ${noPos} speler(s) zonder voorkeurspositie` : 'Hele wedstrijd opgesteld ⚡'); break;
@@ -5397,6 +5495,10 @@ document.addEventListener('change', e => {
       } catch(_){ await tell('Dit is geen geldig back-upbestand.'); }
     });
     return;
+  }
+  if (el.dataset.act === 'wsDelen'){
+    const tgt = el.dataset.scope === 'match' ? m.settings : se, P = +el.value, T = tgt.matchMinutes;
+    planChanged(tgt, {delen: P, minDeel: T / P, wissel: defaultWissel(P)}, el.dataset.scope, m); return;
   }
   if (el.dataset.act === 'formation'){
     const tgt = el.dataset.scope === 'match' ? m.settings : se;
@@ -5479,14 +5581,14 @@ function colorPicker(x){
 /* ===================== KNVB-standaard per leeftijd ===================== */
 // Bron: KNVB-richtlijnen speelvormen en speeltijden (O7 t/m O19, senioren)
 const KNVB = [
-  {max:7,  fp:4,  min:40, t:'4 tegen 4 · 8×5 min'},
-  {max:9,  fp:6,  min:40, t:'6 tegen 6 · 2×20 min'},
-  {max:10, fp:6,  min:50, t:'6 tegen 6 · 2×25 min'},
-  {max:12, fp:8,  min:60, t:'8 tegen 8 · 2×30 min'},
-  {max:13, fp:11, min:60, t:'11 tegen 11 · 2×30 min'},
-  {max:15, fp:11, min:70, t:'11 tegen 11 · 2×35 min'},
-  {max:17, fp:11, min:80, t:'11 tegen 11 · 2×40 min'},
-  {max:99, fp:11, min:90, t:'11 tegen 11 · 2×45 min'}
+  {max:7,  fp:4,  min:40, d:4, t:'4 tegen 4 · 4×10 min'},
+  {max:9,  fp:6,  min:40, d:4, t:'6 tegen 6 · 4×10 min'},
+  {max:10, fp:6,  min:50, d:2, t:'6 tegen 6 · 2×25 min'},
+  {max:12, fp:8,  min:60, d:2, t:'8 tegen 8 · 2×30 min'},
+  {max:13, fp:11, min:60, d:2, t:'11 tegen 11 · 2×30 min'},
+  {max:15, fp:11, min:70, d:2, t:'11 tegen 11 · 2×35 min'},
+  {max:17, fp:11, min:80, d:2, t:'11 tegen 11 · 2×40 min'},
+  {max:99, fp:11, min:90, d:2, t:'11 tegen 11 · 2×45 min'}
 ];
 function knvbFor(name){
   const r = String(name || '').match(/(?:^|[^a-z])(?:j|m|v)?o\s*-?\s*(\d{1,2})(?!\d)/i);
@@ -5499,10 +5601,12 @@ function applyKnvb(se, name){
   const fpChanged = se.fieldPlayers !== k.fp;
   se.fieldPlayers = k.fp; se.matchMinutes = k.min;
   if (fpChanged || !FORMATIONS[k.fp].some(f => f.n === se.formation)) se.formation = FORMATIONS[k.fp][0].n;
-  if (fpChanged){ se.periods = k.fp >= 11 ? 2 : 4; se.perPeriod = 1; syncBlocks(se); }
+  // speelwijze volgens de KNVB; het wisselplan blijft wat de trainer koos (of de standaard)
+  const P = k.d || 2;
+  setPlan(se, {delen: P, minDeel: k.min / P, wissel: se.wissel && partsOf(se).P === P ? se.wissel : defaultWissel(P)});
   return k;
 }
-const knvbMatches = (se, name) => { const k = knvbFor(name); return se.fieldPlayers === k.fp && se.matchMinutes === k.min; };
+const knvbMatches = (se, name) => { const k = knvbFor(name); return se.fieldPlayers === k.fp && se.matchMinutes === k.min && (!se.wissel || partsOf(se).P === (k.d || 2)); };
 
 /* ===================== Voorkeursposities ===================== */
 const POS_NAMES = {K:'Keeper', LB:'Linksback', LV:'Linksachter', LCV:'Linker centrale verdediger', CV:'Centrale verdediger', RCV:'Rechter centrale verdediger', RV:'Rechtsachter', RB:'Rechtsback', LVM:'Linker verdedigende middenvelder', VM:'Verdedigende middenvelder', RVM:'Rechter verdedigende middenvelder', LM:'Linkermiddenveld', LCM:'Linker centrale middenvelder', CM:'Centraal middenveld', RCM:'Rechter centrale middenvelder', AM:'Aanvallende middenvelder', RM:'Rechtermiddenveld', LA:'Linksbuiten', LS:'Linkerspits', SP:'Spits', RS:'Rechterspits', RA:'Rechtsbuiten'};
@@ -5552,18 +5656,17 @@ function periodOfSeg(st){
 }
 const blocksIn = (per, k) => per.reduce((a, x) => a + (x === k ? 1 : 0), 0);
 // vol label: "2e kwart · Blok 3" als een periode meer blokken heeft, anders de periode zelf
+// een stuk tussen twee wissels heet naar het deel waarin het begint, met de minuten: "Kwart 2 · 10'–15'"
 function blockLabel(m, s){
-  const st = m.settings, P = periodCount(st), per = periodOfSeg(st);
-  if (P <= 1) return per.length <= 1 ? 'Hele wedstrijd' : `Blok ${s + 1}`;
-  const k = per[s] ?? 0;
-  return blocksIn(per, k) > 1 ? `${periodName(k, P)} · Blok ${s + 1}` : periodName(k, P);
+  const st = m.settings, times = segTimes(st), t = times[s] || times[0];
+  if (times.length <= 1) return 'Hele wedstrijd';
+  const {P, plen} = partsOf(st), k = Math.min(P - 1, Math.floor((t[0] + 0.01) / plen));
+  return `${P > 1 ? partHead(k, P) + ' · ' : ''}${fmtMin(t[0])}'–${fmtMin(t[1])}'`;
 }
 // kort label voor smalle plekken
 function blockShort(m, s){
-  const st = m.settings, P = periodCount(st), per = periodOfSeg(st);
-  if (P <= 1) return per.length <= 1 ? 'Wedstrijd' : `Blok ${s + 1}`;
-  const k = per[s] ?? 0;
-  return blocksIn(per, k) > 1 ? `Blok ${s + 1}` : periodName(k, P);
+  const times = segTimes(m.settings), t = times[s] || times[0];
+  return times.length <= 1 ? 'Wedstrijd' : `${fmtMin(t[0])}'–${fmtMin(t[1])}'`;
 }
 function periodsText(st){
   const P = periodCount(st), len = Math.round(st.matchMinutes / P);
@@ -5663,7 +5766,7 @@ function liveStand(m){
 function prepTijdlijn(m, times){
   const st = m.settings, s = ui.seg, n = times.length - 1;
   return tijdlijnHTML(st, times, {mode: 'prep', sel: s}) + `<div class="tlcap"><b>${s > 0 ? `Vanaf ${esc(lcNaam(wisselNaam(st, times[s][0])))}` : 'Vanaf de aftrap'}</b><small>${fmtMin(times[s][0])}'–${fmtMin(times[s][1])}'</small></div>`
-    + `<div class="tlnext">${s > 0 ? wmTekst(s, n).replace(/^w/, 'W') : `Opstelling bij de aftrap · daarna ${n} wisselmoment${n === 1 ? '' : 'en'}`} · tik op een stukje om die opstelling te zien</div>`;
+    + `<div class="tlnext">${s > 0 ? wmTekst(s, n).replace(/^w/, 'W') : `Opstelling bij de aftrap · daarna ${n} wisselmoment${n === 1 ? '' : 'en'}`}</div>`;
 }
 // kop van de speeltijdtabel: de tijdlijn, met per stukje een kolom en een lege kolom voor elke pauze
 function tlTable(st, times, selSeg, extra = 2){
@@ -5678,6 +5781,78 @@ function tlTable(st, times, selSeg, extra = 2){
   const gaps = parts.length - 1, rest = 100 - 26 - extra * 11 - gaps * 2, T = st.matchMinutes;
   const colg = `<colgroup><col style="width:26%">${cols.map(c => `<col style="width:${c ? (rest * (c.e - c.s) / T).toFixed(2) : 2}%">`).join('')}${'<col style="width:11%">'.repeat(extra)}</colgroup>`;
   return {cols, r1, r2, colg};
+}
+// past speelwijze en/of wisselplan aan en houdt de oude velden gelijk, zodat de rest van de app blijft kloppen
+function setPlan(st, patch){
+  const P = Math.max(1, +(patch.delen ?? st.delen ?? periodCount(st)) || 1);
+  const per = patch.minDeel != null ? patch.minDeel : st.matchMinutes / partsOf(st).P;
+  st.delen = P;
+  if (patch.minDeel != null || patch.delen != null) st.matchMinutes = Math.max(P * 2, Math.round(P * per));
+  if (patch.wissel) st.wissel = patch.wissel;
+  if (!st.wissel) st.wissel = defaultWissel(P);
+  st.periods = P; st.perPeriod = 1; st.base = P;
+  return applyWissel(st);
+}
+const usesPlan = st => !!(st && st.wissel);
+function speelwijzeText(st){
+  const {P, plen} = partsOf(st), m = fmtMin(plen);
+  return P === 1 ? `Doorspelen, ${m} min` : P === 2 ? `2 helften van ${m} min` : P === 4 ? `4 kwarten van ${m} min` : `${P} delen van ${m} min`;
+}
+function wisselPlanText(st){
+  const w = st.wissel || {}, n = wisselMins(st).length;
+  const k = w.keuze === 'pauzes' ? 'Alleen in de pauzes' : w.keuze === 'half' ? 'In de pauzes en halverwege' : w.keuze === 'gelijk' ? 'Gelijk verdeeld' : 'Zelf gekozen minuten';
+  return `${k} · ${n} wisselmoment${n === 1 ? '' : 'en'}`;
+}
+// oud team (periodes × blokken) omzetten: speelwijze uit de KNVB, aantal wissels blijft gelijk
+function convertPlanOf(st, name){
+  const k = knvbFor(name), P = k.d || (st.matchMinutes >= 60 ? 2 : 4);
+  const periods = periodCount(st), bp = Math.max(1, +st.perPeriod || 1), n = Math.max(0, periods * bp - 1);
+  const wissel = bp === 1 && periods === P && P > 1 ? {keuze: 'pauzes'} : bp === 2 && periods === P ? {keuze: 'half'} : {keuze: 'gelijk', aantal: n};
+  return {delen: P, wissel};
+}
+// "Speelwijze" en "Wanneer wissel je?" met een voorbeeld eronder; scope = season (Instellingen) of match (Voorbereiding)
+function wisselPlanBlock(st, scope, nSpelers){
+  const open = ui.wsOpen === scope, w = st.wissel || defaultWissel(partsOf(st).P), {P, plen} = partsOf(st);
+  const mins = wisselMins(st), times = segTimes(st), T = st.matchMinutes;
+  const keuzes = WKEUZES.filter(o => o.v !== 'zelf' || w.keuze === 'zelf' || ui.sAdv === 'team');
+  const opt = o => `<button class="wkz ${w.keuze === o.v ? 'on' : ''}" data-act="wsKeuze" data-v="${o.v}" data-scope="${scope}"><i></i><span>${o.t}${o.v === 'half' ? ` <small>${P * 2 - 1} wisselmomenten</small>` : o.v === 'pauzes' ? ` <small>${P - 1} wisselmoment${P - 1 === 1 ? '' : 'en'}</small>` : ''}</span></button>`;
+  const per = nSpelers > st.fieldPlayers ? Math.round(T * st.fieldPlayers / nSpelers) : T;
+  return `
+    <div class="set"><div class="lbl">⏱️ Speelwijze<small>${esc(speelwijzeText(st))}</small></div><button class="btn sm" data-act="wsOpen" data-scope="${scope}">${open ? 'Klaar' : 'Aanpassen'}</button></div>
+    ${open ? `<div class="wsedit">
+      <div class="set"><div class="lbl">Delen</div><select data-act="wsDelen" data-scope="${scope}" style="width:auto;flex:none">${[[1, 'Doorspelen'], [2, '2 helften'], [3, '3 delen'], [4, '4 kwarten']].map(([v, l]) => `<option value="${v}" ${v === P ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="set"><div class="lbl">Minuten per ${P === 2 ? 'helft' : P === 4 ? 'kwart' : 'deel'}</div><div class="step"><button data-act="wsMin" data-d="-1" data-scope="${scope}">−</button><b>${fmtMin(plen)}</b><button data-act="wsMin" data-d="1" data-scope="${scope}">+</button></div></div>
+      ${stepper('Spelers in het veld', `${st.fieldPlayers} tegen ${st.fieldPlayers}, incl. keeper`, 'fieldPlayers', st.fieldPlayers, scope)}
+    </div>` : ''}
+    <div class="wsq">Wanneer wissel je?</div>
+    <div class="wkzs">${keuzes.map(opt).join('')}</div>
+    ${w.keuze === 'gelijk' ? `<div class="set"><div class="lbl">Aantal wisselmomenten</div><div class="step"><button data-act="wsAantal" data-d="-1" data-scope="${scope}">−</button><b>${+w.aantal || 0}</b><button data-act="wsAantal" data-d="1" data-scope="${scope}">+</button></div></div>` : ''}
+    <div class="wsvb">
+      ${tijdlijnHTML(st, times, {mode: 'mini'})}
+      ${mins.length ? `<ol class="wsnames">${mins.map((t, i) => `<li><span>${i + 1}</span><b>${esc(wisselKort(st, t))}</b><small>${fmtMin(t)}'</small></li>`).join('')}</ol>` : '<div class="muted">Geen wisselmomenten: iedereen die begint speelt de hele wedstrijd.</div>'}
+      ${nSpelers ? `<div class="wsper">Met ${nSpelers} spelers speelt ieder ongeveer <b>${per} min</b> van de ${T}.</div>` : ''}
+    </div>`;
+}
+// Geavanceerd: zelf minuten kiezen en het KNVB-maximum aan wisselmomenten
+function wisselAdvBlock(se){
+  const w = se.wissel || {}, on = maxSubsOn(se);
+  return `
+    <div class="set" style="flex-wrap:wrap"><div class="lbl">Zelf minuten kiezen<small>Bijvoorbeeld 12, 25, 47. Tik daarna op Gebruiken.</small></div>
+      <div class="row" style="width:100%;margin-top:6px"><input id="wsZelf" inputmode="decimal" placeholder="12, 25, 47" value="${esc(w.keuze === 'zelf' ? (w.minuten || []).map(fmtMin).join(', ') : '')}" style="flex:1"><button class="btn sm" data-act="wsZelf">Gebruiken</button></div></div>
+    ${se.fieldPlayers >= 11 ? `<div class="set"><div class="lbl">Maximum aantal wisselmomenten<small>${on ? 'Tijdens de wedstrijd telt de app mee, extra wissels ook.' : 'Uit: geen teller tijdens de wedstrijd'}</small></div>
+      <button class="switch ${on ? 'on' : ''}" data-act="wsMaxOn" aria-label="Maximum wisselmomenten aan/uit"><i></i></button></div>
+    ${on ? stepper('Maximum', 'wisselmomenten per wedstrijd', 'maxSubs', se.maxSubs || 3, 'season') : ''}` : ''}`;
+}
+const maxSubsOn = se => se.maxSubsOn != null ? !!se.maxSubsOn : (+se.maxSubs || 0) > 0;
+// regel in Voorbereiding onder de tijdlijn: het wisselplan van deze wedstrijd, aan te passen zonder het team te veranderen
+function prepPlanLine(m){
+  const st = m.settings;
+  if (!usesPlan(st)) return '';
+  const open = ui.wsPrep === m.id;
+  return `<div class="wsprep"><div class="wsrow"><span><b>Wisselplan:</b> ${esc(wisselPlanText(st))}${m.ownPlan ? ' <em>alleen deze wedstrijd</em>' : ''}</span>
+    <button class="btn sm" data-act="wsPrep">${open ? 'Klaar' : 'Aanpassen'}</button></div>
+    ${open ? `<div class="wsbox">${wisselPlanBlock(st, 'match', (m.present || []).filter(id => player(id)).length)}
+      ${m.ownPlan ? '<button class="btn full" style="margin-top:8px" data-act="wsTeam">Zelfde als het team</button>' : '<div class="muted" style="margin-top:6px;font-size:12px">Dit geldt alleen voor deze wedstrijd. Het team blijft zoals het is.</div>'}</div>` : ''}</div>`;
 }
 // "wisselmoment 3 van 7": extra wissels tellen niet mee
 const wmTekst = (n, tot) => `wisselmoment ${n} van ${tot}`;
@@ -5941,7 +6116,7 @@ document.addEventListener('click', async e => {
 /* ===================== Hulp (ballon): tips, FAQ en vragen ===================== */
 const HELP_TIPS = [
   ['LineMeUp op je beginscherm', 'iPhone: open linemeup.nl in Safari, tik onderin op het deelicoon en kies "Zet op beginscherm". Android: open de site in Chrome, tik op de drie puntjes en kies "App installeren" of "Toevoegen aan startscherm". Daarna opent LineMeUp als een gewone app.'],
-  ['Naar een blok springen', 'Tik tijdens de wedstrijd bovenin op een blok om er meteen naartoe te gaan. De app laat zien welke wissels je overslaat.'],
+  ['Vooruitkijken', 'Tik tijdens de wedstrijd op een stukje van de tijdlijn om die opstelling te bekijken.'],
   ['Een invaller toevoegen', 'Een invaller komt eerst bij de reserves. Zet hem daarna zelf in de opstelling of in een wissel.'],
   ['Spelers zelf laten invullen', 'Kies bij Instellingen → Spelers "Vraag het de spelers / ouders" en deel de link in de team-app.'],
   ['Doelpunten bijhouden', 'Tik tijdens de wedstrijd op "Wij scoren" of "Tegen". Bij je eigen doelpunt kies je de maker.'],
@@ -6013,7 +6188,7 @@ function helpDraw(){
     : t === 'tips' ? tips.map(x => `<div class="hq"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join('')
     : t === 'faq' ? faq.map(x => `<details class="hq"><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join('')
     : `${help.sent ? `<div class="hans" style="margin:0 0 10px">✅ Verstuurd. Het antwoord verschijnt hier en je ziet een rood getal bij Hulp.</div>` : ''}
-       <label class="f">Staat je vraag er niet bij? Stel hem hier<textarea id="hq" rows="3" placeholder="Bijvoorbeeld: kan ik een speler ook halverwege een blok wisselen?">${esc(old)}</textarea></label>
+       <label class="f">Staat je vraag er niet bij? Stel hem hier<textarea id="hq" rows="3" placeholder="Bijvoorbeeld: kan ik een speler ook tussendoor wisselen?">${esc(old)}</textarea></label>
        ${help.err ? `<div class="muted" style="color:var(--red);margin:6px 0">${esc(help.err)}</div>` : ''}
        <button class="btn pri full" style="margin-top:8px" data-act="helpSend">Vraag versturen</button>
        ${help.mine.length ? `<div class="sgroup" style="margin-top:16px">Jouw vragen</div>${help.mine.slice().sort((a, b) => (b.created || 0) - (a.created || 0)).map(q => `<div class="hq"><b>${esc(q.text)}</b>${q.answer ? `<div class="hans"><small>Antwoord van ${esc(q.answeredBy || 'de beheerder')}</small>${esc(q.answer)}</div>` : `<p>Nog geen antwoord. Je krijgt een rood getal zodra er een is.</p>`}</div>`).join('')}` : ''}`;
@@ -7522,7 +7697,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.13';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.14';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -8529,7 +8704,7 @@ async function onbStep(k){
 // eerste wedstrijd: in een paar stappen door de instellingen
 function firstMatchWizard(){
   const se = season(), t = team();
-  const st = {i: 0, fp: se.fieldPlayers, form: se.formation, min: se.matchMinutes, per: periodCount(se), bp: Math.max(1, +se.perPeriod || 1), arr: arriveCfg(se).min, opp: '', date: new Date().toISOString().slice(0, 10), ko: '', home: true};
+  const st = {i: 0, fp: se.fieldPlayers, form: se.formation, min: se.matchMinutes, per: partsOf(se).P, wk: (se.wissel || defaultWissel(partsOf(se).P)).keuze, wn: +(se.wissel || {}).aantal || 2, arr: arriveCfg(se).min, opp: '', date: new Date().toISOString().slice(0, 10), ko: '', home: true};
   const k = knvbFor(t.name);
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'modal';
@@ -8540,10 +8715,12 @@ function firstMatchWizard(){
       if (st.i === 0) body = `<div class="muted" style="margin-bottom:8px">${k ? `Voor ${esc(t.name)} adviseert de KNVB <b>${esc(k.t)}</b>.` : ''} Klopt dit?</div>
         <label class="f">Spelers in het veld (met keeper)<select id="wzFp">${Object.keys(FORMATIONS).map(n => `<option value="${n}" ${+n === st.fp ? 'selected' : ''}>${n} tegen ${n}</option>`).join('')}</select></label>
         <label class="f">Formatie<select id="wzForm">${forms.map(f => `<option ${f.n === st.form ? 'selected' : ''}>${esc(f.n)}</option>`).join('')}</select></label>`;
-      if (st.i === 1) body = `<label class="f">Speeltijd in minuten (hele wedstrijd)<input id="wzMin" type="number" inputmode="numeric" value="${st.min}"></label>
-        <label class="f">Periodes (officiële speeltijd)<select id="wzPer">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === st.per ? 'selected' : ''}>${n === 2 ? '2 (twee helften)' : n === 4 ? '4 (vier kwarten)' : n === 1 ? '1 (doorspelen)' : n}</option>`).join('')}</select></label>
-        <label class="f">Blokken per periode<select id="wzBp">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === st.bp ? 'selected' : ''}>${n === 1 ? '1 (niet wisselen binnen een periode)' : n}</option>`).join('')}</select></label>
-        <div class="muted" style="font-size:13px">Een blok is het stukje tussen twee wisselmomenten. ${st.per * st.bp} blok${st.per * st.bp === 1 ? '' : 'ken'} van ±${Math.round(st.min / (st.per * st.bp))} min; bij elk blok maakt de app een nieuwe opstelling.</div>`;
+      if (st.i === 1){ const vb = {matchMinutes: st.min, delen: st.per, wissel: st.wk === 'gelijk' ? {keuze: 'gelijk', aantal: st.wn} : {keuze: st.wk}}, mins = wisselMins(vb);
+        body = `<label class="f">Speelwijze<select id="wzPer">${[[1, 'Doorspelen'], [2, '2 helften'], [3, '3 delen'], [4, '4 kwarten']].map(([n, l]) => `<option value="${n}" ${n === st.per ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="f">Speeltijd in minuten (hele wedstrijd)<input id="wzMin" type="number" inputmode="numeric" value="${st.min}"></label>
+        <label class="f">Wanneer wissel je?<select id="wzWk">${WKEUZES.filter(o => o.v !== 'zelf').map(o => `<option value="${o.v}" ${o.v === st.wk ? 'selected' : ''}>${o.t}</option>`).join('')}</select></label>
+        ${st.wk === 'gelijk' ? `<label class="f">Aantal wisselmomenten<input id="wzWn" type="number" inputmode="numeric" value="${st.wn}"></label>` : ''}
+        <div class="muted" style="font-size:13px">${mins.length ? `${mins.length} wisselmoment${mins.length === 1 ? '' : 'en'}: ${mins.map(t => esc(wisselKort(vb, t))).join(', ')}.` : 'Geen wisselmomenten.'} Later aan te passen bij Instellingen.</div>`; }
       if (st.i === 2) body = `<label class="f">Hoeveel minuten voor de aftrap moeten de spelers er zijn?<input id="wzArr" type="number" inputmode="numeric" value="${st.arr}"></label>
         <div class="muted" style="font-size:13px">Per wedstrijd kun je het altijd nog aanpassen.</div>`;
       if (st.i === 3) body = `<label class="f">Tegenstander<input id="wzOpp" value="${esc(st.opp)}" placeholder="bv. VV Oranje"></label>
@@ -8557,14 +8734,14 @@ function firstMatchWizard(){
     const read = () => {
       const v = id => d.querySelector('#' + id);
       if (st.i === 0){ st.fp = +v('wzFp').value; st.form = v('wzForm').value; }
-      if (st.i === 1){ st.min = Math.max(10, +v('wzMin').value || st.min); st.per = +v('wzPer').value || 1; st.bp = +v('wzBp').value || 1; }
+      if (st.i === 1){ st.min = Math.max(10, +v('wzMin').value || st.min); st.per = +v('wzPer').value || 1; st.wk = v('wzWk').value; if (v('wzWn')) st.wn = Math.max(0, Math.min(12, +v('wzWn').value || 0)); }
       if (st.i === 2){ st.arr = Math.max(0, +v('wzArr').value || 0); }
       if (st.i === 3){ st.opp = v('wzOpp').value.trim(); st.date = v('wzDate').value; }
     };
     d.addEventListener('change', e => {
       e.stopPropagation();
       if (e.target.id === 'wzFp'){ st.fp = +e.target.value; st.form = (FORMATIONS[st.fp] || [{}])[0].n; draw(); }
-      if (e.target.id === 'wzPer' || e.target.id === 'wzBp'){ read(); draw(); }
+      if (['wzPer', 'wzWk', 'wzWn', 'wzMin'].includes(e.target.id)){ if (e.target.id === 'wzPer') st.wk = defaultWissel(+e.target.value).keuze; read(); if (e.target.id === 'wzPer') st.wk = defaultWissel(st.per).keuze; draw(); }
       if (e.target.dataset.tsel === 'wz'){ let [h, mi] = st.ko ? st.ko.split(':') : ['', '']; if (e.target.dataset.part === 'h') h = e.target.value; else mi = e.target.value; if (h && !mi) mi = '00'; if (!h && mi) h = '10'; st.ko = h ? `${h}:${mi}` : ''; read(); draw(); }
     });
     d.addEventListener('click', e => {
@@ -8576,7 +8753,7 @@ function firstMatchWizard(){
       if (r === 'prev'){ st.i--; draw(); return; }
       if (st.i < 3){ st.i++; draw(); return; }
       d.remove(); res();
-      Object.assign(se, {fieldPlayers: st.fp, formation: st.form, matchMinutes: st.min, periods: st.per, perPeriod: st.bp}); syncBlocks(se);
+      Object.assign(se, {fieldPlayers: st.fp, formation: st.form, matchMinutes: st.min}); setPlan(se, {delen: st.per, wissel: st.wk === 'gelijk' ? {keuze: 'gelijk', aantal: st.wn} : {keuze: st.wk}});
       se.arrive = {mode: 'std', min: st.arr};
       newMatch();
       const m = match(); Object.assign(m, {opponent: st.opp, date: st.date, kickoff: st.ko, home: st.home});
