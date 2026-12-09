@@ -591,6 +591,7 @@
   .shead{margin:4px 2px 14px}
   .shead h2{margin:0 0 4px;font-size:24px;font-weight:900}
   .nieuwrij{margin:10px 0 2px}
+  .nieuwbtn{margin:10px 0 4px;min-height:54px;font-size:17px}
   .nieuwrij .btn{white-space:nowrap;min-height:44px}
   .sgroup{margin:20px 4px 10px;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .tlist{display:flex;flex-direction:column;gap:8px}
@@ -2387,13 +2388,7 @@ function viewMatches(){
   ${pendCard()}
   ${t.inactive ? `<div class="card pend"><div class="arow" style="border:0;padding:0"><span class="mav">💤</span><span class="grow"><b>Dit team staat op niet actief</b><small>Het staat niet tussen je teams bovenin.</small></span><button class="btn sm" data-act="toggleInactive" data-id="${t.id}">Weer actief</button></div></div>` : ''}
   ${onbCard() || (!se.players.length ? `<div class="card empty"><b>👋</b>Begin met spelers toevoegen voor ${esc(t.name)}.<br><br><button class="btn pri" ${myUid() ? 'data-act="onbStep" data-id="players"' : 'data-act="goPlayers"'}>👥 Spelers toevoegen</button></div>` : '')}
-  <div class="summary" data-act="goSettings2">
-    <div><b>${esc(teamLabel(t))}</b> · ${settingsLine(se)} · ${se.players.length} spelers</div><span style="padding:12px;margin:-12px">⚙️ wijzigen</span>
-  </div>
-  <div class="grid2 nieuwrij">
-    <button class="btn sm full" data-act="${se.matches.length ? 'newMatch' : 'firstMatch'}" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>＋ ${se.matches.length ? 'Nieuwe wedstrijd' : 'Eerste wedstrijd'}</button>
-    <button class="btn sm full" data-act="tourNew" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>🏆 Toernooi</button>
-  </div>
+  <button class="btn pri full nieuwbtn" data-act="newPick" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>＋ ${se.matches.length || (se.tours || []).length ? 'Nieuwe wedstrijd' : 'Eerste wedstrijd'}</button>
   ${open.length || tOpen.length ? `<div class="sgroup">Komende wedstrijden</div>${
     [...tOpen.map(t => ({d: dkey(t), h: tourBig(t)})),
      ...open.map(m => ({d: dkey(m), h: `<button class="mbig ${m.phase}" data-act="openMatch" data-id="${m.id}" aria-label="Open wedstrijd ${esc(matchTitle(m))}, ${esc(String(phaseName(m.phase)).replace(/[^\p{L}\s-]/gu, '').trim())}">
@@ -4942,6 +4937,11 @@ document.addEventListener('click', async e => {
     }
     case 'newMatch': newMatch(); break;
     case 'tourNew': tourAdd(); break;
+    case 'newPick': { const r = await sheetPick(`<h3 class="wktit">Wat wil je toevoegen?</h3>
+        <button class="wkeus plan" data-r="match"><small>EEN TEGENSTANDER</small><b>⚽ Wedstrijd</b><span>Competitie of oefenwedstrijd</span></button>
+        <button class="wkeus extra" data-r="tour"><small>MEERDERE WEDSTRIJDEN OP ÉÉN DAG</small><b>🏆 Toernooi</b><span>Meerdere rondes, één keer aanmelden</span></button>
+        <button class="btn full wkann" data-r="no">Annuleer</button>`);
+      if (r === 'match') newMatch(); else if (r === 'tour') tourAdd(); break; }
     case 'histOpen': { const h = (se.history || []).find(x => x.id === id); if (!h) break;
       const nm = o => Object.entries(o || {}).map(([pid, v]) => `${esc(pshort(player(pid)) || '?')} ${v}`).join(', ') || '–';
       const r = await sheet(`<h3>${esc(histTitle(h))}</h3>
@@ -7302,7 +7302,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.7';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.8';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
