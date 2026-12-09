@@ -438,10 +438,14 @@
   .infoline .mt{font-size:22px}
   .infoline .ilsub{font-size:14px;font-weight:700;color:var(--muted);margin-top:4px;line-height:1.35}
   .infoline .ilpen{flex:none;min-width:48px;min-height:48px;font-size:20px;padding:0}
-  .pnum{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--y,#ffd60a);color:var(--on-y,#123);font-size:16px;align-items:center;justify-content:center;margin-right:4px;font-weight:900;vertical-align:middle}
+  .stapnr{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--y,#ffd60a);color:var(--on-y,#123);font-size:16px;align-items:center;justify-content:center;margin-right:4px;font-weight:900;vertical-align:middle}
   .lustat{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 12px;font-size:14px;font-weight:700;flex-wrap:wrap}
   .lustat .auto{color:var(--g2,#1f9d55)}
   .lustat .lubtn{display:flex;gap:6px;flex-wrap:wrap}
+  .srow{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:inherit;font-size:17px;color:var(--txt);text-align:left;cursor:pointer;min-height:48px}
+  .srow b{font-weight:800}.srow .sp{color:var(--g2,#1f6b3a);font-weight:800;font-size:15px}.srow .sp.none{color:var(--muted);font-weight:600}
+  .srow .chev{margin-left:auto;color:var(--muted);font-size:22px}
+  .item.popen{background:var(--surf2,#f3f8f4);border:2px solid var(--g2,#1f9d55);border-radius:16px;padding:10px;margin:6px 0}
   .linkback{background:none;border:0;color:var(--txt);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:12px 16px;min-height:44px}
 
   /* ===================== Wedstrijd ===================== */
@@ -2495,7 +2499,7 @@ function viewMatch(){
       <button class="btn full" style="margin-top:8px" data-act="startPoll">📣 Link opnieuw delen</button></div>` : ''}` : '';
   const lineupCard = `
     <div class="card">
-      <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '<span class="pnum">2</span> Opstelling' : '📋 Opstelling'}</h2>
+      <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '<span class="stapnr">2</span> Opstelling' : '📋 Opstelling'}</h2>
       ${ph === 'prep' ? `<div class="lustat">
           <span class="${isAutoLineup(m) ? 'auto' : ''}">${m.segments.every(isEmptySeg) ? 'Nog leeg. Zet spelers op erbij, dan maakt de app de opstelling.' : isAutoLineup(m) ? '⚡ Automatisch gemaakt, eerlijk verdeeld' : '✋ Zelf aangepast'}${!m.rulesOff && warn.length ? '<br><b style="color:var(--red)">⚠️ Wisselregels komen niet uit</b>' : ''}</span>
           <span class="lubtn">${isAutoLineup(m) ? '' : `<button class="btn sm" data-act="autoAll">⚡ Automatisch</button>`}<button class="btn sm" data-act="autoMix">🔀 Anders</button><button class="btn sm" data-act="rulesSheet">🔁 Regels${nRules ? ' (' + nRules + ')' : ''}</button></span>
@@ -2640,7 +2644,7 @@ function viewMatch(){
 
   let body;
   if (ph === 'prep') body = `${tourCard}${ui.infoEdit === m.id ? infoCard : infoLine}${attCard(m)}${attWarn}${lineupCard}
-    <div class="card"><h2><span class="pnum">3</span> Start</h2>
+    <div class="card"><h2><span class="stapnr">3</span> Start</h2>
     <button class="btn pri full big" style="margin:4px 0 10px" data-act="phase" data-v="live">▶️ Start wedstrijd</button>
     <div class="grid2"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div></div>`;
   else if (ph === 'live') body = ui.peek
@@ -4422,14 +4426,16 @@ function viewPlayers(){
   ${surveyCard(se, team())}
   <div class="card list">
     <h2>👥 Selectie ${esc(team().name)} (${se.players.length})</h2>
-    ${true ? `<div class="muted prefhead" style="margin-bottom:4px">🎯 Tik per speler maximaal 3 voorkeuren aan, in volgorde: een positie uit de formatie (${esc(se.formation)}) of een linie/kant (grijze knoppen).${usePos() ? '' : ' <b style="color:var(--txt)">Voorkeursposities staan uit</b>, dus de app doet er nu niets mee. <button class="btn sm" data-act="togglePos">Aanzetten</button>'}</div>` : `<div class="muted" style="margin-bottom:4px">Voorkeursposities per speler staan uit. Zet ze aan bij <a href="#" data-act="stab" data-v="team">⚙️ Opstelling</a>.</div>`}
-    ${se.players.length ? se.players.map(p => `
-      <div class="item" style="flex-wrap:wrap">
+    ${true ? `<div class="muted prefhead" style="margin-bottom:4px">Tik op een speler om de naam of voorkeursposities (maximaal 3) te wijzigen.${usePos() ? '' : ' <b style="color:var(--txt)">Voorkeursposities staan uit</b>, dus de app doet er nu niets mee. <button class="btn sm" data-act="togglePos">Aanzetten</button>'}</div>` : `<div class="muted" style="margin-bottom:4px">Voorkeursposities per speler staan uit. Zet ze aan bij <a href="#" data-act="stab" data-v="team">⚙️ Opstelling</a>.</div>`}
+    ${se.players.length ? se.players.map(p => ui.pOpen !== p.id ? (() => { const opts = prefOpts(se, p), pf = (prefsOf(p) || []).filter(Boolean);
+        return `<button class="srow" data-act="pOpen" data-id="${p.id}" aria-label="${esc(pshort(p))} bewerken"><b>${esc(pshort(p))}</b>${pf.length ? `<span class="sp">${pf.map(c => ' · ' + esc((opts.find(o => o.c === c) || {l: prefName(c)}).l)).join('')}</span>` : `<span class="sp none">· geen positie</span>`}<span class="chev">›</span></button>`; })() : `
+      <div class="item popen" style="flex-wrap:wrap">
         <div class="num pnum">${esc(prefName((prefsOf(p) || [])[0] || '').slice(0, 3))}</div>
         <div class="grow nm2"><input value="${esc(splitName(p.name).first)}" data-pn="first" data-id="${p.id}" placeholder="Voornaam" aria-label="Voornaam"><input class="initIn" value="${esc(splitName(p.name).last)}" data-pn="last" data-id="${p.id}" placeholder="Letter" maxlength="3" aria-label="Eerste letter achternaam" autocapitalize="characters"></div>
         <button class="x" data-act="delPlayer" data-id="${p.id}" title="Verwijder ${esc(pshort(p))}" aria-label="Verwijder ${esc(pshort(p))}">×</button>
         ${true ? `<div class="posrow">${prefOpts(se, p).map(o => { const i = (prefsOf(p) || []).indexOf(o.c);
           return `<button class="posb ${o.g ? 'grp ' : ''}${i >= 0 ? 'on' : ''}" data-act="prefTap" data-id="${p.id}" data-c="${esc(o.c)}" aria-label="${esc(o.t)} voor ${esc(pshort(p))}${i >= 0 ? `, nu ${i + 1}e keus` : ''}">${esc(o.l)}${i >= 0 ? `<i>${i + 1}</i>` : ''}</button>`; }).join('')}</div>` : ''}
+        <button class="btn sm full" style="margin-top:10px" data-act="pClose">✓ Klaar</button>
       </div>`).join('') : `<div class="empty"><b>👥</b>Nog geen spelers. Voeg ze hieronder toe.</div>`}
   </div>
   <div class="card">
@@ -4885,6 +4891,8 @@ document.addEventListener('click', async e => {
       syncScore(m, was); commit(); break;
     }
     case 'saveDone': await saveDone(m); break;
+    case 'pOpen': ui.pOpen = id; render(); break;
+    case 'pClose': ui.pOpen = null; render(); break;
     case 'infoEdit': ui.infoEdit = m.id; render(); setTimeout(() => { const i = document.querySelector('[data-m="opponent"]'); if (i) i.scrollIntoView({block: 'center'}); }, 60); break;
     case 'infoDone': ui.infoEdit = null; render(); break;
     case 'guestOpen': ui.guestOpen = m.id; render(); setTimeout(() => { const i = document.getElementById('guestName'); if (i) i.focus(); }, 60); break;
@@ -7173,7 +7181,7 @@ function attCard(m){
   const gs = m.guests || [];
   return `
   <div class="card">
-    <div class="atthead"><h2><span class="pnum">1</span> Wie komen er?</h2><span class="attcount"><b>${ja + gs.length}</b> aanwezig</span></div>
+    <div class="atthead"><h2><span class="stapnr">1</span> Wie komen er?</h2><span class="attcount"><b>${ja + gs.length}</b> aanwezig</span></div>
     <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="startPoll">📣 ${m.poll ? 'Link opnieuw delen' : 'Link delen'}</button><button class="btn" data-act="attAll">✅ Iedereen erbij</button></div>
     ${attLegend}
     ${attButtons(list, pid => attOf(m, pid), 'coachAtt', m)}
@@ -7240,7 +7248,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.4';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.5';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
