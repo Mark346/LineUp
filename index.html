@@ -446,6 +446,21 @@
   .srow b{font-weight:800}.srow .sp{color:var(--g2,#1f6b3a);font-weight:800;font-size:15px}.srow .sp.none{color:var(--muted);font-weight:600}
   .srow .chev{margin-left:auto;color:var(--muted);font-size:22px}
   .item.popen{background:var(--surf2,#f3f8f4);border:2px solid var(--g2,#1f9d55);border-radius:16px;padding:10px;margin:6px 0}
+  #cloudDot,#hhead,#admBtn{display:none!important}
+  .hmore{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:24px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto}
+  .hmore .hbdg{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;border-radius:999px;background:#d9363e;color:#fff;font-size:12px;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 0 2px #fff}
+  .hmore .hbdg[hidden]{display:none}
+  body.survey #hmore,body.gate #hmore{display:none}
+  .hmenuw{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:90}
+  .hmenu{position:absolute;top:calc(72px + env(safe-area-inset-top));right:12px;width:270px;max-width:calc(100vw - 24px);background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:8px}
+  .hmenu button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;font-size:17px;font-weight:700;color:#123;padding:13px 12px;border-radius:12px;text-align:left;cursor:pointer;min-height:48px}
+  .hmenu button:not(:last-child){border-bottom:1px solid #eef2ef}
+  .hmenu .ic{width:22px;height:22px}
+  .hmenu .b{margin-left:auto;background:#d9363e;color:#fff;border-radius:999px;font-size:13px;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;padding:0 7px}
+  .cloudbar{display:block;width:calc(100% - 28px);max-width:732px;margin:10px auto 0;border:0;border-radius:999px;padding:11px 14px;font:inherit;font-weight:800;font-size:14px;background:#fff4f4;color:#b3261e;box-shadow:0 0 0 2px #f3c1bd;cursor:pointer}
+  .cloudbar[hidden]{display:none}
+  .cloudbar.old{background:#fff8d6;color:#5a4500;box-shadow:0 0 0 2px #f0d97a}
+  .cloudbar.login{background:#eef6f1;color:#123;box-shadow:0 0 0 2px #cfe3d6}
   .setsum{font-size:15px;font-weight:700;color:var(--muted);margin:4px 0 8px}
   .brand > div:not(.logo){flex:1;min-width:0}
   .hhead{position:relative;display:flex;align-items:center;gap:6px;flex:none;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px 8px 10px;min-height:44px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
@@ -1264,7 +1279,7 @@
 <div id="wbar"></div>
 <button id="hfab" class="hfab" data-act="helpOpen" aria-label="Hulp, tips en vragen" hidden></button>
 <header>
-  <div class="brand"><div class="logo" id="logoBox"></div><div><div class="club" id="clubName"></div><div class="app wordmark"><i class="speed"></i>Line<span>MeUp</span></div></div><span id="cloudDot" class="cloud" data-act="goCloud"></span><button id="hhead" class="hhead" data-act="helpOpen" aria-label="Hulp, tips en vragen" hidden></button><button id="admBtn" class="admbtn" data-tab="beheer" hidden></button></div>
+  <div class="brand"><div class="logo" id="logoBox"></div><div><div class="club" id="clubName"></div><div class="app wordmark"><i class="speed"></i>Line<span>MeUp</span></div></div><span id="cloudDot" class="cloud" data-act="goCloud"></span><button id="hhead" class="hhead" data-act="helpOpen" aria-label="Hulp, tips en vragen" hidden></button><button id="admBtn" class="admbtn" data-tab="beheer" hidden></button><button id="hmore" class="hmore" data-act="hMenu" aria-label="Menu" aria-haspopup="menu">⋯<i class="hbdg" hidden></i></button></div>
   <div class="teams" id="teams"></div>
   <nav id="nav">
   <button data-tab="matches"><b>📋</b>Wedstrijden</button>
@@ -1272,6 +1287,7 @@
   <button data-tab="settings"><b>⚙️</b>Instellingen</button>
 </nav>
 </header>
+<button id="cloudBar" class="cloudbar" data-act="goCloud" hidden></button>
 <main id="app"></main>
 <div id="print"></div>
 
@@ -2306,7 +2322,6 @@ function renderHeader(){
   document.title = (t.club ? t.club + ' · ' : '') + 'LineMeUp';
   const watchingNow = isViewOnly(), curAs = (cloudCfg(t.id) || {}).as;
   document.getElementById('teams').innerHTML = watchingNow ? iconize(sortedTeams().filter(x => (cloudCfg(x.id) || {}).admin && (cloudCfg(x.id) || {}).as === curAs).map(x => `<button class="pill tpill ${x.id === t.id ? 'on' : ''}" data-act="team" data-id="${x.id}">${x.inactive ? '💤 ' : ''}${esc(teamLabel(x))}</button>`).join('')) : iconize(
-    `<button class="pill addt" data-act="newTeamSheet" aria-label="Nieuw team">＋</button>` +
     sortedTeams().filter(x => !(cloudCfg(x.id) || {}).admin && (!x.inactive || x.id === t.id)).map(x => `<button class="pill tpill ${x.id === t.id ? 'on' : ''}" data-act="team" data-id="${x.id}">${x.inactive ? '💤 ' : ''}${esc(teamLabel(x))}</button>`).join('') +
     (S.teams.some(x => x.inactive && x.id !== t.id && !(cloudCfg(x.id) || {}).admin) ? `<button class="pill" data-act="inactiveTeams">💤 Niet actief (${S.teams.filter(x => x.inactive && x.id !== t.id && !(cloudCfg(x.id) || {}).admin).length})</button>` : ''));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
@@ -4903,6 +4918,8 @@ document.addEventListener('click', async e => {
       syncScore(m, was); commit(); break;
     }
     case 'saveDone': await saveDone(m); break;
+    case 'hMenu': hMenu(); break;
+    case 'goTeamAcc': ui.sOpen = true; ui.stab = 'info'; go('settings'); break;
     case 'setOpen': ui.setOpen = team().id; render(); break;
     case 'pOpen': ui.pOpen = id; render(); break;
     case 'pClose': ui.pOpen = null; render(); break;
@@ -5755,12 +5772,13 @@ function renderHelpFab(){
   const show = !!myUid() && !gateActive() && !isViewOnly() && !(typeof WIE_ID !== 'undefined' && WIE_ID) && !(typeof SURVEY_ID !== 'undefined' && SURVEY_ID);
   // de Hulp-knop staat bovenin de kop, zodat hij nooit iets afdekt; de zwevende knop blijft verborgen
   const h = document.getElementById('hhead');
-  b.hidden = true; document.body.classList.remove('hashelp'); if (h) h.hidden = !show;
+  b.hidden = true; document.body.classList.remove('hashelp'); if (h) h.hidden = !show; hMore.showHelp = show; updMore();
   try { const mm = typeof match === 'function' ? match() : null;
     document.body.classList.toggle('livenow', !!(mm && mm.phase === 'live' && ui.tab === 'matches')); } catch(e){}
   if (!show) return;
   const n = helpBadge();
   if (h){ h.classList.toggle('ping', n > 0); h.innerHTML = `${I('help')}<span>Hulp</span>${n ? `<i class="hbdg">${n}</i>` : ''}`; }
+  hMore.help = n; updMore();
 }
 function helpOpen(){ help.open = true; help.sent = false; help.err = ''; help.tab = helpUnseen() ? 'ask' : newsUnseen().length ? 'news' : 'faq'; helpDraw(); helpLoad(true).then(() => { if (help.open) helpDraw(); }); }
 function helpClose(){ help.open = false; const m = document.querySelector('.helpm'); if (m) m.remove(); }
@@ -5880,12 +5898,34 @@ async function detectAdmin(){
   if (!adm.owner && !adm.clubs.length){ const w = Object.keys(cloudMap()).filter(k => cloudMap()[k].admin); if (w.length) w.forEach(k => dropTeam(k)); }
   updateAdminTab(); loadQuestions();
 }
+// menu rechtsboven: Beheerder, Team & account, Nieuw team, Hulp
+const hMore = {adm: 0, help: 0, showAdm: false, showHelp: false};
+function updMore(){
+  const b = document.getElementById('hmore'); if (!b) return;
+  const n = (hMore.showAdm ? hMore.adm : 0) + (hMore.showHelp ? hMore.help : 0), i = b.querySelector('.hbdg');
+  if (i){ i.hidden = !n; i.textContent = n || ''; }
+  b.setAttribute('aria-label', n ? `Menu, ${n} nieuw` : 'Menu');
+}
+function hMenu(){
+  const old = document.querySelector('.hmenuw'); if (old){ old.remove(); return; }
+  const w = document.createElement('div'); w.className = 'hmenuw';
+  const bd = (k) => k ? `<span class="b">${k}</span>` : '';
+  w.innerHTML = iconize(`<div class="hmenu" role="menu">
+    ${hMore.showAdm ? `<button role="menuitem" data-tab="beheer">🛡️ Beheerder${bd(hMore.adm)}</button>` : ''}
+    <button role="menuitem" data-act="goTeamAcc">👥 Team & account</button>
+    ${isViewOnly() ? '' : `<button role="menuitem" data-act="newTeamSheet">＋ Nieuw team</button>`}
+    ${hMore.showHelp ? `<button role="menuitem" data-act="helpOpen">${I('help')} Hulp${bd(hMore.help)}</button>` : ''}
+  </div>`);
+  w.addEventListener('click', e => { if (e.target === w) w.remove(); else if (e.target.closest('button')) setTimeout(() => w.remove(), 0); });
+  document.body.appendChild(w);
+}
 function updateAdminTab(){
   const nav = document.getElementById('nav'); if (!nav) return;
   let b = nav.querySelector('[data-tab="beheer"]');
   const show = adm.owner || adm.clubs.length > 0;
   const ab = document.getElementById('admBtn');
-  if (ab){ const q = (adm.qOpen || 0) + (adm.evUnseen || 0); ab.innerHTML = iconize('🛡️') + ' Beheerder' + (q ? `<span class="bdg">${q}</span>` : ''); ab.hidden = !show; }
+  if (ab){ const q = (adm.qOpen || 0) + (adm.evUnseen || 0); ab.innerHTML = iconize('🛡️') + ' Beheerder' + (q ? `<span class="bdg">${q}</span>` : ''); ab.hidden = !show; hMore.adm = q; }
+  hMore.showAdm = show; updMore();
   if (!show && ui.tab === 'beheer'){ ui.tab = 'matches'; render(); }
   document.body.classList.toggle('has-admin', show);
 }
@@ -7262,7 +7302,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.6';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.7';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -7434,6 +7474,11 @@ function setCloudStatus(st){
     const [html, label] = TXT[st] || ['', ''];
     el.innerHTML = iconize(html); el.className = 'cloud ' + st;
     el.setAttribute('title', label); el.setAttribute('aria-label', label); el.setAttribute('role', 'button');
+  }
+  const bar = document.getElementById('cloudBar');
+  if (bar){
+    const BAR = {err: '⚠️ Niet opgeslagen · tik om opnieuw te proberen', old: '⬆️ Nieuwe versie · tik om te verversen', login: '🔒 Log in om online te bewaren'};
+    bar.hidden = !BAR[st]; bar.className = 'cloudbar ' + st; bar.innerHTML = BAR[st] ? iconize(BAR[st]) : '';
   }
 }
 function teamFromRemote(r, local){
