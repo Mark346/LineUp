@@ -4668,8 +4668,6 @@ function viewSettings(){
     <h2>⚙️ Wedstrijd</h2>
     ${(() => { const k = knvbFor(t.name); const ok = knvbMatches(se, t.name); return `<div class="knvb ${ok ? 'ok' : ''}"><div><b>📏 KNVB ${esc(k.label)}</b><small>${ok ? 'Alles staat volgens de KNVB-regels' : k.t}</small></div>${ok ? '<span>✓ standaard</span>' : '<button class="btn sm pri" data-act="knvb">Toepassen</button>'}</div>`; })()}
     <div class="set"><div class="lbl">📐 Formatie</div><select data-act="formation" data-scope="season" style="width:auto;flex:none">${FORMATIONS[se.fieldPlayers].map(f => `<option ${f.n === se.formation ? 'selected' : ''}>${esc(f.n)}</option>`).join('')}</select></div>
-    <div style="max-width:220px;margin:10px auto 0;zoom:.55" aria-label="Voorbeeld van de formatie ${esc(se.formation)}">${pitchHTML({settings: se, segments: null}, 0, false)}</div>
-    <div class="muted" style="margin-top:8px;font-size:12px">Geldt voor nieuwe wedstrijden en wedstrijden waarvan de opstelling nog niet gemaakt is.</div>
   </div>
   ${advBtn}
   ${!adv ? '' : `<div class="card">
