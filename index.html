@@ -2966,7 +2966,7 @@ function lvField(m, items, opt){
 // voorbereiding: hetzelfde veld met naambordjes als live, met slepen en tikken om te ruilen
 function prepCompact(m, s, up, bench, minUp){
   const lu = m.segments[s] || [], pos = matchPositions(m);
-  const sel = ui.sel, min = id => Math.round(up[id] || 0) + "'";
+  const tot = stats(m), sel = ui.sel, min = id => Math.round((tot[id] || {}).mins || 0) + "'";   // totale minuten van de hele wedstrijd
   const plek = i => pos[i].line === 'K' ? 'Keeper' : (POS_NAMES[pos[i].code] || pos[i].code);
   const items = lu.map((id, i) => {
     const act = `data-act="tapField" data-drag="f" data-i="${i}" role="button" tabindex="0" aria-label="${esc(plek(i) + ': ' + (id ? pname(id) : 'leeg'))}. Tik om te ruilen"`;
@@ -2979,7 +2979,7 @@ function prepCompact(m, s, up, bench, minUp){
   const res = bench.map(id => { const p = player(id);
     return `<div class="lrb tapfocus${sel && sel.type === 'b' && sel.id === id ? ' sel' : ''}" data-act="tapBench" data-drag="b" data-id="${id}" role="button" tabindex="0" aria-label="Reserve ${esc(pshort(p))}. Tik om hem in het veld te zetten"><b>${esc(pshort(p))}</b><small>${esc(note(p))}</small></div>`; }).join('');
   return `${lvField(m, items, {cls: 'prepf', inset: 34, attr: 'id="livePitch"'})}
-    <div class="lvres prepres" id="benchZone"><div class="lrt">RESERVES <span>minuten t/m dit blok</span></div>${res
+    <div class="lvres prepres" id="benchZone"><div class="lrt">RESERVES <span>minuten hele wedstrijd</span></div>${res
       ? `<div class="lrg">${res}</div>` : '<div class="lrleeg">Geen reserves · sleep een speler hierheen om hem eruit te halen</div>'}</div>`;
 }
 // grijze bordjes onder het veld
@@ -7185,7 +7185,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
