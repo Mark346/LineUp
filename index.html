@@ -1194,12 +1194,7 @@
   .lfp.dragging,.lrb.dragging{opacity:.4}
   .lfp.ghost,.lrb.ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);transition:none;box-shadow:0 8px 20px rgba(0,0,0,.35)}
   .lrb.ghost{width:110px}
-  .lrb.low small{color:#c2410c;font-weight:800}
   .prepres .lrt span{font-weight:700;letter-spacing:0;color:#8a948c;margin-left:4px}
-  .prepleg{display:flex;gap:14px;font-size:12px;font-weight:700;color:#6b7a6e;margin:6px 2px 0}
-  .prepleg span{display:flex;align-items:center;gap:5px}
-  .prepleg i{width:12px;height:12px;border-radius:4px;background:#fff;box-sizing:border-box}
-  .prepleg i.o{border:3px solid #f08a3c}.prepleg i.g{border:3px solid #2f9e57}
   .lvban{margin-top:8px;background:#fff1e6;border:2px solid #c2410c;color:#7c2d12;border-radius:12px;padding:6px 6px 6px 12px;font-size:13px;font-weight:800;line-height:1.35;display:flex;align-items:center;gap:8px}
   .lvban span{flex:1 1 auto}
   .lvban button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#c2410c;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
@@ -2476,7 +2471,7 @@ function viewMatch(){
       ${ph === 'live' || ph === 'post' ? '' : segStrip(m, times)}
       ${ph === 'post' ? `<div class="segnow">Opstelling van <b>${esc(blockLabel(m, ui.seg))}</b> · ${times[ui.seg][0]}'–${times[ui.seg][1]}'</div>` : ''}
       ${ph === 'live' && ui.peek ? `<div class="peekbar"><span>👁️ Je kijkt alleen naar <b>${esc(blockLabel(m, ui.seg))}</b>. Nu loopt <b>${esc(blockLabel(m, cur))}</b>.</span><button class="btn sm" data-act="seg" data-i="${cur}">Terug naar ${esc(blockLabel(m, cur))}</button></div>` : ''}
-      ${ui.seg > 0 && !(ph === 'live' && !ui.peek) ? (() => {
+      ${ui.seg > 0 && ph !== 'prep' && !(ph === 'live' && !ui.peek) ? (() => {
         const prevLu = m.segments[ui.seg - 1];
         const ins = lu.filter(id => id && !prevLu.includes(id)), outs = prevLu.filter(id => id && !lu.includes(id));
         return `<div class="wissel">🔁 Op ${times[ui.seg][0]}': <b style="color:var(--ok)">erin</b> ${ins.map(id => esc(pname(id))).join(', ') || '–'} · <b style="color:var(--red)">eruit</b> ${outs.map(id => esc(pname(id))).join(', ') || '–'}</div>`;
@@ -2970,24 +2965,22 @@ function lvField(m, items, opt){
 }
 // voorbereiding: hetzelfde veld met naambordjes als live, met slepen en tikken om te ruilen
 function prepCompact(m, s, up, bench, minUp){
-  const lu = m.segments[s] || [], nxt = m.segments[s + 1], pos = matchPositions(m);
+  const lu = m.segments[s] || [], pos = matchPositions(m);
   const sel = ui.sel, min = id => Math.round(up[id] || 0) + "'";
   const plek = i => pos[i].line === 'K' ? 'Keeper' : (POS_NAMES[pos[i].code] || pos[i].code);
   const items = lu.map((id, i) => {
     const act = `data-act="tapField" data-drag="f" data-i="${i}" role="button" tabindex="0" aria-label="${esc(plek(i) + ': ' + (id ? pname(id) : 'leeg'))}. Tik om te ruilen"`;
     const on = sel && sel.type === 'f' && sel.i === i ? ' sel' : '';
     if (!id) return {t: 'leeg', act, cls: 'tapfocus' + on};
-    return {t: 'chip', id, min: min(id), act, cls: 'tapfocus' + on + (nxt && !nxt.includes(id) ? ' rout' : '')};
+    return {t: 'chip', id, min: min(id), act, cls: 'tapfocus' + on};
   });
   pos.forEach((p, i) => { if (!items[i]) items[i] = {t: 'leeg', act: `data-act="tapField" data-drag="f" data-i="${i}" role="button" tabindex="0"`, cls: 'tapfocus'}; });
   const note = p => [min(p.id), ...(usePos() ? prefsOf(p).map(c => c === 'K' ? 'K' : prefName(c)) : [])].join(' · ');
   const res = bench.map(id => { const p = player(id);
-    return `<div class="lrb tapfocus${sel && sel.type === 'b' && sel.id === id ? ' sel' : ''}${nxt && nxt.includes(id) ? ' rin' : ''}${up[id] === minUp && bench.some(x => up[x] !== minUp) ? ' low' : ''}" data-act="tapBench" data-drag="b" data-id="${id}" role="button" tabindex="0" aria-label="Reserve ${esc(pshort(p))}. Tik om hem in het veld te zetten"><b>${esc(pshort(p))}</b><small>${esc(note(p))}</small></div>`; }).join('');
-  const nIn = nxt ? bench.filter(id => nxt.includes(id)).length : 0;
+    return `<div class="lrb tapfocus${sel && sel.type === 'b' && sel.id === id ? ' sel' : ''}" data-act="tapBench" data-drag="b" data-id="${id}" role="button" tabindex="0" aria-label="Reserve ${esc(pshort(p))}. Tik om hem in het veld te zetten"><b>${esc(pshort(p))}</b><small>${esc(note(p))}</small></div>`; }).join('');
   return `${lvField(m, items, {cls: 'prepf', inset: 34, attr: 'id="livePitch"'})}
     <div class="lvres prepres" id="benchZone"><div class="lrt">RESERVES <span>minuten t/m dit blok</span></div>${res
-      ? `<div class="lrg">${res}</div>` : '<div class="lrleeg">Geen reserves · sleep een speler hierheen om hem eruit te halen</div>'}</div>
-    ${nxt ? `<div class="prepleg"><span><i class="o"></i>eruit na dit blok</span>${nIn ? '<span><i class="g"></i>erin na dit blok</span>' : ''}</div>` : ''}`;
+      ? `<div class="lrg">${res}</div>` : '<div class="lrleeg">Geen reserves · sleep een speler hierheen om hem eruit te halen</div>'}</div>`;
 }
 // grijze bordjes onder het veld
 function lvBenchCard(title, list){
