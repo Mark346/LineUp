@@ -426,6 +426,15 @@
   .phases button.past{color:var(--ok)}
   .phases button.on{background:var(--acc);color:var(--on-acc)}
   .phases .pback{font-size:24px;color:var(--txt);padding:4px 0}
+  .phases.pbar{grid-template-columns:34px 1fr;align-items:center}
+  .pbar .ptrack{display:flex;align-items:flex-start;justify-content:space-between;position:relative;padding:4px 18px 0}
+  .pbar .ptrack:before{content:'';position:absolute;left:40px;right:40px;top:15px;height:3px;background:var(--line);border-radius:3px}
+  .pbar .pfill{position:absolute;left:40px;top:15px;height:3px;background:var(--g2,#1f9d55);border-radius:3px}
+  .pbar .pst{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--muted);min-width:60px;line-height:1.2}
+  .pbar .pst i{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff;box-sizing:border-box}
+  .pbar .pst.past{color:var(--g2,#1f9d55)}.pbar .pst.past i{background:var(--g2,#1f9d55);border-color:var(--g2,#1f9d55)}
+  .pbar .pst.on{color:var(--txt)}.pbar .pst.on i{background:var(--y,#ffd60a);border-color:var(--y,#ffd60a);box-shadow:0 0 0 4px rgba(255,214,10,.35)}
+  .linkback{background:none;border:0;color:var(--txt);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:12px 16px;min-height:44px}
 
   /* ===================== Wedstrijd ===================== */
   .mhead{position:relative;overflow:hidden}
@@ -1089,6 +1098,7 @@
   body[data-club="emplina"] input,body[data-club="emplina"] select,body[data-club="emplina"] textarea{border-color:rgba(0,74,153,.2)}
   body[data-club="emplina"] .wiehead{border-bottom:4px solid #ffed00}
   /* ---- live compact: kopregel, scorekaart, naambordjes, kijken of wisselen ---- */
+  body.livenow .phases.pbar{grid-template-columns:32px 1fr;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
   body.livenow .phases{grid-template-columns:32px repeat(4,auto);justify-content:space-between;align-items:center;gap:2px;padding:calc(2px + env(safe-area-inset-top)) 8px 2px;min-height:48px;box-sizing:border-box}
   body.livenow .phases button{font-size:13px;line-height:1;padding:8px 6px;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:4px;border-radius:10px}
   body.livenow .phases button.on{padding:8px 12px}
@@ -2391,7 +2401,7 @@ const benchIds = (m, s) => m.present.filter(id => avail(m, id, s) && !m.segments
 const isIn = (m, id) => m.present.includes(id) && !(m.out && m.out[id] != null);
 const isEmptySeg = lu => !lu || lu.every(x => !x);
 
-const PHASES = [['prep', '📝 Voorbereiding'], ['live', '▶️ Live'], ['post', '🏁 Na wedstrijd'], ['done', '✅ Klaar']];
+const PHASES = [['prep', '📝 Voorbereiding'], ['live', '▶️ Live'], ['post', '🏁 Afronden'], ['done', '✅ Klaar']];
 const phaseName = ph => (PHASES.find(p => p[0] === ph) || PHASES[0])[1];
 function scoreLine(m){
   if (!hasScore(m)) return '';
@@ -2433,7 +2443,9 @@ function viewMatch(){
   const editable = ph !== 'done';
   const cur = m.cur || 0;
 
-  const phaseBar = `<div class="phases"><button class="pback" data-act="back" aria-label="Terug naar wedstrijden">‹</button>${PHASES.map(([k, l], i) => `<button class="${k === ph ? 'on' : ''} ${PHASES.findIndex(p => p[0] === ph) > i ? 'past' : ''}" data-act="phase" data-v="${k}" aria-label="${esc(l)}">${l}</button>`).join('')}</div>`;
+  // voortgangsbalk: alleen tonen waar je bent; de status verandert via de grote knop onderaan
+  const stap = {prep: 0, live: 1, post: 2, done: 3}[ph] ?? 0;
+  const phaseBar = `<div class="phases pbar"><button class="pback" data-act="back" aria-label="Terug naar wedstrijden">‹</button><div class="ptrack" role="list" aria-label="Voortgang van de wedstrijd"><span class="pfill" style="width:calc((100% - 80px) * ${[0, .5, 1, 1][stap]})"></span>${['Voorbereiding', 'Live', stap === 3 ? 'Afgerond' : 'Afronden'].map((l, i) => `<div class="pst ${i < stap ? 'past' : i === stap ? 'on' : ''}" role="listitem"${i === stap ? ' aria-current="step"' : ''}><i>${i < stap ? '✓' : ''}</i>${l}</div>`).join('')}</div></div>`;
 
   const header = ph === 'live' ? '' : `
   <div class="card mhead">
@@ -2580,7 +2592,7 @@ function viewMatch(){
       ? `<span style="color:var(--red)">Nog ${Math.abs((+m.goalsFor || 0) - scorerTotal)} doelpunt${Math.abs((+m.goalsFor || 0) - scorerTotal) === 1 ? '' : 'en'} zonder maker.</span> Vul ze hieronder in het verloop in.`
       : 'Doelpuntenmakers en assists vul je hieronder in het verloop in.'}</div>
   </div>
-  <button class="btn pri full big" data-act="saveDone">✅ Opslaan als gespeeld</button>`;
+  <button class="btn pri full big" data-act="saveDone">✅ Opslaan</button>`;
 
   const doneCard = '';
   const scoreVast = (k, label) => `<div class="sc"><div class="scl">${label}</div><div class="step vast"><b>${m[k] === '' || m[k] == null ? 0 : m[k]}</b></div></div>`;
@@ -2590,8 +2602,9 @@ function viewMatch(){
     <div class="scores">
       ${m.home === false ? scoreVast('goalsAgainst', esc(m.opponent || 'Tegenstander')) + scoreVast('goalsFor', esc(team().name)) : scoreVast('goalsFor', esc(team().name)) + scoreVast('goalsAgainst', esc(m.opponent || 'Tegenstander'))}
     </div>
-    <div class="muted" style="margin-top:8px">Deze wedstrijd staat op Klaar en ligt vast. Wil je nog iets wijzigen, gebruik dan de knop onderaan.</div>
-  </div>`;
+    <div class="muted" style="margin-top:8px"><b style="color:var(--g2,#1f9d55)">✓ Opgeslagen.</b> De uitslag telt mee in de statistieken.</div>
+  </div>
+  <button class="btn full" style="margin-bottom:12px" data-act="phase" data-v="post">✏️ Toch iets aanpassen</button>`;
 
   let body;
   if (ph === 'prep') body = `${tourCard}${knvbCard}${infoCard}${attCard(m)}${guestCard}${rulesCard}${attWarn}${lineupCard}${minutesCard}
@@ -2602,12 +2615,13 @@ function viewMatch(){
     : tourCard + (ui.lv && ui.lv.mid === m.id && ui.lv.mode ? '' : scoreBar(m, cur)) + liveCompact(m, times, cur, last);
   else if (ph === 'post') body = `${tourCard}${postCard}<div style="height:12px"></div>${vloopCard(m, times)}`;
   else body = `${tourCard}${scoreCard}${vloopCard(m, times)}
-    <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div>
-    <button class="btn full" style="margin-bottom:12px" data-act="phase" data-v="post">✏️ Uitslag, doelpunten of assists aanpassen</button>`;
+    <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div>`;
 
   const fs = ph === 'live' ? fontLevel() : 0;
   return `<div class="fsz fs${fs}">
   ${phaseBar}${header}${body}
+  ${ph === 'live' && !(ui.lv && ui.lv.mid === m.id && ui.lv.mode) ? `<div style="text-align:center;margin:24px 0 0"><button class="linkback" data-act="phase" data-v="prep">↩︎ Terug naar voorbereiding</button></div>` : ''}
+  ${ph === 'post' ? `<div style="text-align:center;margin:24px 0 0"><button class="linkback" data-act="phase" data-v="live">↩︎ Terug naar Live</button></div>` : ''}
   <div style="text-align:center;margin:28px 0 24px"><button class="linkred" data-act="delMatch" aria-label="Wedstrijd ${esc(matchTitle(m))} verwijderen">Wedstrijd verwijderen</button></div></div>`;
 }
 
@@ -3026,9 +3040,7 @@ function liveCompact(m, times, cur, last){
       const door = (m.mid || []).length ? 'je extra wissel' : 'een aangepaste wissel';
       banner = `<div class="lvban"><span>${verv.length === 1 ? `Vervallen door ${door}: ` : `Vervallen door ${door} (${verv.length}):`}${verv.map(p => `<br>· ${esc(lvVervTxt(m, p))}`).join('')}</span><button data-act="lvBekijk" data-v="${eerst}">Bekijk</button></div>`;
     }
-    knop = cur < last
-      ? `<button class="btn full lvk zwart" data-act="lvMenu">${I('swap')}Wisselen</button>`
-      : `<div class="lvk2"><button class="btn full lvk zwart" data-act="lvMenu">${I('swap')}Wisselen</button><button class="btn full lvk wit" data-act="phase" data-v="post">Wedstrijd afsluiten</button></div>`;
+    knop = `<div class="lvk2"><button class="btn full lvk zwart" data-act="lvMenu">${I('swap')}Wisselen</button><button class="btn full lvk wit" data-act="phase" data-v="post">Einde wedstrijd</button></div>`;
   } else if (!mode){
     // kijkstand, toekomstig blok: opstelling volgens het plan met de wissels naar het blok erna als lichte bordjes
     const lu = chain[viewB - cur - 1].to, upV = playedUpTo(m, viewB);
@@ -3602,7 +3614,7 @@ function vloopCard(m, times){
     <div class="vhead"><div class="lhblk">Verloop</div>
       ${slot ? '<span class="vslot">🔒 vastgelegd</span>' : `<button class="switch ${ed ? 'on' : ''}" data-act="vedit" role="switch" aria-checked="${ed}" aria-label="Verloop aanpassen"><i></i></button>
       <span class="vswl">Aanpassen</span>`}</div>
-    <div class="lhsub">${slot ? 'De wedstrijd staat op Klaar. Zet hem terug op Na wedstrijd om nog iets te wijzigen.'
+    <div class="lhsub">${slot ? 'Ligt vast. Tik op Toch iets aanpassen om nog iets te wijzigen.'
       : ed ? `Tik op een wissel of doelpunt om het aan te passen, of op ＋ om er een toe te voegen. Speeltijd rekent direct mee.`
       : 'Zet Aanpassen aan om wissels te wijzigen of toe te voegen.'}</div>
     <div class="vl">${items.map(x => vloopRow(x, m, {edit: ed})).join('')}</div>
@@ -3634,7 +3646,7 @@ function liveControls(m, times, cur, last, kind){
   const cnt = showSubCounter(m) ? `<div class="submcnt ${used >= max ? 'full' : ''}">Wisselmomenten gebruikt: <b>${used}</b> van ${max}${used >= max ? ' · op' : ''}</div>` : '';
   return `<div class="livectl stick">${cnt}
     <button class="btn pri full prim" data-act="wisselMenu">Wisselen</button>
-    ${cur === last ? `<button class="btn full sec" data-act="phase" data-v="post">Wedstrijd afgelopen</button>` : ''}
+    <button class="btn full sec" data-act="phase" data-v="post">Einde wedstrijd</button>
   </div>`;
 }
 async function midSubPick(m){
@@ -4734,7 +4746,7 @@ document.addEventListener('click', async e => {
   const tgt = el.dataset.scope === 'match' ? m && m.settings : se;
   // een wedstrijd op Klaar ligt vast: niets aan de stand of het verloop wijzigen
   if (m && m.phase === 'done' && /^(score|goalUs|goalThem|vedit|subAdd|subEdit|goalEdit|midUndo|saveDone)$/.test(act)){
-    toast('Deze wedstrijd staat op Klaar. Zet hem op Na wedstrijd om nog iets te wijzigen.');
+    toast('Deze wedstrijd is opgeslagen. Tik op Toch iets aanpassen om nog iets te wijzigen.');
     return;
   }
   switch (act){
@@ -4774,6 +4786,8 @@ document.addEventListener('click', async e => {
     case 'phase': {
       const v = el.dataset.v;
       if (v === 'done'){ await saveDone(m); break; }
+      if (v === 'post' && m.phase === 'live' && !await ask('Wedstrijd afsluiten? Je gaat naar Afronden om de eindstand en doelpunten te controleren. Per ongeluk? Daar kun je terug naar Live.', 'Afsluiten')) break;
+      if (v === 'prep' && m.phase === 'live' && !await ask('Terug naar de voorbereiding? De stand en de opstelling blijven staan. Bij opnieuw starten begin je weer bij het eerste blok.', 'Terug')) break;
       if (v !== 'prep') m.cutsLocked = true;
       if (v === 'prep'){ m.cur = 0; ui.seg = 0; }
       if (v === 'live' && m.phase === 'prep'){ logMet('lineupSave', ui.lineupAt ? Date.now() - ui.lineupAt : 0); ui.lineupAt = 0; }
@@ -7185,7 +7199,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
