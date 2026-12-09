@@ -461,6 +461,17 @@
   .cloudbar[hidden]{display:none}
   .cloudbar.old{background:#fff8d6;color:#5a4500;box-shadow:0 0 0 2px #f0d97a}
   .cloudbar.login{background:#eef6f1;color:#123;box-shadow:0 0 0 2px #cfe3d6}
+  .attgrid.klein{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .attgrid.klein .attb{min-height:42px;font-size:14px;border-radius:12px;padding:4px 6px;gap:4px}
+  .attgrid.klein .attb .ic{width:14px;height:14px}
+  .attgrid.klein .attb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prepsegs .segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
+  .prepsegs .segs .pill{flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 4px;font-size:13px;min-height:44px}
+  .prepsegs .segs .pill span:last-child{font-size:11px;opacity:.8}
+  .meerbtn{margin:0 0 16px;min-height:48px;font-weight:800}
+  .mlist button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--txt);padding:12px 6px;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:48px}
+  .mlist button.red{color:var(--red);border-bottom:0}
+  .mlist .ic{width:20px;height:20px}
   .setsum{font-size:15px;font-weight:700;color:var(--muted);margin:4px 0 8px}
   .brand > div:not(.logo){flex:1;min-width:0}
   .hhead{position:relative;display:flex;align-items:center;gap:6px;flex:none;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px 8px 10px;min-height:44px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
@@ -2517,16 +2528,12 @@ function viewMatch(){
   const noAns = Object.keys(m.att || {}).length ? se.players.filter(p => !(m.att || {})[p.id]).length : 0;
   const attWarn = ph === 'prep' ? `
     ${haveN < need ? `<div class="card pend"><b>⚠️ Je hebt ${haveN} van de ${need} spelers.</b><div>Voeg een invaller toe of zet iemand op erbij. De plekken die overblijven blijven leeg.</div></div>` : ''}
-    ${noAns ? `<div class="card pend"><div>${noAns} speler${noAns === 1 ? '' : 's'} ${noAns === 1 ? 'heeft' : 'hebben'} nog niet gereageerd. Zij staan niet in de opstelling.</div>
-      <button class="btn full" style="margin-top:8px" data-act="startPoll">📣 Link opnieuw delen</button></div>` : ''}` : '';
+    ${noAns ? `<div class="card pend"><div>${noAns} speler${noAns === 1 ? '' : 's'} ${noAns === 1 ? 'heeft' : 'hebben'} nog niet gereageerd. Zij staan niet in de opstelling.</div></div>` : ''}` : '';
   const lineupCard = `
     <div class="card">
-      <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '<span class="stapnr">2</span> Opstelling' : '📋 Opstelling'}</h2>
-      ${ph === 'prep' ? `<div class="lustat">
-          <span class="${isAutoLineup(m) ? 'auto' : ''}">${m.segments.every(isEmptySeg) ? 'Nog leeg. Zet spelers op erbij, dan maakt de app de opstelling.' : isAutoLineup(m) ? '⚡ Automatisch gemaakt, eerlijk verdeeld' : '✋ Zelf aangepast'}${!m.rulesOff && warn.length ? '<br><b style="color:var(--red)">⚠️ Wisselregels komen niet uit</b>' : ''}</span>
-          <span class="lubtn">${isAutoLineup(m) ? '' : `<button class="btn sm" data-act="autoAll">⚡ Automatisch</button>`}<button class="btn sm" data-act="autoMix">🔀 Anders</button><button class="btn sm" data-act="rulesSheet">🔁 Regels${nRules ? ' (' + nRules + ')' : ''}</button></span>
-        </div>` : ''}
-      ${ph === 'live' || ph === 'post' ? '' : segStrip(m, times)}
+      <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '📋 Opstelling' : '📋 Opstelling'}</h2>
+
+      ${ph === 'live' || ph === 'post' ? '' : `<div class="${ph === 'prep' ? 'prepsegs' : ''}">${segStrip(m, times)}</div>`}
       ${ph === 'post' ? `<div class="segnow">Opstelling van <b>${esc(blockLabel(m, ui.seg))}</b> · ${times[ui.seg][0]}'–${times[ui.seg][1]}'</div>` : ''}
       ${ph === 'live' && ui.peek ? `<div class="peekbar"><span>👁️ Je kijkt alleen naar <b>${esc(blockLabel(m, ui.seg))}</b>. Nu loopt <b>${esc(blockLabel(m, cur))}</b>.</span><button class="btn sm" data-act="seg" data-i="${cur}">Terug naar ${esc(blockLabel(m, cur))}</button></div>` : ''}
       ${ui.seg > 0 && ph !== 'prep' && !(ph === 'live' && !ui.peek) ? (() => {
@@ -2543,8 +2550,8 @@ function viewMatch(){
         const p = player(id);
         return `<div class="benchp tapfocus ${ui.sel && ui.sel.type === 'b' && ui.sel.id === id ? 'sel' : ''} ${up[id] === minUp && bench.length > 1 ? 'low' : ''}" data-act="tapBench" data-drag="b" data-id="${id}" role="button" tabindex="0" aria-label="Reserve ${esc(pshort(p))}. Tik om hem in het veld te zetten"><span class="bd">${esc(p.number || p.name.charAt(0).toUpperCase())}</span><span class="bn">${esc(pshort(p))}${prefTag(p)}</span><i>${Math.round(up[id])}'</i></div>`;
       }).join('') : '<span class="muted" style="padding:8px">Geen reserves · sleep een speler hierheen om hem eruit te halen</span>'}</div>`}
-      <div class="hint" role="status" aria-live="polite">${ui.sel ? 'Gekozen: ' + esc(ui.sel.type === 'b' ? pname(ui.sel.id) : (m.segments[ui.seg] || [])[ui.sel.i] ? pname(m.segments[ui.seg][ui.sel.i]) : 'lege plek') + '. Tik nu op de plek of speler om te ruilen.' : 'Sleep een reserve op een plek of speler, of tik op twee spelers om te wisselen.'}</div>
-      ${ph === 'live' ? liveControls(m, times, cur, last, '') : `<div class="tools">
+      <div class="hint" role="status" aria-live="polite" ${ph === 'prep' && !ui.sel ? 'hidden' : ''}>${ui.sel ? 'Gekozen: ' + esc(ui.sel.type === 'b' ? pname(ui.sel.id) : (m.segments[ui.seg] || [])[ui.sel.i] ? pname(m.segments[ui.seg][ui.sel.i]) : 'lege plek') + '. Tik nu op de plek of speler om te ruilen.' : 'Sleep een reserve op een plek of speler, of tik op twee spelers om te wisselen.'}</div>
+      ${ph === 'live' ? liveControls(m, times, cur, last, '') : ph === 'prep' ? '' : `<div class="tools">
         ${ui.seg > 0 ? `<button class="btn sm" data-act="copyPrev">📋 Neem vorige over</button>` : ''}
         ${ph === 'live' && ui.seg < last ? `<button class="btn sm" data-act="regenRest">🔄 Rest eerlijk verdelen</button>` : ''}
         <button class="btn sm" data-act="addSub">＋ Wisselmoment</button>
@@ -2666,9 +2673,8 @@ function viewMatch(){
 
   let body;
   if (ph === 'prep') body = `${tourCard}${ui.infoEdit === m.id ? infoCard : infoLine}${attCard(m)}${attWarn}${lineupCard}
-    <div class="card"><h2><span class="stapnr">3</span> Start</h2>
-    <button class="btn pri full big" style="margin:4px 0 10px" data-act="phase" data-v="live">▶️ Start wedstrijd</button>
-    <div class="grid2"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div></div>`;
+    <button class="btn pri full big" style="margin:0 0 10px" data-act="phase" data-v="live">▶️ Start wedstrijd</button>
+    <button class="btn full meerbtn" data-act="prepMeer">⋯ Meer</button>`;
   else if (ph === 'live') body = ui.peek
     ? tourCard + scoreBar(m, cur) + liveHead(m, times, cur, last) + lineupCard + minutesCard + rulesCard
     : tourCard + (ui.lv && ui.lv.mid === m.id && ui.lv.mode ? '' : scoreBar(m, cur)) + liveCompact(m, times, cur, last);
@@ -2676,12 +2682,13 @@ function viewMatch(){
   else body = `${tourCard}${scoreCard}${vloopCard(m, times)}
     <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div>`;
 
+  if (ph === 'prep') ui.speelHtml = minutesCard;
   const fs = ph === 'live' ? fontLevel() : 0;
   return `<div class="fsz fs${fs}">
   ${phaseBar}${header}${body}
   ${ph === 'live' && !(ui.lv && ui.lv.mid === m.id && ui.lv.mode) ? `<div style="text-align:center;margin:24px 0 0"><button class="linkback" data-act="phase" data-v="prep">↩︎ Terug naar voorbereiding</button></div>` : ''}
   ${ph === 'post' ? `<div style="text-align:center;margin:24px 0 0"><button class="linkback" data-act="phase" data-v="live">↩︎ Terug naar Live</button></div>` : ''}
-  <div style="text-align:center;margin:28px 0 24px"><button class="linkred" data-act="delMatch" aria-label="Wedstrijd ${esc(matchTitle(m))} verwijderen">Wedstrijd verwijderen</button></div></div>`;
+  ${ph === 'prep' ? '' : `<div style="text-align:center;margin:28px 0 24px"><button class="linkred" data-act="delMatch" aria-label="Wedstrijd ${esc(matchTitle(m))} verwijderen">Wedstrijd verwijderen</button></div>`}</div>`;
 }
 
 const FS_KEY = 'opstellingmaker.fs';
@@ -4915,6 +4922,18 @@ document.addEventListener('click', async e => {
     case 'saveDone': await saveDone(m); break;
     case 'hMenu': hMenu(); break;
     case 'goTeamAcc': ui.sOpen = true; ui.stab = 'info'; go('settings'); break;
+    case 'prepMeer': {
+      const it = (r, t) => `<button data-r="${r}">${t}</button>`;
+      const r = await sheetPick(`<h3 class="wktit">Meer</h3><div class="mlist">
+        ${it('rulesSheet', '🔁 Wisselregels')}${it('autoMix', '🔀 Andere verdeling')}${it('addSub', '＋ Wisselmoment toevoegen')}
+        ${ui.seg > 0 ? it('delSub', '🗑️ Wisselmoment weghalen') + it('copyPrev', '📋 Vorig blok overnemen') : ''}
+        ${m.cutsLocked ? it('resetSubs', '↩️ Standaard wisselmomenten') : ''}${it('clearSeg', '🧹 Blok leegmaken')}
+        ${it('speeltijd', '⏱️ Speeltijdtabel')}${it('share', '📤 Delen')}${it('print', '🖨️ Printen')}
+        <button data-r="delMatch" class="red">🗑️ Wedstrijd verwijderen</button></div>
+        <button class="btn full wkann" style="margin-top:8px" data-r="no">Sluiten</button>`);
+      if (!r || r === 'no') break;
+      if (r === 'speeltijd'){ await sheetPick(`${ui.speelHtml || ''}<button class="btn full" data-r="no">Sluiten</button>`); break; }
+      const b = document.createElement('button'); b.dataset.act = r; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); break; }
     case 'setOpen': ui.setOpen = team().id; render(); break;
     case 'pOpen': ui.pOpen = id; render(); break;
     case 'pClose': ui.pOpen = null; render(); break;
@@ -7093,9 +7112,9 @@ function timeSel(key, val, cls){
 const mapsUrl = a => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a);
 // knoppen met namen (3 standen)
 const hhmm2 = ts => { try { return new Date(ts).toLocaleTimeString('nl-NL', {hour: '2-digit', minute: '2-digit'}); } catch(e){ return ''; } };
-function attButtons(list, stateOf, act, m){
-  const who = id => { const w = (m && m.attBy && m.attBy[id]) || null; return w ? `<small style="display:block;font-size:10px;opacity:.8;font-weight:600">${w.by === 'link' ? 'via link' : 'door trainer'}, ${esc(hhmm2(w.at))}</small>` : ''; };
-  return `<div class="attgrid">${list.map(p => { const st = stateOf(p.id);
+function attButtons(list, stateOf, act, m, klein){
+  const who = id => { if (klein) return ''; const w = (m && m.attBy && m.attBy[id]) || null; return w ? `<small style="display:block;font-size:10px;opacity:.8;font-weight:600">${w.by === 'link' ? 'via link' : 'door trainer'}, ${esc(hhmm2(w.at))}</small>` : ''; };
+  return `<div class="attgrid${klein ? ' klein' : ''}">${list.map(p => { const st = stateOf(p.id);
     return `<button class="attb ${st || 'geen'}" data-act="${act}" data-id="${esc(p.id)}" aria-label="${esc(p.n)}: ${st === 'ja' ? 'erbij' : st === 'nee' ? 'kan niet' : 'nog niet gekozen'}. Tik om te wisselen tussen erbij, kan niet en nog niet gekozen">${st === 'ja' ? '✅' : st === 'nee' ? '❌' : '❓'} <span>${esc(p.n)}${who(p.id)}</span></button>`; }).join('')}</div>`;
 }
 const attLegend = `<div class="attleg"><span><i class="ja"></i>✅ Erbij</span><span><i class="nee"></i>❌ Kan niet</span><span><i class="geen"></i>❓ Nog niet gekozen</span></div>`;
@@ -7235,10 +7254,9 @@ function attCard(m){
   const gs = m.guests || [];
   return `
   <div class="card">
-    <div class="atthead"><h2><span class="stapnr">1</span> Wie komen er?</h2><span class="attcount"><b>${ja + gs.length}</b> aanwezig</span></div>
-    <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="startPoll">📣 ${m.poll ? 'Link opnieuw delen' : 'Link delen'}</button><button class="btn" data-act="attAll">✅ Iedereen erbij</button></div>
-    ${attLegend}
-    ${attButtons(list, pid => attOf(m, pid), 'coachAtt', m)}
+    <div class="atthead"><h2>👥 Wie zijn erbij?</h2><span class="attcount"><b>${ja + gs.length}</b> aanwezig</span></div>
+    <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="startPoll">📣 ${m.poll ? 'Link opnieuw delen' : 'Link delen in team-app'}</button><button class="btn" data-act="attAll">✅ Iedereen erbij</button></div>
+    ${attButtons(list, pid => attOf(m, pid), 'coachAtt', m, true)}
     ${gs.length ? `<div class="achips" style="margin-top:10px">${gs.map(g => `<span class="achip">${esc(pshort(g))} <small>invaller</small> <button class="x" style="font-size:16px;min-width:28px;min-height:28px;padding:0 2px" data-act="delGuest" data-id="${g.id}" aria-label="Invaller ${esc(pshort(g))} verwijderen">×</button></span>`).join('')}</div>` : ''}
     ${ui.guestOpen === m.id
       ? `<div class="row" style="margin-top:10px"><input id="guestName" placeholder="Naam invaller" list="otherNames" style="flex:3"><button class="btn sm" style="flex:none" data-act="addGuest">＋ Toevoegen</button></div>
@@ -7302,7 +7320,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.8';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.9';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
