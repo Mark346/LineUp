@@ -1185,6 +1185,21 @@
   .lrb.stay small{color:#6b7a6e}
   .lrb.vv{background:#f1f1ef;border:2px dashed #c2410c}.lrb.vv b{color:#8a948c}.lrb.vv small{color:#c2410c}
   .lrleeg{font-size:12px;color:#6b7a6e;margin-top:4px}
+  /* voorbereiding in live-stijl: slepen en tikken op naambordjes */
+  .prepres .lrb{height:44px}
+  .prepf .lfp,.prepres .lrb{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+  .prepf .lfp.leeg{border:2px dashed rgba(255,255,255,.8)}
+  .lfp.sel,.lrb.sel{outline:3px solid #f5d547;outline-offset:2px;animation:pulse 1s infinite}
+  .lfp.drop-hi,.lrb.drop-hi,.lvres.drop-hi{outline:3px dashed #f5d547;outline-offset:2px}
+  .lfp.dragging,.lrb.dragging{opacity:.4}
+  .lfp.ghost,.lrb.ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);transition:none;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .lrb.ghost{width:110px}
+  .lrb.low small{color:#c2410c;font-weight:800}
+  .prepres .lrt span{font-weight:700;letter-spacing:0;color:#8a948c;margin-left:4px}
+  .prepleg{display:flex;gap:14px;font-size:12px;font-weight:700;color:#6b7a6e;margin:6px 2px 0}
+  .prepleg span{display:flex;align-items:center;gap:5px}
+  .prepleg i{width:12px;height:12px;border-radius:4px;background:#fff;box-sizing:border-box}
+  .prepleg i.o{border:3px solid #f08a3c}.prepleg i.g{border:3px solid #2f9e57}
   .lvban{margin-top:8px;background:#fff1e6;border:2px solid #c2410c;color:#7c2d12;border-radius:12px;padding:6px 6px 6px 12px;font-size:13px;font-weight:800;line-height:1.35;display:flex;align-items:center;gap:8px}
   .lvban span{flex:1 1 auto}
   .lvban button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#c2410c;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
@@ -2466,15 +2481,15 @@ function viewMatch(){
         const ins = lu.filter(id => id && !prevLu.includes(id)), outs = prevLu.filter(id => id && !lu.includes(id));
         return `<div class="wissel">🔁 Op ${times[ui.seg][0]}': <b style="color:var(--ok)">erin</b> ${ins.map(id => esc(pname(id))).join(', ') || '–'} · <b style="color:var(--red)">eruit</b> ${outs.map(id => esc(pname(id))).join(', ') || '–'}</div>`;
       })() : ''}
-      ${pitchHTML(m, ui.seg, editable, true)}
-      ${editable ? `
+      ${ph === 'prep' ? prepCompact(m, ui.seg, up, bench, minUp) : pitchHTML(m, ui.seg, editable, true)}
+      ${editable ? `${ph === 'prep' ? '' : `
       <div class="benchtitle">${ph === 'live' ? 'Bank · minst gespeeld eerst' : '🪑 Reserves'} <span>${ph === 'live'
         ? `doel ± ${Math.round(m.settings.matchMinutes * m.settings.fieldPlayers / Math.max(1, (m.present || []).filter(id => player(id)).length))}'`
         : 'minuten gespeeld t/m dit blok'}</span></div>
       <div class="bench ${ph === 'live' ? 'grid3' : ''}" id="benchZone">${bench.length ? bench.map(id => {
         const p = player(id);
         return `<div class="benchp tapfocus ${ui.sel && ui.sel.type === 'b' && ui.sel.id === id ? 'sel' : ''} ${up[id] === minUp && bench.length > 1 ? 'low' : ''}" data-act="tapBench" data-drag="b" data-id="${id}" role="button" tabindex="0" aria-label="Reserve ${esc(pshort(p))}. Tik om hem in het veld te zetten"><span class="bd">${esc(p.number || p.name.charAt(0).toUpperCase())}</span><span class="bn">${esc(pshort(p))}${prefTag(p)}</span><i>${Math.round(up[id])}'</i></div>`;
-      }).join('') : '<span class="muted" style="padding:8px">Geen reserves · sleep een speler hierheen om hem eruit te halen</span>'}</div>
+      }).join('') : '<span class="muted" style="padding:8px">Geen reserves · sleep een speler hierheen om hem eruit te halen</span>'}</div>`}
       <div class="hint" role="status" aria-live="polite">${ui.sel ? 'Gekozen: ' + esc(ui.sel.type === 'b' ? pname(ui.sel.id) : (m.segments[ui.seg] || [])[ui.sel.i] ? pname(m.segments[ui.seg][ui.sel.i]) : 'lege plek') + '. Tik nu op de plek of speler om te ruilen.' : 'Sleep een reserve op een plek of speler, of tik op twee spelers om te wisselen.'}</div>
       ${ph === 'live' ? liveControls(m, times, cur, last, '') : `<div class="tools">
         ${ui.seg > 0 ? `<button class="btn sm" data-act="copyPrev">📋 Neem vorige over</button>` : ''}
@@ -2908,7 +2923,7 @@ const lvOpen = s => s.verv && !s.res;                        // vervallen en nog
 // het veld met naambordjes; items[i] = {t:'chip'|'card'|'ghost'|'verv'|'leeg', ...}
 function lvField(m, items, opt){
   opt = opt || {};
-  const pos = matchPositions(m), W = Math.max(300, Math.min(732, (document.documentElement.clientWidth || 390) - 30));
+  const pos = matchPositions(m), W = Math.max(280, Math.min(732, (document.documentElement.clientWidth || 390) - 30 - (opt.inset || 0)));
   const ys = [...new Set(pos.map(p => Math.round(p.y)))].sort((a, b) => a - b), L = ys.length;
   const H = Math.max(220, 24 + 32 + (L - 1) * 46);
   const gap = L > 1 ? Math.min(52, (H - 32 - 36) / (L - 1)) : 0;
@@ -2945,13 +2960,34 @@ function lvField(m, items, opt){
       <span class="bi">↑ ${esc(pshort(player(it.inId)))}</span><span class="bo">↓ ${esc(pshort(player(it.outId)))}</span></div>`;
     if (it.t === 'verv') return `<${it.act ? 'button' : 'div'} class="lfc verv" style="${stc}" ${it.act || ''} aria-label="Vervallen: ${esc(pname(it.inId))} erin voor ${esc(pname(it.outId))}">
       <i class="vlab">VERVALLEN</i><span class="bi">↑ ${esc(pshort(player(it.inId)))}</span><span class="bo">↓ ${esc(pshort(player(it.outId)))}</span></${it.act ? 'button' : 'div'}>`;
-    if (it.t === 'leeg' || !it.id) return `<div class="lfp leeg" style="${st}">${p.line === 'K' ? 'keeper' : esc(p.code)} · leeg</div>`;
+    if (it.t === 'leeg' || !it.id) return `<div class="lfp leeg${it.cls ? ' ' + it.cls : ''}" style="${st}" ${it.act || ''}>${p.line === 'K' ? 'keeper' : esc(p.code)} · leeg</div>`;
     const tag = it.act ? 'button' : 'div';
     return `<${tag} class="lfp${p.line === 'K' ? ' k' : ''}${it.st ? ' st' : ''}${it.cls ? ' ' + it.cls : ''}" style="${st}" ${it.act || ''} aria-label="${esc(pname(it.id))}, ${esc(plek(i))}${it.lab ? ', ' + esc(it.lab) : ''}">
       <span class="ln1">${it.pre ? `<b aria-hidden="true">${it.pre}</b>` : ''}${esc(pshort(player(it.id)))}</span>${it.min != null ? `<i>${esc(it.min)}</i>` : ''}</${tag}>`;
   }).join('');
-  return `<div class="lvf${opt.cls ? ' ' + opt.cls : ''}" style="height:${H}px">
+  return `<div class="lvf${opt.cls ? ' ' + opt.cls : ''}" style="height:${H}px" ${opt.attr || ''}>
     <div class="lfl mid" style="top:${H / 2 - 1}px"></div><div class="lfl circ" style="top:${H / 2 - 23}px"></div><div class="lfl box"></div>${html}</div>`;
+}
+// voorbereiding: hetzelfde veld met naambordjes als live, met slepen en tikken om te ruilen
+function prepCompact(m, s, up, bench, minUp){
+  const lu = m.segments[s] || [], nxt = m.segments[s + 1], pos = matchPositions(m);
+  const sel = ui.sel, min = id => Math.round(up[id] || 0) + "'";
+  const plek = i => pos[i].line === 'K' ? 'Keeper' : (POS_NAMES[pos[i].code] || pos[i].code);
+  const items = lu.map((id, i) => {
+    const act = `data-act="tapField" data-drag="f" data-i="${i}" role="button" tabindex="0" aria-label="${esc(plek(i) + ': ' + (id ? pname(id) : 'leeg'))}. Tik om te ruilen"`;
+    const on = sel && sel.type === 'f' && sel.i === i ? ' sel' : '';
+    if (!id) return {t: 'leeg', act, cls: 'tapfocus' + on};
+    return {t: 'chip', id, min: min(id), act, cls: 'tapfocus' + on + (nxt && !nxt.includes(id) ? ' rout' : '')};
+  });
+  pos.forEach((p, i) => { if (!items[i]) items[i] = {t: 'leeg', act: `data-act="tapField" data-drag="f" data-i="${i}" role="button" tabindex="0"`, cls: 'tapfocus'}; });
+  const note = p => [min(p.id), ...(usePos() ? prefsOf(p).map(c => c === 'K' ? 'K' : prefName(c)) : [])].join(' · ');
+  const res = bench.map(id => { const p = player(id);
+    return `<div class="lrb tapfocus${sel && sel.type === 'b' && sel.id === id ? ' sel' : ''}${nxt && nxt.includes(id) ? ' rin' : ''}${up[id] === minUp && bench.some(x => up[x] !== minUp) ? ' low' : ''}" data-act="tapBench" data-drag="b" data-id="${id}" role="button" tabindex="0" aria-label="Reserve ${esc(pshort(p))}. Tik om hem in het veld te zetten"><b>${esc(pshort(p))}</b><small>${esc(note(p))}</small></div>`; }).join('');
+  const nIn = nxt ? bench.filter(id => nxt.includes(id)).length : 0;
+  return `${lvField(m, items, {cls: 'prepf', inset: 34, attr: 'id="livePitch"'})}
+    <div class="lvres prepres" id="benchZone"><div class="lrt">RESERVES <span>minuten t/m dit blok</span></div>${res
+      ? `<div class="lrg">${res}</div>` : '<div class="lrleeg">Geen reserves · sleep een speler hierheen om hem eruit te halen</div>'}</div>
+    ${nxt ? `<div class="prepleg"><span><i class="o"></i>eruit na dit blok</span>${nIn ? '<span><i class="g"></i>erin na dit blok</span>' : ''}</div>` : ''}`;
 }
 // grijze bordjes onder het veld
 function lvBenchCard(title, list){
@@ -7156,7 +7192,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-06.9';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
