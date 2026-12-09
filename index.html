@@ -557,6 +557,13 @@
   table.ov .kp{color:var(--kp);font-weight:800}
   table.ov .cur{background:var(--soft)}
   .bar{height:6px;background:var(--surf2);border-radius:999px;overflow:hidden;margin-top:4px}
+  .strow{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--txt);text-align:left;padding:9px 2px;cursor:pointer}
+  .strow:last-child{border-bottom:0}
+  .strow .st1{display:flex;align-items:center;gap:8px}.strow .st1 .nm{flex:1;font-weight:700}
+  .strow .st1 .pc{font-weight:800;min-width:40px;text-align:right}.strow .st1 .chev{color:var(--mut);font-size:18px;line-height:1}
+  .strow .pc.low{color:var(--red)}
+  .stdet{display:grid;grid-template-columns:1fr auto;gap:0;margin:6px 0 4px}
+  .stdet>div{padding:10px 4px;border-bottom:1px solid var(--line)}.stdet>div:nth-child(even){text-align:right;font-weight:800}
   .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
   .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
   .tile{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center;box-shadow:var(--shadow)}
@@ -4527,6 +4534,7 @@ function viewStats(){
   const blockPct = 100 / Math.max(1, (se.subMoments || 3) + 1);
   const tooLow = r => r.possible && (fairPct - pct(r)) > Math.max(10, blockPct);
 
+  ui.statRows = {}; list.forEach(r => ui.statRows[r.p.id] = {r, pct: pct(r), low: tooLow(r)});
   if (!done.length && !(se.history || []).length) return `<div class="card empty"><b>📊</b>Nog geen statistieken voor ${esc(t.name)} ${esc(se.name)}.<br>Statistieken tellen mee zodra een wedstrijd is opgeslagen als ✅ gespeeld.</div>`;
   return `
   <div class="tiles">
@@ -4536,19 +4544,23 @@ function viewStats(){
   </div>
   <div class="card">
     <h2>⏱️ Speeltijd per speler</h2>
-    <div class="muted" style="margin-bottom:8px">% = deel van de minuten in wedstrijden waarbij de speler aanwezig was. Gemiddeld ${avgPct}%.</div>
+    ${ui.statsAll ? `<div class="muted" style="margin-bottom:8px">% = deel van de minuten in wedstrijden waarbij de speler aanwezig was. Gemiddeld ${avgPct}%.</div>
     <div class="ovwrap"><table class="ov">
       <tr><th>Speler</th><th>Wed</th><th>Min</th><th>%</th><th>⚽ Goals</th><th>Assists</th><th>🧤 Keeper</th><th>Reserve</th></tr>
       ${list.map(r => {
         const top = Object.entries(r.pos).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c === 'K' ? '🧤' : c).join(' · ');
         return `<tr>
-          <td>${esc(pshort(r.p))}<div class="bar"><i style="width:${Math.round(r.mins / maxMin * 100)}%"></i></div>${top ? `<div class="muted" style="font-size:11px;margin-top:2px">${top}</div>` : ''}</td>
+          <td>${esc(pshort(r.p))}<div class="bar"><i style="width:${pct(r)}%"></i></div>${top ? `<div class="muted" style="font-size:11px;margin-top:2px">${top}</div>` : ''}</td>
           <td>${r.matches}</td><td><b>${Math.round(r.mins)}'</b></td>
           <td style="color:${tooLow(r) ? 'var(--red)' : 'inherit'}">${r.possible ? pct(r) + '%' : '–'}</td>
           <td><b>${r.goals || ''}</b></td><td><b>${r.assists || ''}</b></td><td class="kp">${r.kmins ? Math.round(r.kmins) + "'" : ''}</td><td class="w">${r.bench}×</td></tr>`;
       }).join('')}
     </table></div>
-    <div class="muted" style="margin-top:8px">Reserve = aantal blokken als reserve. Rood = duidelijk onder het haalbare gemiddelde van ${fairPct}%; één blok meer of minder is normaal.</div>
+    <div class="muted" style="margin-top:8px">Reserve = aantal blokken als reserve. Rood = duidelijk onder het haalbare gemiddelde van ${fairPct}%; één blok meer of minder is normaal.</div>`
+    : `<div class="muted" style="margin-bottom:4px">Deel van de minuten in wedstrijden waarbij de speler er was. Tik op een speler voor meer.</div>
+    ${list.slice().sort((a, b) => pct(b) - pct(a) || b.mins - a.mins).map(r => `<button class="strow" data-act="statP" data-id="${r.p.id}"><div class="st1"><span class="nm">${esc(pshort(r.p))}</span><span class="pc${tooLow(r) ? ' low' : ''}">${r.possible ? pct(r) + '%' : '–'}</span><span class="chev">›</span></div><div class="bar"><i style="width:${pct(r)}%"></i></div></button>`).join('')}
+    <div class="muted" style="margin-top:8px">Rood = duidelijk minder dan gemiddeld (${fairPct}%).</div>`}
+    <button class="btn full" style="margin-top:10px" data-act="statsAll">${ui.statsAll ? '↩️ Minder kolommen' : '📊 Alle kolommen'}</button>
   </div>
   ${list.some(r => r.goals) ? `<div class="card">
     <h2>⚽ Topscorers</h2>
@@ -4558,7 +4570,7 @@ function viewStats(){
     <h2>🤝 Meeste assists</h2>
     ${list.filter(r => r.assists).sort((a, b) => b.assists - a.assists).map(r => `<div class="set"><div class="lbl">${esc(pshort(r.p))}</div><b>${r.assists}</b></div>`).join('')}
   </div>` : ''}
-  ${keepers.length ? `<div class="card">
+  ${ui.statsAll && keepers.length ? `<div class="card">
     <h2>🧤 In de goal dit seizoen</h2>
     ${keepers.map(r => `<div class="set"><div class="lbl">${esc(pshort(r.p))}</div><b>${Math.round(r.kmins)} min</b></div>`).join('')}
   </div>` : ''}
@@ -4922,6 +4934,19 @@ document.addEventListener('click', async e => {
     case 'saveDone': await saveDone(m); break;
     case 'hMenu': hMenu(); break;
     case 'goTeamAcc': ui.sOpen = true; ui.stab = 'info'; go('settings'); break;
+    case 'statsAll': ui.statsAll = !ui.statsAll; render(); break;
+    case 'statP': {
+      const x = (ui.statRows || {})[el.dataset.id]; if (!x) break;
+      const r = x.r, top = Object.entries(r.pos).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c === 'K' ? '🧤' : c).join(' · ');
+      const row = (a, b) => `<div>${a}</div><div>${b}</div>`;
+      await sheetPick(`<h3 class="wktit">${esc(pshort(r.p))}</h3><div class="stdet">
+        ${row('Wedstrijden', r.matches)}${row('Minuten', Math.round(r.mins) + "'")}
+        ${row('Speeltijd', `<span style="color:${x.low ? 'var(--red)' : 'inherit'}">${r.possible ? x.pct + '%' : '–'}</span>`)}
+        ${r.goals ? row('⚽ Goals', r.goals) : ''}${r.assists ? row('🤝 Assists', r.assists) : ''}
+        ${row('🧤 Keeper', r.kmins ? Math.round(r.kmins) + "'" : '–')}${row('Reserve', r.bench + (r.bench === 1 ? ' blok' : ' blokken'))}
+        ${top ? row('Posities', top) : ''}</div>
+        <button class="btn full wkann" style="margin-top:8px" data-r="no">Sluiten</button>`);
+      break; }
     case 'liveMeer': {
       const r = await sheetPick(`<h3 class="wktit">Meer</h3><div class="mlist">
         <button data-r="vloop">📜 Verloop</button><button data-r="terug">↩️ Terug naar voorbereiding</button>
@@ -7328,7 +7353,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.10';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.11';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
