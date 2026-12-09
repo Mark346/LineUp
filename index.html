@@ -1295,6 +1295,48 @@
   .lvexr .minb{width:44px;height:44px;font-size:22px}
   .lvsch{margin-top:4px}
   body.livenow .modal.sheetup{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,15,12,.45)}
+  /* ---- tijdlijn: pauze = open ruimte, wissel = streep, stukje = blok ---- */
+  .tl{margin:2px 0 20px}
+  .tlrow{display:flex;align-items:flex-end}
+  .tlp{min-width:0;display:flex;flex-direction:column}
+  .tlh{font-size:11px;font-weight:800;color:#4a5a4d;text-align:center;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tlb{display:flex;height:34px;border-radius:8px;overflow:visible;background:#e3ebe4}
+  .tls{position:relative;min-width:0;border:0;margin:0;padding:0;background:#dfe9e0;font:inherit;cursor:pointer;display:block}
+  .tlb .tls:first-child{border-radius:8px 0 0 8px}
+  .tlb .tls:last-child{border-radius:0 8px 8px 0}
+  .tlb .tls:only-child{border-radius:8px}
+  .tls.cut{border-left:3px solid #161716}
+  .tls i,.tlgap i{position:absolute;top:100%;left:-1px;transform:translateX(-50%);margin-top:2px;font-style:normal;font-size:10px;font-weight:800;color:#4a5a4d;white-space:nowrap}
+  .tlgap{flex:0 0 12px;position:relative;align-self:flex-end;height:34px}
+  .tlgap.wis::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#161716}
+  .tlgap.wis i{left:50%}
+  .tl-prep .tls.sel,.tl-live .tls.view{background:#f5d547;box-shadow:inset 0 0 0 2px #161716}
+  .tl-live .tls.done{background:#2f7d3a;cursor:default}
+  .tl-live .tls.now{background:#f5d547}
+  .tl-live .tls.now.view{box-shadow:inset 0 0 0 2px #161716}
+  .tl-live .tls.fut{background:#fff;box-shadow:inset 0 0 0 1px #c9d6cb}
+  .tl-live .tls.fut.view{background:#fff;box-shadow:inset 0 0 0 2px #161716;background-image:repeating-linear-gradient(45deg,#f5d547 0 4px,#fff 4px 9px)}
+  .tls em{position:absolute;top:-4px;right:-3px;width:10px;height:10px;border-radius:50%;background:#c2410c;border:2px solid #fff}
+  .tl-mini .tlb{height:14px}
+  .tl-mini .tlgap{height:14px}
+  .tlcap{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0 2px 2px;font-size:13px}
+  .tlcap b{font-weight:800}
+  .tlcap small{color:#4a5a4d;font-weight:700;white-space:nowrap}
+  .tlnext{font-size:12px;font-weight:800;color:#4a5a4d;margin:0 2px 8px}
+  .tlnext b{color:#161716}
+  table.ov.tlt,.ovwrap table.ov.tlt{table-layout:fixed;width:100%;min-width:0}
+  .ovwrap table.ov.tlt td:first-child,.ovwrap table.ov.tlt th:first-child{min-width:0;box-shadow:none;text-align:left;padding-left:2px}
+  table.ov.tlt th,table.ov.tlt td{overflow:hidden}
+  table.ov.tlt th.tlth{text-transform:none;letter-spacing:0;padding:0 1px 2px;font-size:10px;font-weight:800;color:#4a5a4d;text-align:center;white-space:nowrap;overflow:hidden}
+  table.ov.tlt td.tlgapc,table.ov.tlt th.tlgapc{padding:0;width:8px;background:none;border:0}
+  table.ov.tlt th.tlbar{padding:0 0 4px;position:relative}
+  table.ov.tlt th.tlbar span{display:block;height:10px;background:#dfe9e0}
+  table.ov.tlt th.tlbar.cut span{border-left:3px solid #161716}
+  table.ov.tlt th.tlbar.first span{border-radius:6px 0 0 6px}
+  table.ov.tlt th.tlbar.last span{border-radius:0 6px 6px 0}
+  table.ov.tlt th.tlbar.first.last span{border-radius:6px}
+  table.ov.tlt th.tlbar.cur span{background:#f5d547}
+  table.ov.tlt td.pc{text-align:center;font-size:11px;padding-left:0;padding-right:0}
 </style>
 </head>
 <body>
@@ -2487,7 +2529,7 @@ function scoreBug(m){
   const gf = hasScore(m) ? +m.goalsFor : null, ga = hasScore(m) ? +m.goalsAgainst : null;
   const left = m.home === false ? op : me, right = m.home === false ? me : op;
   const sc = gf === null ? 'VS' : (m.home === false ? `${ga} – ${gf}` : `${gf} – ${ga}`);
-  const st = m.phase === 'live' ? `<i class="sbdot"></i>LIVE · ${esc(blockLabel(m, m.cur || 0))}` : m.phase === 'post' ? 'AFGELOPEN' : 'EINDSTAND';
+  const st = m.phase === 'live' ? `<i class="sbdot"></i>LIVE · ${esc(liveStand(m))}` : m.phase === 'post' ? 'AFGELOPEN' : 'EINDSTAND';
   return `<div class="scorebug"><span class="sbt">${esc(left)}</span><span class="sbs">${sc}</span><span class="sbt">${esc(right)}</span><span class="sbst">${st}</span></div>`;
 }
 
@@ -2544,7 +2586,7 @@ function viewMatch(){
     <div class="card">
       <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '📋 Opstelling' : '📋 Opstelling'}</h2>
 
-      ${ph === 'live' || ph === 'post' ? '' : `<div class="${ph === 'prep' ? 'prepsegs' : ''}">${segStrip(m, times)}</div>`}
+      ${ph === 'live' || ph === 'post' ? '' : ph === 'prep' ? prepTijdlijn(m, times) : `<div>${segStrip(m, times)}</div>`}
       ${ph === 'post' ? `<div class="segnow">Opstelling van <b>${esc(blockLabel(m, ui.seg))}</b> · ${times[ui.seg][0]}'–${times[ui.seg][1]}'</div>` : ''}
       ${ph === 'live' && ui.peek ? `<div class="peekbar"><span>👁️ Je kijkt alleen naar <b>${esc(blockLabel(m, ui.seg))}</b>. Nu loopt <b>${esc(blockLabel(m, cur))}</b>.</span><button class="btn sm" data-act="seg" data-i="${cur}">Terug naar ${esc(blockLabel(m, cur))}</button></div>` : ''}
       ${ui.seg > 0 && ph !== 'prep' && !(ph === 'live' && !ui.peek) ? (() => {
@@ -2572,6 +2614,7 @@ function viewMatch(){
       </div>`}` : ''}
     </div>`;
 
+  const tlt = tlTable(m.settings, times, ui.seg, ph === 'done' || ph === 'post' ? 3 : 2);
   const minutesCard = ph === 'live' ? `
     <div class="card">
       <h2>⏱️ Speeltijd aan het einde</h2>
@@ -2585,19 +2628,20 @@ function viewMatch(){
     </div>` : `
     <div class="card">
       <h2>⏱️ Speeltijd</h2>
-      <div class="ovwrap"><table class="ov">
-        <tr><th>Speler</th>${times.map((t, i) => `<th class="${i === ui.seg ? 'cur' : ''}">${i + 1}</th>`).join('')}<th>${ph === 'done' || ph === 'post' ? 'Min' : 'Nu'}</th>${ph === 'done' || ph === 'post' ? '<th>⚽</th><th>Ass</th>' : '<th>Tot.</th>'}</tr>
+      <div class="ovwrap"><table class="ov tlt">${tlt.colg}
+        <tr><th rowspan="2" style="vertical-align:bottom">Speler</th>${tlt.r1}<th rowspan="2" style="vertical-align:bottom">${ph === 'done' || ph === 'post' ? 'Min' : 'Nu'}</th>${ph === 'done' || ph === 'post' ? '<th rowspan="2" style="vertical-align:bottom">⚽</th><th rowspan="2" style="vertical-align:bottom">Ass</th>' : '<th rowspan="2" style="vertical-align:bottom">Tot.</th>'}</tr>
+        <tr>${tlt.r2}</tr>
         ${Object.entries(stt).sort((a, b) => (ph === 'done' || ph === 'post') ? (b[1].mins - a[1].mins) : ((up[a[0]] - up[b[0]]) || (a[1].mins - b[1].mins))).map(([id, r]) => {
           const shown = (ph === 'done' || ph === 'post') ? r.mins : up[id];
           return `<tr>
           <td>${esc(pname(id))}${isIn(m, id) ? '' : ' <span class="muted">(weg)</span>'}<div class="bar"><i style="width:${Math.round(shown / st.matchMinutes * 100)}%"></i></div></td>
-          ${r.per.map((c, i) => `<td class="${i === ui.seg ? 'cur ' : ''}${c ? (c === 'K' ? 'kp' : '') : 'w'}">${c ? c + (r.half[i] ? '<small>½</small>' : '') : (avail(m, id, i) ? 'W' : '–')}</td>`).join('')}
+          ${tlt.cols.map(col => { if (!col) return '<td class="tlgapc"></td>'; const i = col.i, c = r.per[i]; return `<td class="pc ${i === ui.seg ? 'cur ' : ''}${c ? (c === 'K' ? 'kp' : '') : 'w'}">${c ? c + (r.half[i] ? '<small>½</small>' : '') : (avail(m, id, i) ? 'W' : '–')}</td>`; }).join('')}
           <td><b>${Math.round(shown)}'</b></td>${ph === 'done' || ph === 'post'
             ? `<td><b>${(m.goals || {})[id] || ''}</b></td><td><b>${(m.assists || {})[id] || ''}</b></td>`
             : `<td class="muted">${Math.round(r.mins)}'</td>`}</tr>`;
         }).join('')}
       </table></div>
-      <div class="muted" style="margin-top:8px">${ph === 'done' || ph === 'post' ? 'W = reserve · ⚽ = doelpunten · Ass = assists' : `Nu = gespeeld t/m blok ${ui.seg + 1} · Tot. = met de planning erbij · W = reserve · minst gespeeld bovenaan`}</div>
+      <div class="muted" style="margin-top:8px">${ph === 'done' || ph === 'post' ? 'W = reserve · ⚽ = doelpunten · Ass = assists' : `Nu = gespeeld t/m het gele stuk · Tot. = met de planning erbij · W = reserve · minst gespeeld bovenaan`}</div>
     </div>`;
 
   const presenceCard = `
@@ -3099,7 +3143,11 @@ function liveCompact(m, times, cur, last){
     const tabs = [chip('nu', viewB == null, 'Nu', esc(lcFirst(blockLabel(m, cur))), 'nu')];
     for (let i = cur + 1; i <= last; i++){ const n = vervIn(i);
       tabs.push(chip(String(i), viewB === i, esc(blockShort(m, i)), n ? `${n} wissel${n === 1 ? ' vervalt' : 's vervallen'}` : 'bekijken', 'fut', n ? 'vv' : '')); }
-    kop = `<div class="lvtabs2" role="tablist">${tabs.join('')}</div>`;
+    const badge = {}; for (let i = cur + 1; i <= last; i++) if (vervIn(i)) badge[i] = 1;
+    const vb = viewB == null ? cur : viewB;
+    kop = tijdlijnHTML(m.settings, times, {mode: 'live', cur, view: vb, badge}) + `<div class="tlnext">${viewB == null
+      ? (cur < last ? `Volgende: <b>${esc(wisselNaam(m.settings, times[cur + 1][0]))}</b> · ${wmTekst(cur + 1, last)}` : 'Geen wissels meer')
+      : `Je bekijkt: <b>vanaf ${esc(lcNaam(wisselNaam(m.settings, times[viewB][0])))}</b> · ${wmTekst(viewB, last)}`}</div>`;
   } else {
     kop = `<div class="lvmode"><span><small>WISSELEN</small><b>${mode === 'plan' ? `Geplande wissels · naar ${esc(lcFirst(nextLab))}` : `Extra wissel · in ${esc(lcFirst(blockLabel(m, cur)))}`}</b></span><button data-act="lvCancel">Annuleer</button></div>`;
   }
@@ -3109,7 +3157,7 @@ function liveCompact(m, times, cur, last){
     const lu = m.segments[cur] || [];
     const outs = valid0.map(p => p.outId), ins = valid0.map(p => p.inId);
     lu.forEach((id, i) => { items[i] = id ? {t: 'chip', id, min: minOf(up, id), cls: hurt(id) ? 'hurt' : outs.includes(id) ? 'rout' : '', lab: outs.includes(id) ? 'straks eruit' : ''} : {t: 'leeg'}; });
-    caption = cur < last ? (valid0.length ? 'Oranje = straks eruit · groen = straks erin' : 'Geen geplande wissels na dit blok') : 'Laatste blok · geen wissels meer';
+    caption = cur < last ? (valid0.length ? 'Oranje = straks eruit · groen = straks erin' : 'Geen geplande wissels bij de volgende wissel') : '';
     bench = lvBench(m, cur, up).map(id => ({name: pshort(player(id)), note: hurt(id) ? 'doet niet meer mee' : minOf(up, id) + (ins.includes(id) ? ' · straks erin' : ''), cls: hurt(id) ? 'hurt' : ins.includes(id) ? 'rin' : ''}));
     if (verv.length){
       const eerst = verv.find(p => p.b === cur) ? 'plan' : String(verv[0].b + 1);
@@ -3128,16 +3176,16 @@ function liveCompact(m, times, cur, last){
       const j = lu.indexOf(p.outId);
       if (p.verv){ if (j >= 0 && items[j] && items[j].t === 'chip'){ items[j].cls = 'rverv'; items[j].lab = 'geplande wissel vervalt'; } return; }
       if (p.loos || p.at == null) return;
-      if (j >= 0){ items[j].cls = 'rout'; items[j].lab = 'eruit na dit blok'; insN.push(p.inId); }
+      if (j >= 0){ items[j].cls = 'rout'; items[j].lab = `eruit bij ${lcNaam(wisselKort(m.settings, times[viewB + 1][0]))}`; insN.push(p.inId); }
     });
     const nv = vervIn(viewB);
-    caption = viewB === last ? 'Alleen bekijken · laatste blok, geen wissels meer'
-      : `Alleen bekijken · oranje = eruit na dit blok · groen = erin${nv ? ' · rood = vervalt' : ''}`;
+    caption = viewB === last ? 'Alleen bekijken · daarna geen wissels meer'
+      : `Alleen bekijken · oranje = eruit bij ${esc(lcNaam(wisselKort(m.settings, times[viewB + 1][0])))} · groen = erin${nv ? ' · rood = vervalt' : ''}`;
     caption = I('eye') + caption;
     fieldCls = 'flets';
-    benchTitle = `BANK IN ${esc(blockShort(m, viewB)).toUpperCase()} (PLAN)`;
+    benchTitle = `BANK VANAF ${esc(wisselKort(m.settings, times[viewB][0])).toUpperCase()} (PLAN)`;
     bench = (m.present || []).filter(id => player(id) && !lu.includes(id)).sort((a, b) => (upV[a] || 0) - (upV[b] || 0))
-      .map(id => ({name: pshort(player(id)), note: hurt(id) && viewB >= m.out[id] ? 'doet niet meer mee' : insN.includes(id) ? 'erin na dit blok' : 'op de bank', cls: insN.includes(id) ? 'plan rin' : 'plan'}));
+      .map(id => ({name: pshort(player(id)), note: hurt(id) && viewB >= m.out[id] ? 'doet niet meer mee' : insN.includes(id) ? `erin bij ${lcNaam(wisselKort(m.settings, times[viewB + 1][0]))}` : 'op de bank', cls: insN.includes(id) ? 'plan rin' : 'plan'}));
     knop = `<button class="btn full lvk wit" data-act="lvView" data-v="nu">Terug naar nu</button>`;
   } else if (mode === 'plan'){
     // wisselstand, geplande wissels: donkere wisselborden, vervallen bordjes zijn tikbaar
@@ -5527,6 +5575,112 @@ function blocksText(st){
   return bp === 1 ? `elke periode is één blok · ${n - 1} wisselmoment${n - 1 === 1 ? '' : 'en'}`
     : `${n} blokken van ±${len} min · ${n - 1} wisselmomenten`;
 }
+/* ===================== Wisselplan: speelwijze + wanneer wissel je ===================== */
+// Speelwijze = aantal delen (helften/kwarten) en minuten per deel. Wisselplan = de minuten waarop gewisseld wordt.
+// Een blok is intern de tijd tussen twee wissels; de trainer ziet alleen de namen van de wissels.
+function partsOf(st){
+  const P = Math.max(1, +st.delen || periodCount(st));
+  return {P, plen: st.matchMinutes / P};
+}
+const fmtMin = x => { const r = Math.round(x * 10) / 10; return String(r).replace('.', ','); };
+function partName(k, P){ return P === 2 ? `${k + 1}e helft` : P === 4 ? `kwart ${k + 1}` : `deel ${k + 1}`; }
+const partHead = (k, P) => { const n = partName(k, P); return n.charAt(0).toUpperCase() + n.slice(1); };
+const WKEUZES = [
+  {v: 'pauzes', t: 'Alleen in de pauzes'},
+  {v: 'half', t: 'In de pauzes en halverwege elk deel'},
+  {v: 'gelijk', t: 'Een aantal keer, gelijk verdeeld'},
+  {v: 'zelf', t: 'Zelf minuten kiezen'}
+];
+const defaultWissel = P => P >= 4 ? {keuze: 'half'} : {keuze: 'gelijk', aantal: 2};
+// de wisselminuten volgens het plan
+function wisselMins(st){
+  const {P, plen} = partsOf(st), T = st.matchMinutes, w = st.wissel || defaultWissel(P), out = [];
+  if (w.keuze === 'pauzes') for (let k = 1; k < P; k++) out.push(k * plen);
+  else if (w.keuze === 'half') for (let k = 0; k < P; k++){ out.push(k * plen + plen / 2); if (k < P - 1) out.push((k + 1) * plen); }
+  else if (w.keuze === 'gelijk'){ const n = Math.max(0, +w.aantal || 0); for (let i = 1; i <= n; i++) out.push(Math.round(i * T / (n + 1))); }
+  else (w.minuten || []).forEach(x => out.push(+x));
+  return [...new Set(out.filter(x => x > 0 && x < T))].sort((a, b) => a - b);
+}
+// zet het plan om naar de wisselmomenten waar de rest van de app mee rekent
+function applyWissel(st){
+  const mins = wisselMins(st);
+  st.cuts = mins; st.subMoments = mins.length;
+  return mins;
+}
+// naam van een wissel, zoals een trainer het langs de lijn zegt
+function wisselNaam(st, t){
+  const {P, plen} = partsOf(st), eps = 0.01;
+  const k = Math.min(P - 1, Math.floor((t + eps) / plen)), off = t - k * plen;
+  if (k > 0 && Math.abs(off) < eps) return P === 2 ? 'Rust' : `Pauze ${k}`;
+  if (Math.abs(off - plen / 2) < eps) return `Halverwege ${partName(k, P)}`;
+  const n = partHead(k, P);
+  return k > 0 ? `${n}, na ${fmtMin(off)} min (${fmtMin(t)}')` : `${n}, na ${fmtMin(off)} min`;
+}
+// naam zonder de totale minuut, voor smalle plekken
+const wisselKort = (st, t) => wisselNaam(st, t).replace(/ \(\d+(,\d)?'\)$/, '');
+// stukjes van de tijdlijn: per deel de blokken die erin vallen
+function tlPieces(st, times){
+  const {P, plen} = partsOf(st), parts = [];
+  for (let k = 0; k < P; k++){
+    const ps = k * plen, pe = (k + 1) * plen, pcs = [];
+    times.forEach(([a, b], i) => { const s = Math.max(a, ps), e = Math.min(b, pe); if (e - s > 0.01) pcs.push({i, s, e, cut: s > ps + 0.01}); });
+    parts.push({k, ps, pe, pcs, pauseCut: k > 0 && times.some(([a]) => Math.abs(a - ps) < 0.01)});
+  }
+  return parts;
+}
+// de tijdlijn: een open ruimte is een pauze, een streep is een wissel, elk stukje is een blok
+// o.mode: 'prep' (tik = opstelling kiezen), 'live' (voortgang, tik = vooruitkijken), 'mini' (alleen kijken)
+function tijdlijnHTML(st, times, o = {}){
+  const {P} = partsOf(st), parts = tlPieces(st, times), mode = o.mode || 'mini';
+  const cls = i => mode === 'live' ? (i < o.cur ? 'done' : i === o.cur ? 'now' : 'fut') + (i === o.view ? ' view' : '') : (i === o.sel ? 'sel' : '');
+  const act = i => mode === 'prep' ? `data-act="seg" data-i="${i}"` : mode === 'live' && i >= o.cur ? `data-act="lvView" data-v="${i === o.cur ? 'nu' : i}"` : '';
+  const tag = mode === 'mini' || (mode === 'live' && 0) ? 'div' : 'button';
+  let html = '';
+  parts.forEach((p, n) => {
+    if (n > 0) html += `<div class="tlgap ${p.pauseCut ? 'wis' : ''}">${p.pauseCut ? `<i>${fmtMin(p.ps)}'</i>` : ''}</div>`;
+    html += `<div class="tlp" style="flex:${p.pe - p.ps}"><div class="tlh">${esc(partHead(p.k, P))}</div><div class="tlb">${p.pcs.map(c => {
+      const t = mode === 'live' && c.i < o.cur ? 'div' : tag;
+      const badge = o.badge && o.badge[c.i] ? '<em></em>' : '';
+      return `<${t} class="tls ${cls(c.i)} ${c.cut ? 'cut' : ''}" style="flex:${c.e - c.s}" ${t === 'button' ? act(c.i) : ''} aria-label="${esc(segNaam(st, times, c.i))}">${badge}${c.cut ? `<i>${fmtMin(c.s)}'</i>` : ''}</${t}>`;
+    }).join('')}</div></div>`;
+  });
+  return `<div class="tl tl-${mode}"><div class="tlrow">${html}</div></div>`;
+}
+// stuk tussen twee wissels, zoals de trainer het leest: "Aftrap tot Pauze 1" / "Na Pauze 3 tot het einde"
+function segNaam(st, times, i){
+  const van = i === 0 ? 'Aftrap' : 'Na ' + lcNaam(wisselKort(st, times[i][0]));
+  const tot = i === times.length - 1 ? 'het einde' : lcNaam(wisselKort(st, times[i + 1][0]));
+  return `${van} tot ${tot}`;
+}
+// midden in een zin: "halverwege kwart 2", "kwart 3, na 4 min"; Pauze en Rust houden hun hoofdletter
+const lcNaam = n => /^(Halverwege|Kwart|Deel)/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n;
+// kop van het scorebord tijdens de wedstrijd
+function liveStand(m){
+  const times = segTimes(m.settings), cur = m.cur || 0, last = times.length - 1;
+  return cur < last ? `volgende: ${wisselKort(m.settings, times[cur + 1][0])}` : 'laatste stuk';
+}
+// tijdlijn in de voorbereiding: tik op een stukje om die opstelling te zien en aan te passen
+function prepTijdlijn(m, times){
+  const st = m.settings, s = ui.seg, n = times.length - 1;
+  return tijdlijnHTML(st, times, {mode: 'prep', sel: s}) + `<div class="tlcap"><b>${s > 0 ? `Vanaf ${esc(lcNaam(wisselNaam(st, times[s][0])))}` : 'Vanaf de aftrap'}</b><small>${fmtMin(times[s][0])}'–${fmtMin(times[s][1])}'</small></div>`
+    + `<div class="tlnext">${s > 0 ? wmTekst(s, n).replace(/^w/, 'W') : `Opstelling bij de aftrap · daarna ${n} wisselmoment${n === 1 ? '' : 'en'}`} · tik op een stukje om die opstelling te zien</div>`;
+}
+// kop van de speeltijdtabel: de tijdlijn, met per stukje een kolom en een lege kolom voor elke pauze
+function tlTable(st, times, selSeg, extra = 2){
+  const {P} = partsOf(st), parts = tlPieces(st, times), cols = [];
+  let r1 = '', r2 = '';
+  parts.forEach((p, n) => {
+    if (n > 0){ cols.push(null); r1 += '<th class="tlgapc"></th>'; r2 += '<th class="tlgapc"></th>'; }
+    r1 += `<th class="tlth" colspan="${p.pcs.length}">${esc(P === 4 ? `Kw ${p.k + 1}` : partHead(p.k, P))}</th>`;
+    p.pcs.forEach((c, j) => { cols.push(c); r2 += `<th class="tlbar ${c.cut ? 'cut' : ''} ${j === 0 ? 'first' : ''} ${j === p.pcs.length - 1 ? 'last' : ''} ${c.i === selSeg ? 'cur' : ''}"><span></span></th>`; });
+  });
+  // vaste kolombreedtes: speler links, minuten rechts, de stukjes naar verhouding van hun minuten
+  const gaps = parts.length - 1, rest = 100 - 26 - extra * 11 - gaps * 2, T = st.matchMinutes;
+  const colg = `<colgroup><col style="width:26%">${cols.map(c => `<col style="width:${c ? (rest * (c.e - c.s) / T).toFixed(2) : 2}%">`).join('')}${'<col style="width:11%">'.repeat(extra)}</colgroup>`;
+  return {cols, r1, r2, colg};
+}
+// "wisselmoment 3 van 7": extra wissels tellen niet mee
+const wmTekst = (n, tot) => `wisselmoment ${n} van ${tot}`;
 function addSubMoment(m, min, s, pairs){
   const times = segTimes(m.settings);
   if (!m.settings.base) m.settings.base = m.cutsLocked ? null : times.length;
@@ -7368,7 +7522,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.12';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.13';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
