@@ -434,6 +434,14 @@
   .pbar .pst i{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff;box-sizing:border-box}
   .pbar .pst.past{color:var(--g2,#1f9d55)}.pbar .pst.past i{background:var(--g2,#1f9d55);border-color:var(--g2,#1f9d55)}
   .pbar .pst.on{color:var(--txt)}.pbar .pst.on i{background:var(--y,#ffd60a);border-color:var(--y,#ffd60a);box-shadow:0 0 0 4px rgba(255,214,10,.35)}
+  .infoline{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .infoline .mt{font-size:22px}
+  .infoline .ilsub{font-size:14px;font-weight:700;color:var(--muted);margin-top:4px;line-height:1.35}
+  .infoline .ilpen{flex:none;min-width:48px;min-height:48px;font-size:20px;padding:0}
+  .pnum{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--y,#ffd60a);color:var(--on-y,#123);font-size:16px;align-items:center;justify-content:center;margin-right:4px;font-weight:900;vertical-align:middle}
+  .lustat{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 12px;font-size:14px;font-weight:700;flex-wrap:wrap}
+  .lustat .auto{color:var(--g2,#1f9d55)}
+  .lustat .lubtn{display:flex;gap:6px;flex-wrap:wrap}
   .linkback{background:none;border:0;color:var(--txt);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:12px 16px;min-height:44px}
 
   /* ===================== Wedstrijd ===================== */
@@ -2400,6 +2408,18 @@ const avail = (m, id, s) => m.present.includes(id) && !!player(id) && !(m.out &&
 const benchIds = (m, s) => m.present.filter(id => avail(m, id, s) && !m.segments[s].includes(id));
 const isIn = (m, id) => m.present.includes(id) && !(m.out && m.out[id] != null);
 const isEmptySeg = lu => !lu || lu.every(x => !x);
+// automatische opstelling: vingerafdruk van wie er zijn en van de opstelling zoals de app hem maakte
+const autoSig = m => JSON.stringify([m.present.filter(id => player(id) && isIn(m, id)).sort(), m.settings.fieldPlayers, m.settings.formation, m.segments.length, m.keepers || {}]);
+// wie niet meer komt, telt niet als zelf aangepast: die plekken vergelijken we niet
+const segMask = (m, segs) => JSON.stringify(segs.map(lu => lu.map(x => x && isIn(m, x) ? x : null)));
+function autoMark(m){ m.autoSegs = JSON.stringify(m.segments); m.autoSig = autoSig(m); }
+const isAutoLineup = m => { if (!m.autoSegs) return false; try { return segMask(m, JSON.parse(m.autoSegs)) === segMask(m, m.segments); } catch(e){ return false; } };
+// bij openen en bij nieuwe aanmeldingen: zelf opstellen zolang de trainer niets met de hand veranderde
+function autoLineup(m){
+  if ((m.phase || 'prep') !== 'prep' || !m.segments || !m.present.some(id => player(id) && isIn(m, id))) return false;
+  if (!(m.segments.every(isEmptySeg) || isAutoLineup(m)) || m.autoSig === autoSig(m)) return false;
+  generate(m, false, 0); autoMark(m); return true;
+}
 
 const PHASES = [['prep', '📝 Voorbereiding'], ['live', '▶️ Live'], ['post', '🏁 Afronden'], ['done', '✅ Klaar']];
 const phaseName = ph => (PHASES.find(p => p[0] === ph) || PHASES[0])[1];
@@ -2434,6 +2454,7 @@ function viewMatch(){
     if (changed){ delete m.settings.cuts; delete m.posOverride; fitSegments(m); save(); }
     if (m.settings.base !== periodCount(m.settings)){ m.settings.base = periodCount(m.settings); save(); }
   }
+  if (ph === 'prep' && autoLineup(m)){ ui.seg = 0; save(); }
   const st = m.settings, times = segTimes(st);
   if (ui.seg >= times.length) ui.seg = 0;
   if ((m.phase || 'prep') === 'live'){ const pk = ui.peek && ui.peek.m === m.id && ui.peek.i > (m.cur || 0) && ui.peek.i < times.length ? ui.peek.i : null; if (pk == null) ui.peek = null; ui.seg = pk ?? Math.min(m.cur || 0, times.length - 1); }
@@ -2447,7 +2468,7 @@ function viewMatch(){
   const stap = {prep: 0, live: 1, post: 2, done: 3}[ph] ?? 0;
   const phaseBar = `<div class="phases pbar"><button class="pback" data-act="back" aria-label="Terug naar wedstrijden">‹</button><div class="ptrack" role="list" aria-label="Voortgang van de wedstrijd"><span class="pfill" style="width:calc((100% - 80px) * ${[0, .5, 1, 1][stap]})"></span>${['Voorbereiding', 'Live', stap === 3 ? 'Afgerond' : 'Afronden'].map((l, i) => `<div class="pst ${i < stap ? 'past' : i === stap ? 'on' : ''}" role="listitem"${i === stap ? ' aria-current="step"' : ''}><i>${i < stap ? '✓' : ''}</i>${l}</div>`).join('')}</div></div>`;
 
-  const header = ph === 'live' ? '' : `
+  const header = ph === 'live' || ph === 'prep' ? '' : `
   <div class="card mhead">
     ${ph === 'post' || ph === 'done' ? scoreBug(m) : ''}
     <div class="mt">${esc(matchTitle(m))}</div>
@@ -2474,12 +2495,11 @@ function viewMatch(){
       <button class="btn full" style="margin-top:8px" data-act="startPoll">📣 Link opnieuw delen</button></div>` : ''}` : '';
   const lineupCard = `
     <div class="card">
-      <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '📋 Opstelling maken' : '📋 Opstelling'}</h2>
-      ${ph === 'prep' ? (true
-        ? `<div class="muted" style="margin-bottom:10px">Laat de app alle blokken en wissels invullen${usePos() ? ' op basis van de voorkeursposities en eerlijke speeltijd' : ' met een eerlijke speeltijd voor iedereen'}${nRules ? ' en met je ' + nRules + ' wisselregel' + (nRules === 1 ? '' : 's') : ''}, of sleep zelf.</div>
-           <div class="grid2" style="margin-bottom:6px"><button class="btn" data-act="autoAll">⚡ Alles automatisch</button><button class="btn" data-act="autoMix">🔀 Andere verdeling</button></div>
-           ${usePos() ? '' : '<div class="muted" style="margin:-6px 0 12px;font-size:12px">Tip: zet bij Instellingen de voorkeursposities aan, dan kiest de app ook de plekken.</div>'}`
-        : `<div class="muted" style="margin-bottom:10px">Zet per blok je spelers neer: eerst de start, dan de volgende wissels. Bij een nieuw blok wordt het vorige overgenomen. Tip: zet bij Instellingen de voorkeursposities aan, dan kan de app alles automatisch opstellen.</div>`) : ''}
+      <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '<span class="pnum">2</span> Opstelling' : '📋 Opstelling'}</h2>
+      ${ph === 'prep' ? `<div class="lustat">
+          <span class="${isAutoLineup(m) ? 'auto' : ''}">${m.segments.every(isEmptySeg) ? 'Nog leeg. Zet spelers op erbij, dan maakt de app de opstelling.' : isAutoLineup(m) ? '⚡ Automatisch gemaakt, eerlijk verdeeld' : '✋ Zelf aangepast'}${!m.rulesOff && warn.length ? '<br><b style="color:var(--red)">⚠️ Wisselregels komen niet uit</b>' : ''}</span>
+          <span class="lubtn">${isAutoLineup(m) ? '' : `<button class="btn sm" data-act="autoAll">⚡ Automatisch</button>`}<button class="btn sm" data-act="autoMix">🔀 Anders</button><button class="btn sm" data-act="rulesSheet">🔁 Regels${nRules ? ' (' + nRules + ')' : ''}</button></span>
+        </div>` : ''}
       ${ph === 'live' || ph === 'post' ? '' : segStrip(m, times)}
       ${ph === 'post' ? `<div class="segnow">Opstelling van <b>${esc(blockLabel(m, ui.seg))}</b> · ${times[ui.seg][0]}'–${times[ui.seg][1]}'</div>` : ''}
       ${ph === 'live' && ui.peek ? `<div class="peekbar"><span>👁️ Je kijkt alleen naar <b>${esc(blockLabel(m, ui.seg))}</b>. Nu loopt <b>${esc(blockLabel(m, cur))}</b>.</span><button class="btn sm" data-act="seg" data-i="${cur}">Terug naar ${esc(blockLabel(m, cur))}</button></div>` : ''}
@@ -2563,8 +2583,19 @@ function viewMatch(){
     <span class="grow">KNVB adviseert voor ${esc(kn.label)}: ${esc(kn.t || kn.fp + ' tegen ' + kn.fp)}
       <button class="btn sm" style="margin-left:6px" data-act="knvbFix">Aanpassen</button></span>
     <button class="x" data-act="knvbHide" aria-label="Melding sluiten">×</button></div>` : '';
+  const thuis = m.home !== false, kick = m.kickoff ? hhmm(m.kickoff) : '', arr = arriveTime(m, se);
+  const infoLine = `
+  <div class="card infoline">
+    <div class="grow">
+      <div class="mt">${esc(matchTitle(m))}</div>
+      <div class="ilsub">${thuis ? '🏠 Thuis' : '🚌 Uit'} · ${fmtDate(m.date, {weekday:'short', day:'numeric', month:'short'})}${kick ? ' · aftrap ' + esc(kick) : ''}${arr ? ' · aanwezig ' + esc(hhmm(arr)) : ''}</div>
+      ${!thuis && m.address ? `<a class="maplink" href="${esc(mapsUrl(m.address))}" target="_blank" rel="noopener">📍 ${esc(m.address)}</a>` : ''}
+    </div>
+    <button class="btn ilpen" data-act="infoEdit" aria-label="Wedstrijdgegevens bewerken">✏️</button>
+  </div>`;
   const infoCard = `
   <div class="card">
+    ${ph === 'prep' ? `<div class="ilhead"><h2>✏️ Wedstrijdgegevens</h2></div>` : ''}
     <div class="grid2">
       <label class="f">Tegenstander<input data-m="opponent" value="${esc(m.opponent)}" placeholder="bv. VV Oranje"></label>
       <label class="f">Datum<input type="date" data-m="date" value="${esc(m.date)}"></label>
@@ -2574,6 +2605,7 @@ function viewMatch(){
     ${m.home === false ? `<label class="f" style="margin-top:10px">Adres van de uitwedstrijd<input data-m="address" value="${esc(m.address || '')}" placeholder="bv. Sportpark De Wei, Utrecht" autocomplete="off"></label>
     ${m.address ? `<a class="maplink" href="${esc(mapsUrl(m.address))}" target="_blank" rel="noopener">📍 Bekijk in Google Maps</a>` : ''}` : ''}
     <div class="muted" style="margin-top:10px">⚙️ ${settingsLine(st)} · <a href="#" data-act="goSettings2" style="display:inline-block;padding:12px 8px;margin:-12px -8px">wijzigen bij Instellingen</a></div>
+    ${ph === 'prep' ? `<button class="btn pri full" style="margin-top:12px" data-act="infoDone">Klaar</button>` : ''}
   </div>`;
 
   // ---- na de wedstrijd
@@ -2607,9 +2639,10 @@ function viewMatch(){
   <button class="btn full" style="margin-bottom:12px" data-act="phase" data-v="post">✏️ Toch iets aanpassen</button>`;
 
   let body;
-  if (ph === 'prep') body = `${tourCard}${knvbCard}${infoCard}${attCard(m)}${guestCard}${rulesCard}${attWarn}${lineupCard}${minutesCard}
-    <button class="btn pri full big" data-act="phase" data-v="live">▶️ Start wedstrijd</button>
-    <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div>`;
+  if (ph === 'prep') body = `${tourCard}${ui.infoEdit === m.id ? infoCard : infoLine}${attCard(m)}${attWarn}${lineupCard}
+    <div class="card"><h2><span class="pnum">3</span> Start</h2>
+    <button class="btn pri full big" style="margin:4px 0 10px" data-act="phase" data-v="live">▶️ Start wedstrijd</button>
+    <div class="grid2"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div></div>`;
   else if (ph === 'live') body = ui.peek
     ? tourCard + scoreBar(m, cur) + liveHead(m, times, cur, last) + lineupCard + minutesCard + rulesCard
     : tourCard + (ui.lv && ui.lv.mid === m.id && ui.lv.mode ? '' : scoreBar(m, cur)) + liveCompact(m, times, cur, last);
@@ -4674,7 +4707,7 @@ function newMatch(){
     segments:Array.from({length: se.subMoments + 1}, () => Array(positions(se.fieldPlayers, se.formation).length).fill(null)),
     phase:'prep', cur:0, goals:{}};
   se.matches.push(m);
-  ui.open = {}; ui.matchId = m.id; ui.seg = 0; ui.sel = null; ui.phaseView = null; ui.lineupAt = Date.now(); commit(); window.scrollTo(0, 0);
+  ui.open = {}; ui.matchId = m.id; ui.seg = 0; ui.sel = null; ui.phaseView = null; ui.infoEdit = m.id; ui.lineupAt = Date.now(); commit(); window.scrollTo(0, 0);
   setTimeout(() => { const i = document.querySelector('[data-m="opponent"]'); if (i){ i.focus(); i.scrollIntoView({block: 'center'}); } }, 80);
 }
 // de eindstand loopt mee met de doelpuntenmakers: omhoog altijd, omlaag zolang stand en makers gelijk liepen
@@ -4852,6 +4885,9 @@ document.addEventListener('click', async e => {
       syncScore(m, was); commit(); break;
     }
     case 'saveDone': await saveDone(m); break;
+    case 'infoEdit': ui.infoEdit = m.id; render(); setTimeout(() => { const i = document.querySelector('[data-m="opponent"]'); if (i) i.scrollIntoView({block: 'center'}); }, 60); break;
+    case 'infoDone': ui.infoEdit = null; render(); break;
+    case 'guestOpen': ui.guestOpen = m.id; render(); setTimeout(() => { const i = document.getElementById('guestName'); if (i) i.focus(); }, 60); break;
     case 'addGuest': {
       const gi = (el.closest('.row') || document).querySelector('input') || document.getElementById('guestName');
       const n = gi.value.trim();
@@ -5130,15 +5166,15 @@ document.addEventListener('click', async e => {
       if (r === 'auto'){
         const filled = m.segments.some(lu => !isEmptySeg(lu));
         if (filled && !await ask('Alle blokken opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', 'Invullen')){ render(); break; }
-        generate(m, false, 0); m.edited = true; ui.autoAt = Date.now(); ui.seg = 0; ui.sel = null; commit(); logMet('autoAll'); toast('Hele wedstrijd opgesteld ⚡'); break; }
+        generate(m, false, 0); autoMark(m); m.edited = true; ui.autoAt = Date.now(); ui.seg = 0; ui.sel = null; commit(); logMet('autoAll'); toast('Hele wedstrijd opgesteld ⚡'); break; }
       if (r === 'regen'){ generate(m, false, ui.seg + 1); m.edited = true; commit(); toast('De rest van de wedstrijd is opnieuw eerlijk verdeeld'); break; }
       if (m.phase === 'prep') regenIfNeeded(m);
       commit(); break; }
     case 'autoAll': case 'autoMix': {
       const mix = act === 'autoMix';
       const filled = m.segments.some(lu => !isEmptySeg(lu));
-      if (!mix && filled && !await ask('Alle blokken opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', 'Invullen')) return;
-      generate(m, mix, 0); m.edited = true; ui.autoAt = Date.now(); ui.seg = 0; ui.sel = null; commit(); logMet('autoAll');
+      if (filled && !isAutoLineup(m) && !await ask(mix ? 'Een andere verdeling maken? Wat je zelf hebt neergezet wordt vervangen.' : 'Alle blokken opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', mix ? 'Andere verdeling' : 'Invullen')) return;
+      generate(m, mix, 0); autoMark(m); m.edited = true; ui.autoAt = Date.now(); ui.seg = 0; ui.sel = null; commit(); logMet('autoAll');
       const noPos = season().players.filter(p => m.present.includes(p.id) && !prefsOf(p).length).length;
       toast(noPos ? `Klaar – ${noPos} speler(s) zonder voorkeurspositie` : 'Hele wedstrijd opgesteld ⚡'); break;
     }
@@ -7134,14 +7170,19 @@ async function coachAnswer(m, pid, se){
 function attCard(m){
   const se = season(), list = se.players.map(p => ({id: p.id, n: pshort(p)}));
   const ja = list.filter(p => attOf(m, p.id) === 'ja').length;
+  const gs = m.guests || [];
   return `
   <div class="card">
-    <div class="atthead"><h2>👥 Wie zijn erbij?</h2><span class="attcount"><b>${ja}</b> aanwezig</span></div>
-    <button class="btn pri full" style="margin-bottom:8px" data-act="startPoll">📣 ${m.poll ? 'Link opnieuw delen in de team-app' : 'Vraag het in de team-app (link delen)'}</button>
-    <button class="btn full" style="margin-bottom:12px" data-act="attAll">✅ Iedereen erbij</button>
+    <div class="atthead"><h2><span class="pnum">1</span> Wie komen er?</h2><span class="attcount"><b>${ja + gs.length}</b> aanwezig</span></div>
+    <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="startPoll">📣 ${m.poll ? 'Link opnieuw delen' : 'Link delen'}</button><button class="btn" data-act="attAll">✅ Iedereen erbij</button></div>
     ${attLegend}
     ${attButtons(list, pid => attOf(m, pid), 'coachAtt', m)}
-    <div class="muted" style="margin:8px 0 10px;font-size:12px">Tik op een naam en kies "Ik ben erbij" of "Ik kan niet", net als op de pagina van de ouders.</div>
+    ${gs.length ? `<div class="achips" style="margin-top:10px">${gs.map(g => `<span class="achip">${esc(pshort(g))} <small>invaller</small> <button class="x" style="font-size:16px;min-width:28px;min-height:28px;padding:0 2px" data-act="delGuest" data-id="${g.id}" aria-label="Invaller ${esc(pshort(g))} verwijderen">×</button></span>`).join('')}</div>` : ''}
+    ${ui.guestOpen === m.id
+      ? `<div class="row" style="margin-top:10px"><input id="guestName" placeholder="Naam invaller" list="otherNames" style="flex:3"><button class="btn sm" style="flex:none" data-act="addGuest">＋ Toevoegen</button></div>
+         <datalist id="otherNames">${S.teams.flatMap(t => t.id === team().id ? [] : t.seasons[t.seasons.length - 1].players.map(p => `<option value="${esc(p.name)}">`)).join('')}</datalist>
+         <div class="muted" style="margin-top:6px;font-size:12px">Speler van een ander team die meedoet. Hij komt bij de reserves.</div>`
+      : `<button class="btn sm" style="margin-top:10px" data-act="guestOpen">＋ Invaller toevoegen</button>`}
   </div>`;
 }
 
@@ -7199,7 +7240,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.4';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
