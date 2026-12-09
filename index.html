@@ -1527,6 +1527,17 @@ function defaultState(){
 function lastInitial(l){ const all = String(l || '').trim().split(/\s+/).filter(Boolean), w = all.filter(x => !/^(van|de|der|den|het|ter|ten|te|in|op|'t|t|v\.|d\.|v\/d|la|le|du|da|di|von|el|al)$/i.test(x)); const c = (w[0] || all[all.length - 1] || '').replace(/[^\p{L}]/gu, ''); return c ? c[0].toLocaleUpperCase('nl') : ''; }
 function initName(full){ const w = String(full || '').trim().split(/\s+/).filter(Boolean); if (!w.length) return ''; const li = lastInitial(w.slice(1).join(' ')); return li ? w[0] + ' ' + li : w[0]; }
 const pid = () => 'p' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+// KNVB-standaard per leeftijd (hier al nodig bij het omzetten van oude teams)
+const KNVB = [
+  {max:7,  fp:4,  min:40, d:4, t:'4 tegen 4 · 4×10 min'},
+  {max:9,  fp:6,  min:40, d:4, t:'6 tegen 6 · 4×10 min'},
+  {max:10, fp:6,  min:50, d:2, t:'6 tegen 6 · 2×25 min'},
+  {max:12, fp:8,  min:60, d:2, t:'8 tegen 8 · 2×30 min'},
+  {max:13, fp:11, min:60, d:2, t:'11 tegen 11 · 2×30 min'},
+  {max:15, fp:11, min:70, d:2, t:'11 tegen 11 · 2×35 min'},
+  {max:17, fp:11, min:80, d:2, t:'11 tegen 11 · 2×40 min'},
+  {max:99, fp:11, min:90, d:2, t:'11 tegen 11 · 2×45 min'}
+];
 function normalize(){
   (S.teams || []).forEach(t => (t.seasons || []).forEach(se => { se.tours = se.tours || []; se.rules = se.rules || []; se.history = se.history || []; }));
   // elke speler: naam = voornaam + eerste letter achternaam, en een uniek speler-ID waar statistieken en speeltijd aan hangen
@@ -1543,6 +1554,8 @@ function normalize(){
   S.teams.forEach(t => { if (!t.color || ['#f5c518', '#ff7a1a'].includes(t.color)) t.color = '#c8102e'; });
   S.teams.forEach(t => t.seasons.forEach(se => {
     if (se.periods == null) Object.assign(se, splitPeriods((se.subMoments || 0) + 1, (se.subMoments || 0) + 1));
+    // oude indeling (periodes × blokken) eenmalig omzetten naar speelwijze + wisselplan; gespeelde wedstrijden houden hun eigen instellingen
+    if (!se.wissel) setPlan(se, convertPlanOf(se, t.name));
   }));
   S.teams.forEach(t => t.seasons.forEach(se => se.matches.forEach(m => {
     if (!m.keepers){ m.keepers = {}; if (m.keeperId) m.keepers[0] = m.keeperId; }
@@ -5580,16 +5593,6 @@ function colorPicker(x){
 
 /* ===================== KNVB-standaard per leeftijd ===================== */
 // Bron: KNVB-richtlijnen speelvormen en speeltijden (O7 t/m O19, senioren)
-const KNVB = [
-  {max:7,  fp:4,  min:40, d:4, t:'4 tegen 4 · 4×10 min'},
-  {max:9,  fp:6,  min:40, d:4, t:'6 tegen 6 · 4×10 min'},
-  {max:10, fp:6,  min:50, d:2, t:'6 tegen 6 · 2×25 min'},
-  {max:12, fp:8,  min:60, d:2, t:'8 tegen 8 · 2×30 min'},
-  {max:13, fp:11, min:60, d:2, t:'11 tegen 11 · 2×30 min'},
-  {max:15, fp:11, min:70, d:2, t:'11 tegen 11 · 2×35 min'},
-  {max:17, fp:11, min:80, d:2, t:'11 tegen 11 · 2×40 min'},
-  {max:99, fp:11, min:90, d:2, t:'11 tegen 11 · 2×45 min'}
-];
 function knvbFor(name){
   const r = String(name || '').match(/(?:^|[^a-z])(?:j|m|v)?o\s*-?\s*(\d{1,2})(?!\d)/i);
   const age = r ? +r[1] : null;
@@ -5648,7 +5651,7 @@ const prefTag = p => usePos() && prefsOf(p).length ? `<small class="pp">${prefsO
 
 /* ===================== Wisselmomenten per wedstrijd ===================== */
 function periodName(k, P){ return P === 2 ? `${k + 1}e helft` : P === 4 ? `${k + 1}e kwart` : `Periode ${k + 1}`; }
-const periodCount = st => Math.max(1, +st.periods || 1);
+function periodCount(st){ return Math.max(1, +st.periods || 1); }
 // in welke periode valt elk blok? op speeltijd, zodat extra wissels blijven kloppen
 function periodOfSeg(st){
   const times = segTimes(st), P = periodCount(st), plen = st.matchMinutes / P;
@@ -5694,7 +5697,7 @@ const WKEUZES = [
   {v: 'gelijk', t: 'Een aantal keer, gelijk verdeeld'},
   {v: 'zelf', t: 'Zelf minuten kiezen'}
 ];
-const defaultWissel = P => P >= 4 ? {keuze: 'half'} : {keuze: 'gelijk', aantal: 2};
+function defaultWissel(P){ return P >= 4 ? {keuze: 'half'} : {keuze: 'gelijk', aantal: 2}; }
 // de wisselminuten volgens het plan
 function wisselMins(st){
   const {P, plen} = partsOf(st), T = st.matchMinutes, w = st.wissel || defaultWissel(P), out = [];
@@ -5785,9 +5788,9 @@ function tlTable(st, times, selSeg, extra = 2){
 // past speelwijze en/of wisselplan aan en houdt de oude velden gelijk, zodat de rest van de app blijft kloppen
 function setPlan(st, patch){
   const P = Math.max(1, +(patch.delen ?? st.delen ?? periodCount(st)) || 1);
-  const per = patch.minDeel != null ? patch.minDeel : st.matchMinutes / partsOf(st).P;
   st.delen = P;
-  if (patch.minDeel != null || patch.delen != null) st.matchMinutes = Math.max(P * 2, Math.round(P * per));
+  // minuten per deel gegeven: totale speelduur volgt; anders blijft de totale speelduur gelijk
+  if (patch.minDeel != null) st.matchMinutes = Math.max(P * 2, Math.round(P * patch.minDeel));
   if (patch.wissel) st.wissel = patch.wissel;
   if (!st.wissel) st.wissel = defaultWissel(P);
   st.periods = P; st.perPeriod = 1; st.base = P;
@@ -7697,7 +7700,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.14';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.15';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
