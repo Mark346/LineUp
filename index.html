@@ -4574,10 +4574,6 @@ function viewSettings(){
       ${isPairRule(ui.ruleType || 'samen') ? `<select id="rlB" style="flex:1"><option value="">Speler 2</option>${se.players.map(p => `<option value="${p.id}">${esc(pshort(p))}</option>`).join('')}</select>` : ''}
       <button class="btn sm" style="flex:none" data-act="ruleAdd">＋ Regel</button></div>
   </div>` : ''}
-  <div class="card" style="margin-top:0">
-    <div style="max-width:220px;margin:0 auto;zoom:.55" aria-label="Voorbeeld van de formatie ${esc(se.formation)}">${pitchHTML({settings: se, segments: null}, 0, false)}</div>
-    <div class="muted" style="margin-top:8px;font-size:12px">Geldt voor nieuwe wedstrijden en wedstrijden waarvan de opstelling nog niet gemaakt is.</div>
-  </div>
   <div class="card">
     <div class="set" style="border:0;padding:0"><div class="lbl">🎯 Voorkeursposities per speler<small>Per speler een 1e, 2e en 3e positie. Daarmee kan de app de hele wedstrijd automatisch opstellen.</small></div>
       <button class="switch ${se.usePositions ? 'on' : ''}" data-act="togglePos" aria-label="Voorkeursposities aan/uit"><i></i></button></div>
@@ -7185,7 +7181,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-09.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
