@@ -3081,6 +3081,9 @@ function lvChain(m){
       } else { const j = work.indexOf(p.outId); work[j] = p.inId; p.at = j; }
       pairs.push(p);
     });
+    // staan na de wissels precies de spelers van het plan in het veld, dan ook op de plekken van het plan
+    // (positiewissels zoals keeper of spits); zo doet lvConfirm het ook bij het echte wisselen
+    if (!isEmptySeg(plan) && work.filter(Boolean).sort().join() === plan.filter(Boolean).sort().join()) work = plan.slice();
     res.push({b, from, to: work.slice(), pairs});
   }
   return res;
