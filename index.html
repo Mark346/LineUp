@@ -1274,7 +1274,8 @@
   .lvk.wit{background:#fff;color:#161716;border:2px solid #161716}
   .lvk.groen{background:#22c55e;color:#052e14;border:0;min-height:56px;font-size:17px;font-weight:800}
   .lvwis{margin:0 0 10px}
-  .lvc .lvres + .lvf{margin-top:10px}
+  .lvc .lvres + .lvf{margin-top:14px}
+  .lvc{position:relative}.lvlines{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
   .lfp.wp0,.lrb.wp0{background:#c2410c}.lfp.wp1,.lrb.wp1{background:#7e22ce}.lfp.wp2,.lrb.wp2{background:#0f766e}
   .lfp.wp3,.lrb.wp3{background:#1d4ed8}.lfp.wp4,.lrb.wp4{background:#be185d}.lfp.wp5,.lrb.wp5{background:#57534e}
   .lfp[class*=" wp"],.lfp[class*=" wp"] i,.lfp[class*=" wp"] .ln1 b,.lrb[class*=" wp"] b,.lrb[class*=" wp"] small{color:#fff}
@@ -2476,6 +2477,7 @@ function render(){
   if (watching && ui.tab === 'beheer') ui.tab = 'matches';
   app.innerHTML = iconize(ban + ({matches: ui.matchId ? viewMatch : (ui.tourId ? viewTour : viewMatches), stats: viewStats, settings: viewSettings, beheer: viewBeheer}[ui.tab] || viewMatches)());
   try { tmSync(); } catch(e){}
+  try { requestAnimationFrame(lvLines); } catch(e){}
   try { document.body.classList.toggle('lvwis', !!(ui.lv && ui.lv.mode && app.querySelector('.lvc'))); } catch(e){}
   try { const t = app.querySelector('.lvtabs .on'), st = t && t.parentNode;
     if (st && st.scrollWidth > st.clientWidth + 4) st.scrollLeft = Math.max(0, t.offsetLeft - (st.clientWidth - t.offsetWidth) / 2); } catch(e){}
@@ -3221,7 +3223,7 @@ function liveCompact(m, times, cur, last){
     const badge = {}; for (let i = cur + 1; i <= last; i++) if (vervIn(i)) badge[i] = 1;
     const vb = viewB == null ? cur : viewB;
     kop = tijdlijnHTML(m.settings, times, {mode: 'live', cur, view: vb, badge}) + (viewB == null
-      ? (cur < last ? `<div class="tlnext">Volgende: <b>${esc(wisselNaam(m.settings, times[cur + 1][0]))}</b> · ${wmTekst(cur + 1, last)}</div>` : '<div class="tlnext">Laatste stuk · geen wissels meer</div>')
+      ? ''
       : `<div class="tlnext">Je bekijkt: <b>vanaf ${esc(lcNaam(wisselNaam(m.settings, times[viewB][0])))}</b> · ${wmTekst(viewB, last)}</div>`);
   } else {
     kop = `<div class="lvmode"><span><small>${mode === 'plan' ? `WISSELEN · ${wmTekst(cur + 1, last).toUpperCase()}` : 'EXTRA WISSEL · TELT NIET MEE'}</small><b>${mode === 'plan' ? esc(wisselNaam(m.settings, times[cur + 1][0])) : 'Tik op wie eruit gaat'}</b></span><button data-act="lvCancel">Annuleer</button></div>`;
@@ -3233,10 +3235,10 @@ function liveCompact(m, times, cur, last){
     const outs = valid0.map(p => p.outId), ins = valid0.map(p => p.inId);
     const selP = lv.pos;
     lu.forEach((id, i) => { items[i] = id ? {t: 'chip', id, min: minOf(up, id), cls: (selP === i ? 'psel ' : '') + (hurt(id) ? 'hurt' : outs.includes(id) ? 'rout' : ''), lab: outs.includes(id) ? 'straks eruit' : '', act: `data-act="lvPos" data-i="${i}"`} : {t: 'leeg', act: selP != null ? `data-act="lvPos" data-i="${i}"` : ''}; });
-    caption = selP != null ? 'Tik op de speler of plek waarmee hij ruilt' : cur < last ? (valid0.length ? 'Oranje = straks eruit · groen = straks erin · tik twee spelers om te ruilen' : 'Tik twee spelers om ze van plek te laten ruilen') : 'Tik twee spelers om ze van plek te laten ruilen';
+    caption = selP != null ? 'Tik op de speler of plek waarmee hij ruilt' : '';
     if (selP != null) capCls = 'geel';
-    bench = lvBench(m, cur, up).map(id => ({name: pshort(player(id)), note: hurt(id) ? 'doet niet meer mee' : minOf(up, id) + (ins.includes(id) ? ' · straks erin' : ''), cls: hurt(id) ? 'hurt' : ins.includes(id) ? 'rin' : ''}));
-    if (verv.length){
+    bench = lvBench(m, cur, up).map(id => ({name: pshort(player(id)), note: hurt(id) ? 'doet niet meer mee' : minOf(up, id), cls: hurt(id) ? 'hurt' : ins.includes(id) ? 'rin' : ''}));
+    if (false){
       const eerst = verv.find(p => p.b === cur) ? 'plan' : String(verv[0].b + 1);
       const door = (m.mid || []).length ? 'je extra wissel' : 'een aangepaste wissel';
       banner = `<div class="lvban"><span>${verv.length === 1 ? `Vervallen door ${door}: ` : `Vervallen door ${door} (${verv.length}):`}${verv.map(p => `<br>· ${esc(lvVervTxt(m, p))}`).join('')}</span><button data-act="lvBekijk" data-v="${eerst}">Bekijk</button></div>`;
@@ -3274,7 +3276,7 @@ function liveCompact(m, times, cur, last){
     bench = lvBench(m, cur, up).map(id => hurt(id)
       ? {name: pshort(player(id)), note: 'doet niet meer mee', cls: 'hurt'}
       : {name: pshort(player(id)), note: minOf(up, id), cls: kl('b', id), act: `data-act="lvWB" data-id="${esc(id)}"`});
-    knop = '';
+    knop = `<div class="lvk2"><button class="btn full lvk wit" data-act="lvCancel">Annuleer</button><button class="btn full lvk groen" data-act="lvWisKlaar">Wisselen klaar</button></div>`;
   } else if (mode === 'plan'){
     // wisselstand, geplande wissels: donkere wisselborden, vervallen bordjes zijn tikbaar
     const bordLu = (m.segments[cur] || []).slice();
@@ -3319,7 +3321,7 @@ function liveCompact(m, times, cur, last){
   }
   const verloop = !mode ? `<button class="lvvl lvmeer" data-act="liveMeer" aria-label="Meer opties">⋯ Meer</button>` : '';
   const boven = !mode ? `<button class="btn full lvk zwart lvwis" data-act="lvWis">${I('swap')}Wisselen</button>`
-    : mode === 'wis' ? `<div class="lvk2 lvwis"><button class="btn full lvk wit" data-act="lvCancel">Annuleer</button><button class="btn full lvk groen" data-act="lvWisKlaar">Klaar</button></div>` : '';
+    : '';
   const cap = caption || verloop ? `<div class="lvcap ${capCls}"><span>${caption}</span>${verloop}</div>` : '';
   return `<div class="lvc">${boven}${kop}
     ${cap}
@@ -3330,10 +3332,37 @@ function liveCompact(m, times, cur, last){
     ${!mode && viewB == null ? lvAvail(m) : ''}`;
 }
 // onderaan het live-scherm: beschikbare spelers aan- of uitzetten
+// zelfde weergave als "Wie zijn erbij?" in de voorbereiding; tikken zet iemand aan of uit (uit = plek opgevuld)
 function lvAvail(m){
-  const ids = season().players.map(p => p.id).concat((m.guests || []).map(g => g.id)).filter((id, i, a) => player(id) && a.indexOf(id) === i);
-  return `<div class="card lvavail"><h2>Beschikbare spelers</h2><div class="avg">${ids.map(id => { const on = isIn(m, id);
-    return `<button class="avb${on ? ' on' : ''}" data-act="togglePresent" data-id="${esc(id)}" aria-pressed="${on}">${esc(pshort(player(id)))}</button>`; }).join('')}</div></div>`;
+  const list = season().players.map(p => ({id: p.id, n: pshort(p)})), gs = m.guests || [];
+  const ja = list.filter(p => isIn(m, p.id)).length + gs.filter(g => isIn(m, g.id)).length;
+  return `<div class="card lvavail">
+    <div class="atthead"><h2>👥 Wie zijn erbij?</h2><span class="attcount"><b>${ja}</b> aanwezig</span></div>
+    ${attButtons(list, pid => isIn(m, pid) ? 'ja' : 'nee', 'togglePresent', m, true)}
+    ${gs.length ? `<div class="achips" style="margin-top:10px">${gs.map(g => `<span class="achip">${esc(pshort(g))} <small>invaller</small> <button class="x" style="font-size:16px;min-width:28px;min-height:28px;padding:0 2px" data-act="delGuest" data-id="${g.id}" aria-label="Invaller ${esc(pshort(g))} verwijderen">×</button></span>`).join('')}</div>` : ''}
+    ${ui.guestOpen === m.id
+      ? `<div class="row" style="margin-top:10px"><input id="guestName" placeholder="Naam invaller" list="otherNames" style="flex:3"><button class="btn sm" style="flex:none" data-act="addGuest">＋ Toevoegen</button></div>
+         <datalist id="otherNames">${S.teams.flatMap(t => t.id === team().id ? [] : t.seasons[t.seasons.length - 1].players.map(p => `<option value="${esc(p.name)}">`)).join('')}</datalist>
+         <div class="muted" style="margin-top:6px;font-size:12px">Speler van een ander team die meedoet. Hij komt bij de reserves.</div>`
+      : `<button class="btn sm" style="margin-top:10px" data-act="guestOpen">＋ Invaller toevoegen</button>`}
+  </div>`;
+}
+// lijntjes in de kleur van het paar: van de wissel (boven) naar de veldspeler die eruit gaat
+const LV_KLEUR = ['#c2410c', '#7e22ce', '#0f766e', '#1d4ed8', '#be185d', '#57534e'];
+function lvLines(){
+  const c = document.querySelector('.lvc'); if (!c) return;
+  const old = c.querySelector('.lvlines'); if (old) old.remove();
+  const lv = ui.lv, m = match();
+  if (!lv || lv.mode !== 'wis' || !m || !(lv.pairs || []).length) return;
+  const r0 = c.getBoundingClientRect(), lu = m.segments[m.cur || 0] || [];
+  const lines = lv.pairs.map((q, k) => {
+    const b = c.querySelector(`.lrb[data-id="${CSS.escape(q.inId)}"]`), f = c.querySelector(`.lfp[data-i="${lu.indexOf(q.outId)}"]`);
+    if (!b || !f) return '';
+    const rb = b.getBoundingClientRect(), rf = f.getBoundingClientRect();
+    const x1 = rb.left + rb.width / 2 - r0.left, y1 = rb.bottom - r0.top - 2, x2 = rf.left + rf.width / 2 - r0.left, y2 = rf.top - r0.top + 2;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${LV_KLEUR[k % 6]}" stroke-width="3.5" stroke-linecap="round"/>`;
+  }).join('');
+  c.insertAdjacentHTML('beforeend', `<svg class="lvlines" aria-hidden="true" width="${r0.width}" height="${r0.height}">${lines}</svg>`);
 }
 // wisselstand openen: de geplande wissels van het volgende wisselmoment staan al als kleurparen klaar
 function lvWisStart(m){
@@ -3360,12 +3389,9 @@ async function lvWisKlaar(m){
   const pairs = (lv.pairs || []).slice();
   const n = pairs.length, wt = `${n} wissel${n === 1 ? '' : 's'}`;
   if (cur >= last){ if (n) await lvWisExtra(m, pairs); else { ui.lv = null; render(); } return; }
-  const vv = n ? lvVervOf(lvChain(lvWisSim(m, pairs))).length : 0;
   const r = await sheetPick(`<h3 class="wktit">Wat was dit?</h3>
-    <button class="wkeus plan" data-r="nieuw"><small>${wmTekst(cur + 1, last).toUpperCase()}</small><b>Nieuw wisselmoment</b>
-      <span>${esc(wisselNaam(m.settings, times[cur + 1][0]))} · ${n ? wt : 'zonder wissels'}</span></button>
-    ${n ? `<button class="wkeus extra" data-r="extra"><small>TUSSENDOOR · TELT NIET ALS WISSELMOMENT</small><b>Extra wissel</b>
-      <span>${wt}${vv ? ` · ${vv} geplande wissel${vv === 1 ? ' vervalt' : 's vervallen'}` : ''}</span></button>` : ''}
+    <button class="wkeus plan" data-r="nieuw"><b>Geplande wissel</b><span>${esc(wisselNaam(m.settings, times[cur + 1][0]))}</span></button>
+    ${n ? `<button class="wkeus extra" data-r="extra"><b>Extra wissel</b><span>Tussendoor</span></button>` : ''}
     <button class="btn full wkann" data-r="no">Terug</button>`);
   if (r === 'extra') await lvWisExtra(m, pairs);
   else if (r === 'nieuw'){
@@ -7821,7 +7847,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-12.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-12.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
