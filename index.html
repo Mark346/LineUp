@@ -1275,6 +1275,11 @@
   .lvk.groen{background:#22c55e;color:#052e14;border:0;min-height:56px;font-size:17px;font-weight:800}
   .lvk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .lvk2 .lvk{font-size:15px}
+  .lvk1{display:grid;gap:8px}
+  .lvflow{margin:12px 0 4px}
+  .vwkb span{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+  .vwkb small{font-size:12px;font-weight:700;color:#f5d547;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lfp.psel{outline:3px solid #f5d547;box-shadow:0 0 0 6px rgba(245,213,71,.45)}
   body.livenow:has(.lvc) #app{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   .wktit{font-size:20px;font-weight:900;margin:0 0 10px}
   .wkeus{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border-radius:14px;padding:12px 14px;margin-bottom:10px;font:inherit;cursor:pointer}
@@ -3207,7 +3212,7 @@ function liveCompact(m, times, cur, last){
     const badge = {}; for (let i = cur + 1; i <= last; i++) if (vervIn(i)) badge[i] = 1;
     const vb = viewB == null ? cur : viewB;
     kop = tijdlijnHTML(m.settings, times, {mode: 'live', cur, view: vb, badge}) + (viewB == null
-      ? (cur < last ? volgendeKaart(m, times, cur, last, valid0, t0) : '<div class="tlnext">Geen wissels meer</div>')
+      ? (cur < last ? `<div class="tlnext">Volgende: <b>${esc(wisselNaam(m.settings, times[cur + 1][0]))}</b> · ${wmTekst(cur + 1, last)}</div>` : '<div class="tlnext">Laatste stuk · geen wissels meer</div>')
       : `<div class="tlnext">Je bekijkt: <b>vanaf ${esc(lcNaam(wisselNaam(m.settings, times[viewB][0])))}</b> · ${wmTekst(viewB, last)}</div>`);
   } else {
     kop = `<div class="lvmode"><span><small>${mode === 'plan' ? `WISSELEN · ${wmTekst(cur + 1, last).toUpperCase()}` : 'EXTRA WISSEL · TELT NIET MEE'}</small><b>${mode === 'plan' ? esc(wisselNaam(m.settings, times[cur + 1][0])) : 'Tik op wie eruit gaat'}</b></span><button data-act="lvCancel">Annuleer</button></div>`;
@@ -3217,15 +3222,19 @@ function liveCompact(m, times, cur, last){
     // kijkstand, nu: oranje rand = straks eruit, groene rand = straks erin
     const lu = m.segments[cur] || [];
     const outs = valid0.map(p => p.outId), ins = valid0.map(p => p.inId);
-    lu.forEach((id, i) => { items[i] = id ? {t: 'chip', id, min: minOf(up, id), cls: hurt(id) ? 'hurt' : outs.includes(id) ? 'rout' : '', lab: outs.includes(id) ? 'straks eruit' : ''} : {t: 'leeg'}; });
-    caption = cur < last ? (valid0.length ? 'Oranje = straks eruit · groen = straks erin' : 'Geen geplande wissels bij de volgende wissel') : '';
+    const selP = lv.pos;
+    lu.forEach((id, i) => { items[i] = id ? {t: 'chip', id, min: minOf(up, id), cls: (selP === i ? 'psel ' : '') + (hurt(id) ? 'hurt' : outs.includes(id) ? 'rout' : ''), lab: outs.includes(id) ? 'straks eruit' : '', act: `data-act="lvPos" data-i="${i}"`} : {t: 'leeg', act: selP != null ? `data-act="lvPos" data-i="${i}"` : ''}; });
+    caption = selP != null ? 'Tik op de speler of plek waarmee hij ruilt' : cur < last ? (valid0.length ? 'Oranje = straks eruit · groen = straks erin · tik twee spelers om te ruilen' : 'Tik twee spelers om ze van plek te laten ruilen') : 'Tik twee spelers om ze van plek te laten ruilen';
+    if (selP != null) capCls = 'geel';
     bench = lvBench(m, cur, up).map(id => ({name: pshort(player(id)), note: hurt(id) ? 'doet niet meer mee' : minOf(up, id) + (ins.includes(id) ? ' · straks erin' : ''), cls: hurt(id) ? 'hurt' : ins.includes(id) ? 'rin' : ''}));
     if (verv.length){
       const eerst = verv.find(p => p.b === cur) ? 'plan' : String(verv[0].b + 1);
       const door = (m.mid || []).length ? 'je extra wissel' : 'een aangepaste wissel';
       banner = `<div class="lvban"><span>${verv.length === 1 ? `Vervallen door ${door}: ` : `Vervallen door ${door} (${verv.length}):`}${verv.map(p => `<br>· ${esc(lvVervTxt(m, p))}`).join('')}</span><button data-act="lvBekijk" data-v="${eerst}">Bekijk</button></div>`;
     }
-    knop = `<div class="lvk2"><button class="btn full lvk zwart" data-act="lvExtraGo">${I('swap')}Extra wissel</button><button class="btn full lvk wit" data-act="phase" data-v="post">Einde wedstrijd</button></div>`;
+    knop = cur < last
+      ? `<div class="lvk2"><button class="btn full lvk zwart vwkb" data-act="lvAanpassen"><span><b>Volgende wissel</b><small>${esc(wisselKort(m.settings, times[cur + 1][0]))} · ${cur + 1} van ${last}</small></span></button><button class="btn full lvk wit" data-act="lvExtraGo">${I('swap')}Extra wissel</button></div>`
+      : `<div class="lvk1"><button class="btn full lvk wit" data-act="lvExtraGo">${I('swap')}Extra wissel</button><button class="btn full lvk zwart" data-act="phase" data-v="post">Einde wedstrijd</button></div>`;
   } else if (!mode){
     // kijkstand, toekomstig blok: opstelling volgens het plan met de wissels naar het blok erna als lichte bordjes
     const lu = chain[viewB - cur - 1].to, upV = playedUpTo(m, viewB);
@@ -3277,7 +3286,7 @@ function liveCompact(m, times, cur, last){
     });
     const telt = steps.filter(st => !lvOpen(st) && !st.skip && st.outId);
     const y = telt.length, x = telt.filter(st => st.ok).length;
-    knop = `<button class="btn full lvk groen" data-act="lvGo">${y === 0 ? 'Verder zonder wissels' : x === y ? `✓ Gewisseld (${y} wissel${y === 1 ? '' : 's'})` : `Bevestig ${x} van ${y}`}</button>`;
+    knop = `<button class="btn full lvk groen" data-act="lvGo">${y === 0 ? 'Verder zonder wissels' : `✓ Gewisseld (${y} wissel${y === 1 ? '' : 's'})`}</button>`;
   } else {
     // wisselstand, extra wissel: tik op wie eruit gaat
     const lu = m.segments[cur] || [], ex = lv.ex;
@@ -3296,7 +3305,7 @@ function liveCompact(m, times, cur, last){
     ${lvField(m, items, {cls: fieldCls})}
     ${lvBenchCard(benchTitle, bench)}
     ${banner}</div>
-    <div class="livectl stick lvbot">${knop}</div>`;
+    <div class="livectl lvbot lvflow">${knop}</div>`;
 }
 // kaart "Volgende wissel": naam, wisselmoment x van y, wie erin en eruit, één knop Gewisseld
 function volgendeKaart(m, times, cur, last, valid0, t0){
@@ -5280,6 +5289,14 @@ document.addEventListener('click', async e => {
     case 'wisselMenu': await wisselMenu(m); break;
     case 'lvView': { const lv = lvGet(m); lv.tab = el.dataset.v === 'nu' ? 'nu' : +el.dataset.v; render(); break; }
     case 'lvMenu': await lvMenu(m); break;
+    case 'lvPos': { const l2 = lvGet(m), i = +el.dataset.i, cur = m.cur || 0, lu = m.segments[cur];
+      if (l2.pos == null){ if (lu[i]){ l2.pos = i; render(); } break; }
+      const j = l2.pos; l2.pos = null;
+      if (j === i){ render(); break; }
+      const before = lu.slice(), a = lu[j], b = lu[i];
+      lu[i] = a; lu[j] = b; m.edited = true; ui.lv = null; commit();
+      toastUndo(b ? `${pshort(player(a))} en ${pshort(player(b))} van plek geruild` : `${pshort(player(a))} naar een andere plek`, () => { m.segments[cur] = before; ui.lv = null; commit(); });
+      break; }
     case 'lvExtraGo': { const l2 = lvGet(m); l2.mode = 'extra'; l2.tab = 'nu'; l2.ex = null; render(); window.scrollTo(0, 0); break; }
     case 'lvAanpassen': { const l2 = lvGet(m); l2.mode = 'plan'; l2.tab = 'nu'; l2.steps = lvSteps(m); render(); window.scrollTo(0, 0); break; }
     case 'lvGewisseld': { const l2 = lvGet(m); l2.steps = lvSteps(m);
@@ -7703,7 +7720,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-09.15';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-12.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
