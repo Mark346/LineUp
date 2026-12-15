@@ -1261,6 +1261,14 @@
   .wsw .whint.geel{background:#fff6c2;border-radius:10px;padding:8px 10px;color:#14301f;font-weight:600;margin-top:10px}
   .wsw .lfp.sel,.wsw .lrb.sel{background:#fff6c2;color:#14301f;outline-color:#f5c400;animation:none}
   .wsw .lrb{font:inherit;border:0;cursor:pointer}
+  .glist{margin-top:12px;border-top:1px solid #e3ebe5}
+  .glr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid #eef3ef;background:none;font:inherit;text-align:left;color:inherit}
+  button.glr{cursor:pointer}
+  .glr .grow{flex:1;display:flex;flex-direction:column}
+  .glr .grow small{color:#5b6f62;font-size:12px}
+  .glr .gst{font-weight:800}
+  .glr .gpen{color:#5b6f62}
+  .glr.them .grow b{color:#5b6f62}
   .lfp.drop-hi,.lrb.drop-hi,.lvres.drop-hi{outline:3px dashed #f5d547;outline-offset:2px}
   .lfp.dragging,.lrb.dragging{opacity:.4}
   .lfp.ghost,.lrb.ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);transition:none;box-shadow:0 8px 20px rgba(0,0,0,.35)}
@@ -2791,15 +2799,21 @@ function viewMatch(){
   const assistTotal = Object.values(assists).reduce((a, b) => a + b, 0);
   const played = Object.entries(stt).filter(([id, r]) => r.mins > 0 || isIn(m, id)).map(([id]) => id);
   const scoreStep = (k, label) => `<div class="sc"><div class="scl">${label}</div><div class="step"><button data-act="score" data-k="${k}" data-d="-1">−</button><b>${m[k] === '' || m[k] == null ? 0 : m[k]}</b><button data-act="score" data-k="${k}" data-d="1">+</button></div></div>`;
+  const evs = m.events || [], zonder = Math.max(0, (+m.goalsFor || 0) - evs.filter(x => x.us).length) + Math.max(0, (+m.goalsAgainst || 0) - evs.filter(x => !x.us).length);
+  const goalList = (edit) => { let u = 0, t = 0;
+    const rows = evs.map(g => { g.us ? u++ : t++; const stand = m.home === false ? `${t}–${u}` : `${u}–${t}`;
+      const wie = g.us ? (g.by ? esc(pname(g.by)) : g.og ? 'Eigen goal tegenstander' : '<span style="color:var(--red)">Maker onbekend</span>') : esc(m.opponent || 'Tegenstander');
+      const tag = edit ? 'button' : 'div';
+      return `<${tag} class="glr ${g.us ? 'us' : 'them'}" ${edit ? `data-act="goalTap" data-id="${esc(g.id)}"` : ''}><span class="gic">${g.us ? '⚽' : '🥅'}</span><span class="grow"><b>${wie}</b><small>${esc(blockLabel(m, Math.min(g.blk || 0, m.segments.length - 1)))}${g.as ? ' · assist ' + esc(pname(g.as)) : ''}</small></span><span class="gst">${stand}</span>${edit ? '<span class="gpen" aria-hidden="true">✎</span>' : ''}</${tag}>`; }).join('');
+    return rows ? `<div class="glist">${rows}</div>` : ''; };
   const postCard = `
   <div class="card">
     <h2>🏁 Eindstand</h2>
     <div class="scores">
       ${m.home === false ? scoreStep('goalsAgainst', esc(m.opponent || 'Tegenstander')) + scoreStep('goalsFor', esc(team().name)) : scoreStep('goalsFor', esc(team().name)) + scoreStep('goalsAgainst', esc(m.opponent || 'Tegenstander'))}
     </div>
-    <div class="muted" style="margin-top:8px">${scorerTotal !== (+m.goalsFor || 0)
-      ? `<span style="color:var(--red)">Nog ${Math.abs((+m.goalsFor || 0) - scorerTotal)} doelpunt${Math.abs((+m.goalsFor || 0) - scorerTotal) === 1 ? '' : 'en'} zonder maker.</span> Vul ze hieronder in het verloop in.`
-      : 'Doelpuntenmakers en assists vul je hieronder in het verloop in.'}</div>
+    <div class="muted" style="margin-top:8px">Tik op + om een doelpunt toe te voegen, op − om er een weg te halen. Tik op een doelpunt om het aan te passen.</div>
+    ${goalList(true)}
   </div>
   <button class="btn pri full big" data-act="saveDone">✅ Opslaan</button>`;
 
@@ -2812,6 +2826,7 @@ function viewMatch(){
       ${m.home === false ? scoreVast('goalsAgainst', esc(m.opponent || 'Tegenstander')) + scoreVast('goalsFor', esc(team().name)) : scoreVast('goalsFor', esc(team().name)) + scoreVast('goalsAgainst', esc(m.opponent || 'Tegenstander'))}
     </div>
     <div class="muted" style="margin-top:8px"><b style="color:var(--g2,#1f9d55)">✓ Opgeslagen.</b> De uitslag telt mee in de statistieken.</div>
+    ${goalList(false)}
   </div>
   <button class="btn full" style="margin-bottom:12px" data-act="phase" data-v="post">✏️ Toch iets aanpassen</button>`;
 
@@ -2822,8 +2837,8 @@ function viewMatch(){
   else if (ph === 'live') body = ui.peek
     ? tourCard + scoreBar(m, cur) + liveHead(m, times, cur, last) + lineupCard + minutesCard + rulesCard
     : tourCard + (ui.lv && ui.lv.mid === m.id && ui.lv.mode && ui.lv.mode !== 'wis' ? '' : `<div class="sbwrap">${scoreBar(m, cur)}${lvTopBtn(m)}</div>`) + liveCompact(m, times, cur, last);
-  else if (ph === 'post') body = `${tourCard}${postCard}<div style="height:12px"></div>${wswCard(m, times)}${vloopCard(m, times)}`;
-  else body = `${tourCard}${scoreCard}${vloopCard(m, times)}
+  else if (ph === 'post') body = `${tourCard}${postCard}<div style="height:12px"></div>${wswCard(m, times)}`;
+  else body = `${tourCard}${scoreCard}
     <div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="share">📤 Delen</button><button class="btn" data-act="print">🖨️ Printen</button></div>`;
 
   if (ph === 'prep') ui.speelHtml = minutesCard;
@@ -3879,7 +3894,7 @@ function playersInBlock(m, b){
   return [...set].filter(id => player(id));
 }
 const bump = (o, k, d) => { if (!k) return; o[k] = (o[k] || 0) + d; if (o[k] <= 0) delete o[k]; };
-async function goalEditSheet(m, gid){
+async function goalEditSheet(m, gid, nieuw){
   const g = (m.events || []).find(x => x.id === gid); if (!g) return false;
   const times = segTimes(m.settings), nB = m.segments.length;
   const st = {blk: Math.min(g.blk || 0, nB - 1), by: g.by || null, as: g.as || '', og: !!g.og};
@@ -3893,7 +3908,7 @@ async function goalEditSheet(m, gid){
   const draw = () => {
     const pl = lijst(), weg = st.by && !pl.includes(st.by) && !st.og;
     const gb = (v, label, on, act) => `<button class="gb ${on ? 'on' : ''}" data-x="${act}" data-v="${esc(v)}">${label}</button>`;
-    return `<div class="wizhead"><div><small>DOELPUNT AANPASSEN</small><b>${g.us ? esc(team().name) : esc(m.opponent || 'Tegenstander')}</b></div>
+    return `<div class="wizhead"><div><small>${nieuw ? 'NIEUW DOELPUNT' : 'DOELPUNT AANPASSEN'}</small><b>${g.us ? esc(team().name) : esc(m.opponent || 'Tegenstander')}</b></div>
       <button class="wizx" data-x="close" aria-label="Sluiten">Sluiten</button></div>
     <div class="lhsub" style="text-align:left">${esc(blockLabel(m, st.blk))} · maakt het ${stand}</div>
     ${g.us ? `<div class="midlbl">Wie scoorde?</div>
@@ -3916,9 +3931,9 @@ async function goalEditSheet(m, gid){
     <div class="fxbox" style="margin-top:12px"><div class="fxln tot" style="border:0;margin:0;padding:0">
       <span>${g.us ? (st.og ? 'Eigen doelpunt tegenstander' : st.by ? nm(st.by) : 'Onbekend') + (st.as && !st.og ? ' · assist ' + nm(st.as) : '') : esc(m.opponent || 'Tegenstander')}</span>
       <b>${esc(blockLabel(m, st.blk))}</b></div></div>
-    <div class="muted" style="font-size:12px;margin-top:8px">Een doelpunt toevoegen of weghalen gaat met de scoreknoppen, zoals nu.</div>
+
     <button class="btn pri full sheetbtn" data-x="save">Opslaan</button>
-    <div class="sheetalt"><button class="red" data-x="del">Doelpunt weghalen</button><button data-x="close">Annuleer</button></div>`;
+    <div class="sheetalt">${nieuw ? '' : '<button class="red" data-x="del">Doelpunt weghalen</button>'}<button data-x="close">Annuleer</button></div>`;
   };
   const r = await liveDialog(draw, async (a, v, close) => {
     if (a === 'close'){ close(null); return false; }
@@ -3946,10 +3961,28 @@ async function goalEditSheet(m, gid){
   if (g.us){ bump(m.goals, g.by, -1); bump(m.assists, g.as, -1); }
   g.og = !!st.og; g.by = st.og ? null : st.by; g.as = st.og ? '' : st.as;
   g.blk = st.blk; g.blkName = blockLabel(m, st.blk);
+  m.events.sort((x, y) => (x.blk || 0) - (y.blk || 0));   // op volgorde van de kwarten, dan klopt de tussenstand
   if (g.us){ bump(m.goals, g.by, 1); bump(m.assists, g.as, 1); }
   commit(); logMet('editAfter', 0, 'goal');
+  if (nieuw){ toast(g.us ? `Doelpunt ${g.by ? pshort(player(g.by)) : g.og ? 'eigen goal tegenstander' : '(maker onbekend)'}` : 'Tegendoelpunt'); return true; }
   toastUndo('Doelpunt aangepast', () => { m.events = before.events; m.goals = before.goals; m.assists = before.assists; commit(); toast('Teruggedraaid'); });
   return true;
+}
+// − bij de eindstand: kies welk doelpunt eraf gaat
+async function goalRemove(m, us, k, now){
+  const evs = (m.events || []).filter(x => !!x.us === us), los = now - evs.length;
+  let u = 0, t = 0; const stand = {};
+  (m.events || []).forEach(g => { g.us ? u++ : t++; stand[g.id] = m.home === false ? `${t}–${u}` : `${u}–${t}`; });
+  const opts = evs.map(g => ({v: g.id, n: `${us ? (g.by ? pshort(player(g.by)) : g.og ? 'Eigen goal tegenstander' : 'Maker onbekend') : 'Tegendoelpunt'} · ${blockLabel(m, Math.min(g.blk || 0, m.segments.length - 1))} · ${stand[g.id]}`, cls: ''}));
+  if (los > 0) opts.push({v: '__los', n: 'Doelpunt zonder gegevens', cls: ''});
+  opts.push({v: '', n: 'Annuleer', cls: ''});
+  const pick = opts.length === 2 && los > 0 ? '__los' : await chooseDialog(us ? 'Welk doelpunt haal je weg?' : 'Welk tegendoelpunt haal je weg?', opts);
+  if (!pick) return;
+  const snap = {events: JSON.parse(JSON.stringify(m.events || [])), goals: {...(m.goals || {})}, assists: {...(m.assists || {})}, gf: m.goalsFor, ga: m.goalsAgainst};
+  if (pick === '__los'){ m[k] = now - 1; commit(); }
+  else delGoal(m, pick);
+  logMet('editAfter', 0, 'goal');
+  toastUndo('Doelpunt weggehaald', () => { m.events = snap.events; m.goals = snap.goals; m.assists = snap.assists; m.goalsFor = snap.gf; m.goalsAgainst = snap.ga; commit(); toast('Teruggedraaid'); });
 }
 // speeltijd in een onderblad
 async function minsSheet(m){
@@ -4012,7 +4045,7 @@ function wswCard(m, times){
     <div class="tlcap"><b>${s > 0 ? `Vanaf ${esc(lcNaam(wisselNaam(st, times[s][0])))}` : 'Vanaf de aftrap'}</b><small>${fmtMin(times[s][0])}'–${fmtMin(times[s][1])}'</small></div>
     ${lvField(m, items, {cls: 'prepf', inset: 34})}
     <div class="lvres prepres"><div class="lrt">RESERVES <span>minuten hele wedstrijd</span></div>${resHtml ? `<div class="lrg">${resHtml}</div>` : '<div class="lrleeg">Geen reserves in dit stuk</div>'}</div>
-    ${tus ? `<div class="whint">↓ = in dit stuk tussendoor gewisseld. Die wissel pas je aan in het verloop.</div>` : ''}
+    ${tus ? `<div class="whint">↓ = in dit stuk tussendoor gewisseld.</div>` : ''}
     ${w.sel ? `<div class="whint geel">${esc(selNm)} gekozen. Tik op ${w.sel.type === 'b' ? 'de speler die eigenlijk niet speelde' : 'wie er eigenlijk op die plek stond, of op een reserve'}.</div>` : ''}
   </div>`;
 }
@@ -4084,7 +4117,7 @@ async function wswSheet(m, s, A, B){
         ${[a, r].filter(Boolean).map(id => `<div class="fxln"><span>${nm(id)}</span><b>${Math.round(o[id] || 0)}' → ${Math.round(n[id] || 0)}'</b></div>`).join('')}
         <div class="fxln tot"><span>Eerlijkheid wedstrijd</span><b>${f0 === f1 ? 'blijft ' + (f0 == null ? '–' : f0) : `${f0 == null ? '–' : f0} → ${f1 == null ? '–' : f1}`}</b></div></div>
       ${wis ? `<div class="midlbl">Wissels worden dan</div><div class="fxbox">${wis}</div>` : ''}
-      ${goals.length ? `<div class="midnote">${nm(a)} heeft in dit stuk een doelpunt of assist. Die blijft staan; klopt dat niet, pas het dan aan in het verloop.</div>` : ''}
+      ${goals.length ? `<div class="midnote">${nm(a)} heeft in dit stuk een doelpunt of assist. Die blijft staan; klopt dat niet, tik dan op het doelpunt bij de eindstand.</div>` : ''}
       ${probs.length ? `<div class="midnote red">Dit kan niet: ${esc(probs[0])}.</div>` : ''}
       <button class="btn pri full sheetbtn" data-x="save" ${probs.length ? 'disabled' : ''}>Opslaan</button>
       <div class="sheetalt"><button data-x="close">Annuleer</button></div>`;
@@ -5326,10 +5359,15 @@ document.addEventListener('click', async e => {
     case 'score': { const k = el.dataset.k, d = +el.dataset.d, us = k === 'goalsFor', now = Math.max(0, +m[k] || 0);
       if (d < 0 && !now) break;
       m.events = m.events || [];
-      if (d > 0){ m.events.push({id: uid(), blk: m.cur || 0, blkName: blockLabel(m, m.cur || 0), us, by: null}); m[k] = now + 1; commit(); }
-      else { const g = [...m.events].reverse().find(x => !!x.us === us);
-        if (g) delGoal(m, g.id); else { m[k] = now - 1; commit(); } }
+      if (d > 0){
+        const b = m.segments.length - 1, g = {id: uid(), blk: b, blkName: blockLabel(m, b), us, by: null};
+        m.events.push(g); m[k] = now + 1; save();
+        if (!await goalEditSheet(m, g.id, true)){ delGoal(m, g.id); }
+        break;
+      }
+      await goalRemove(m, us, k, now);
       break; }
+    case 'goalTap': await goalEditSheet(m, id); break;
     case 'assistOud': {
       m.assists = m.assists || {}; m.events = m.events || []; const aid = el.dataset.id, dd = +el.dataset.d;
       if (dd > 0){
@@ -8007,7 +8045,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-15.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-15.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
