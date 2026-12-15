@@ -2939,12 +2939,12 @@ function vloopRow(it, m, opts){
     const deel = occ.map((id, k) => `${pshort(player(id)) || '?'} ${parts[k]}'`).join(' · ');
     const kan = vloopLast(m) === x.id && (m.phase === 'live');
     if (o.edit) return `<div class="vrow"><button class="vcard l mid" data-act="subEdit" data-id="${esc('mid|' + x.id)}" aria-label="Tussendoor-wissel aanpassen">
-      <small>TUSSENDOOR${x.reason === 'blessure' ? ' · KOMT ER NIET MEER IN' : ''}</small>
+      <small>TUSSENDOOR</small>
       <span class="vpl"><span class="vln"><i class="up" aria-hidden="true">↑</i>${esc(pname(x.in))}<em>erin</em></span>
       <span class="vln out"><i aria-hidden="true">↓</i>${esc(pname(x.out))}<em>eruit</em></span></span><i class="pen" aria-hidden="true">✎</i>
       </button><span class="vdot mid">${Math.round(it.min)}'</span><div></div></div>`;
     return `<div class="vrow"><details class="vcard l mid"><summary>
-      <small>TUSSENDOOR${x.reason === 'blessure' ? ' · KOMT ER NIET MEER IN' : ''}</small>
+      <small>TUSSENDOOR</small>
       <span class="vln"><i class="up" aria-hidden="true">↑</i>${esc(pname(x.in))}<em>erin</em></span>
       <span class="vln out"><i aria-hidden="true">↓</i>${esc(pname(x.out))}<em>eruit</em></span></summary>
       <div class="vopen">${esc(occ.length === 2 ? 'Half ' + blockWord(m) : 'Verdeeld')}: ${esc(deel)}
@@ -3505,7 +3505,7 @@ async function lvMenu(m){
     : `<button class="wkeus plan" data-r="none" disabled><small>VOLGENS PLAN</small><b>Geplande wissels</b><span>Er komen geen wissels meer</span></button>`;
   const r = await sheetPick(`<h3 class="wktit">Wisselen</h3>${plan}
     <button class="wkeus extra" data-r="extra"><small>NU · TIJDENS ${esc(blockLabel(m, cur)).toUpperCase()}</small><b>Extra wissel</b>
-      <span>Blessure, tactiek of moe · telt niet als wisselmoment. Je ziet vooraf welke geplande wissels vervallen.</span></button>
+      <span>Telt niet als wisselmoment. Je ziet vooraf welke geplande wissels vervallen.</span></button>
     <button class="btn full wkann" data-r="no">Annuleer</button>`);
   if (r === 'plan' || r === 'extra'){ const l2 = lvGet(m); l2.mode = r; l2.tab = 'nu'; l2.ex = null; if (r === 'plan') l2.steps = lvSteps(m); render(); window.scrollTo(0, 0); }
 }
@@ -3799,9 +3799,6 @@ async function subEditSheet(m, src){
       ${st.kp ? `<button class="outc on" data-x="kpPick"><span class="radio"></span>
         <span class="outnm"><b>${nm(st.kp)}</b><small>schuift naar goal, ${nm(st.inId)} neemt zijn plek</small></span></button>`
         : `<button class="outc" data-x="kpPick"><span class="radio"></span><span class="outnm"><b>Een veldspeler</b><small>die schuift naar goal</small></span></button>`}` : ''}
-    ${st.when === 'mid' ? `<div class="midlbl">Reden</div>
-      <div class="grid2"><button class="btn ${st.reason === 'tact' ? 'pri' : ''}" data-x="reason" data-v="tact">Tactisch / moe</button>
-      <button class="btn ${st.reason === 'blessure' ? 'pri' : ''}" data-x="reason" data-v="blessure">Blessure</button></div>` : ''}
     ${res ? `<div class="midlbl">Gevolg voor de speeltijd</div>
       <div class="fxbox">${[st.inId, st.outId, ...(src.kind === 'mid' ? [src.x.in, src.x.out] : src.kind === 'sub' ? [src.inId, src.outId] : [])]
         .filter((v, i, a) => v && a.indexOf(v) === i)
@@ -4146,7 +4143,7 @@ async function tusSheet(m){
     const r = await liveDialog(() => `<div class="wizhead"><div><small>TUSSENDOOR-WISSELS</small><b>${esc(matchTitle(m))}</b></div><button class="wizx" data-x="close" aria-label="Sluiten">Sluiten</button></div>
       <div class="lhsub" style="text-align:left">${list.length ? 'Wissels midden in een ' + esc(blockWord(m)) + '. Tik op een wissel om hem aan te passen of weg te halen.' : 'Nog geen tussendoor-wissels in deze wedstrijd.'}</div>
       ${list.map(x => `<button class="tusrow" data-x="edit" data-v="${esc(x.id)}"><span class="t">${x.min != null ? fmtMin(+x.min) + "'" : ''}<small>${esc(blockLabel(m, x.blk).split(' · ')[0])}</small></span>
-        <span class="w"><b>↑ ${nm(x.in)}</b><span>↓ ${nm(x.out)}${x.reason === 'blessure' ? '<i class="bl">blessure</i>' : ''}</span></span><span aria-hidden="true">✎</span></button>`).join('')}
+        <span class="w"><b>↑ ${nm(x.in)}</b><span>↓ ${nm(x.out)}</span></span><span aria-hidden="true">✎</span></button>`).join('')}
       <button class="btn full" style="margin-top:14px" data-x="add">＋ Tussendoor-wissel toevoegen</button>
       <button class="btn pri full sheetbtn" data-x="close">Klaar</button>`,
       (a, v, close) => { close(a === 'close' ? null : {a, v}); return false; });
@@ -8071,7 +8068,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-15.4';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-15.5';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
