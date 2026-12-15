@@ -1262,6 +1262,12 @@
   .wsw .lfp.sel,.wsw .lrb.sel{background:#fff6c2;color:#14301f;outline-color:#f5c400;animation:none}
   .wsw .lrb{font:inherit;border:0;cursor:pointer}
   .glist{margin-top:12px;border-top:1px solid #e3ebe5}
+  .tusbtn{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:12px 14px;border-radius:12px;border:1.5px solid #cfe0d4;background:#f4f8f5;font:inherit;font-weight:700;color:#14301f;cursor:pointer;text-align:left}
+  .tusbtn small{font-weight:500;color:#5b6f62}
+  .tusrow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid #eef3ef;background:none;font:inherit;text-align:left;color:#14301f;cursor:pointer}
+  .tusrow .t{min-width:62px;font-weight:800}.tusrow .t small{display:block;font-weight:500;color:#5b6f62;font-size:12px}
+  .tusrow .w{flex:1}.tusrow .w b{display:block}.tusrow .w span{color:#5b6f62}
+  .tusrow .bl{font-size:11px;font-weight:700;font-style:normal;color:#b42318;background:#fde8e6;border-radius:8px;padding:2px 6px;margin-left:6px}
   .glr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid #eef3ef;background:none;font:inherit;text-align:left;color:inherit}
   button.glr{cursor:pointer}
   .glr .grow{flex:1;display:flex;flex-direction:column}
@@ -3744,6 +3750,7 @@ async function subEditSheet(m, src){
   const midMin = b => { const n = (m.mid || []).filter(x => x.blk === b && (!src.x || x.id !== src.x.id)).length + 2;
     return Math.round(times[b][0] + (times[b][1] - times[b][0]) / n); };
   if (st.when === 'start') st.min = times[st.b][0];
+  if (src.kind === 'new' && src.mid){ st.when = 'mid'; st.min = midMin(st.b); }   // nieuwe tussendoor-wissel uit het submenu
 
   // de wedstrijd zonder de wissel die we aan het bewerken zijn
   const simBase = () => { const mm = Object.assign({}, m, cloneMatch(m)); applyEdit(mm, src, null); return mm; };
@@ -3768,14 +3775,14 @@ async function subEditSheet(m, src){
     const res = st.inId && st.outId ? build() : null;
     const field = onField(), bench = onBench();
     const nm = id => id ? esc(pshort(player(id))) : 'Kies een speler';
-    return `<div class="wizhead"><div><small>${src.kind === 'new' ? 'WISSEL TOEVOEGEN' : 'WISSEL AANPASSEN'}</small><b>${esc(blockLabel(m, st.b))}</b></div>
+    return `<div class="wizhead"><div><small>${src.kind === 'new' ? (src.mid ? 'TUSSENDOOR-WISSEL TOEVOEGEN' : 'WISSEL TOEVOEGEN') : 'WISSEL AANPASSEN'}</small><b>${esc(blockLabel(m, st.b))}</b></div>
       <button class="wizx" data-x="close" aria-label="Sluiten">Sluiten</button></div>
     <div class="midlbl">In welk ${esc(blockWord(m))}?</div>
-    <div class="qrow" style="grid-template-columns:repeat(${nB - (src.kind === 'mid' ? 0 : 1)},1fr)">
-      ${times.map((t, b) => (src.kind !== 'mid' && b === 0) ? '' : `<button class="qb ${b === st.b ? 'on' : ''}" data-x="b" data-v="${b}">${b + 1}e</button>`).join('')}</div>
+    <div class="qrow" style="grid-template-columns:repeat(${nB - (src.kind === 'mid' || src.mid ? 0 : 1)},1fr)">
+      ${times.map((t, b) => (src.kind !== 'mid' && !src.mid && b === 0) ? '' : `<button class="qb ${b === st.b ? 'on' : ''}" data-x="b" data-v="${b}">${b + 1}e</button>`).join('')}</div>
     <div class="midlbl">Wanneer in dat ${esc(blockWord(m))}?</div>
-    <button class="outc ${st.when === 'start' ? 'on' : ''}" data-x="when" data-v="start"><span class="radio"></span>
-      <span class="outnm"><b>Bij het begin</b><small>wisselmoment · ${times[st.b][0]}'</small></span></button>
+    ${st.b > 0 ? `<button class="outc ${st.when === 'start' ? 'on' : ''}" data-x="when" data-v="start"><span class="radio"></span>
+      <span class="outnm"><b>Bij het begin</b><small>wisselmoment · ${times[st.b][0]}'</small></span></button>` : ''}
     ${st.b >= 0 ? `<button class="outc ${st.when === 'mid' ? 'on' : ''}" data-x="when" data-v="mid"><span class="radio"></span>
       <span class="outnm"><b>Tussendoor</b><small>half ${esc(blockWord(m))} · ${st.when === 'mid' ? st.min : midMin(st.b)}'</small></span></button>` : ''}
     ${st.when === 'mid' ? `<div class="minrow">
@@ -4046,6 +4053,7 @@ function wswCard(m, times){
     ${lvField(m, items, {cls: 'prepf', inset: 34})}
     <div class="lvres prepres"><div class="lrt">RESERVES <span>minuten hele wedstrijd</span></div>${resHtml ? `<div class="lrg">${resHtml}</div>` : '<div class="lrleeg">Geen reserves in dit stuk</div>'}</div>
     ${tus ? `<div class="whint">↓ = in dit stuk tussendoor gewisseld.</div>` : ''}
+    <button class="tusbtn" data-act="tusSheet"><span>🔁 Tussendoor-wissels <small>· ${(m.mid || []).length ? (m.mid || []).length + ' in deze wedstrijd' : 'nog geen'}</small></span><span aria-hidden="true">›</span></button>
     ${w.sel ? `<div class="whint geel">${esc(selNm)} gekozen. Tik op ${w.sel.type === 'b' ? 'de speler die eigenlijk niet speelde' : 'wie er eigenlijk op die plek stond, of op een reserve'}.</div>` : ''}
   </div>`;
 }
@@ -4129,6 +4137,23 @@ async function wswSheet(m, s, A, B){
   apply(m); m.edited = true; ui.wsw.sel = null; commit(); logMet('editAfter', 0, kind);
   toastUndo(kind === 'pos' ? 'Plekken geruild' : 'Opstelling aangepast', () => { putBack(m, before); commit(); toast('Teruggedraaid'); });
   return true;
+}
+// submenu: alle tussendoor-wissels van de wedstrijd, tik = aanpassen, of een nieuwe toevoegen
+async function tusSheet(m){
+  for (;;){
+    const nm = id => esc(pshort(player(id)));
+    const list = (m.mid || []).slice().sort((a, b) => a.blk - b.blk || (+a.min || 0) - (+b.min || 0));
+    const r = await liveDialog(() => `<div class="wizhead"><div><small>TUSSENDOOR-WISSELS</small><b>${esc(matchTitle(m))}</b></div><button class="wizx" data-x="close" aria-label="Sluiten">Sluiten</button></div>
+      <div class="lhsub" style="text-align:left">${list.length ? 'Wissels midden in een ' + esc(blockWord(m)) + '. Tik op een wissel om hem aan te passen of weg te halen.' : 'Nog geen tussendoor-wissels in deze wedstrijd.'}</div>
+      ${list.map(x => `<button class="tusrow" data-x="edit" data-v="${esc(x.id)}"><span class="t">${x.min != null ? fmtMin(+x.min) + "'" : ''}<small>${esc(blockLabel(m, x.blk).split(' · ')[0])}</small></span>
+        <span class="w"><b>↑ ${nm(x.in)}</b><span>↓ ${nm(x.out)}${x.reason === 'blessure' ? '<i class="bl">blessure</i>' : ''}</span></span><span aria-hidden="true">✎</span></button>`).join('')}
+      <button class="btn full" style="margin-top:14px" data-x="add">＋ Tussendoor-wissel toevoegen</button>
+      <button class="btn pri full sheetbtn" data-x="close">Klaar</button>`,
+      (a, v, close) => { close(a === 'close' ? null : {a, v}); return false; });
+    if (!r) return;
+    if (r.a === 'add') await subEditSheet(m, {kind: 'new', mid: true, b: wswState(m).seg});
+    else { const x = (m.mid || []).find(y => y.id === r.v); if (x) await subEditSheet(m, {kind: 'mid', x}); }
+  }
 }
 // heel verloop in een onderblad, met de blokken die nog komen
 async function vloopSheet(m){
@@ -5368,6 +5393,7 @@ document.addEventListener('click', async e => {
       await goalRemove(m, us, k, now);
       break; }
     case 'goalTap': await goalEditSheet(m, id); break;
+    case 'tusSheet': if (m.phase === 'post') await tusSheet(m); break;
     case 'assistOud': {
       m.assists = m.assists || {}; m.events = m.events || []; const aid = el.dataset.id, dd = +el.dataset.d;
       if (dd > 0){
@@ -8045,7 +8071,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-15.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-15.4';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
