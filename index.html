@@ -5698,8 +5698,8 @@ document.addEventListener('click', async e => {
     case 'l2Cancel': { const l2 = lvGet(m); l2.l2 = null; l2.pos = null; l2.bpick = null; render(); break; }
     case 'l2Ok': { const l2 = lvGet(m), q = l2.l2; if (!q) break; l2.l2 = null;
       const cur = m.cur || 0, lu = (m.segments[cur] || []).slice(), outId = lu[q.slot]; if (!outId) { render(); break; }
-      const T = m.settings.matchMinutes, ms = tmMs(tmGet(m));
-      const min = Math.max(1, Math.min(T - 1, ms > 0 ? Math.round(ms / 60000) : Math.round(T / 2)));
+      // geen klok: net als elke tussentijdse wissel telt hij voor allebei de helft van het stuk
+      const T = m.settings.matchMinutes, min = Math.max(1, Math.min(T - 1, Math.round(T / 2)));
       lu[q.slot] = q.inId; await midCommit(m, q.slot, outId, {inId: q.inId, reason: 'tact', lu, min}, 0); break; }
     case 'newMatch': if (lvl() === 1) await newMatch1(); else newMatch(); break;
     case 'tourNew': tourAdd(); break;
