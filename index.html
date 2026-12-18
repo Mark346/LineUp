@@ -5698,8 +5698,10 @@ document.addEventListener('click', async e => {
     case 'l2Cancel': { const l2 = lvGet(m); l2.l2 = null; l2.pos = null; l2.bpick = null; render(); break; }
     case 'l2Ok': { const l2 = lvGet(m), q = l2.l2; if (!q) break; l2.l2 = null;
       const cur = m.cur || 0, lu = (m.segments[cur] || []).slice(), outId = lu[q.slot]; if (!outId) { render(); break; }
-      // geen klok: net als elke tussentijdse wissel telt hij voor allebei de helft van het stuk
-      const T = m.settings.matchMinutes, min = Math.max(1, Math.min(T - 1, Math.round(T / 2)));
+      // geen klok: een tussentijdse wissel telt altijd als de helft van het blok. Het blok loopt vanaf
+      // de vorige wissel op deze plek (of de aftrap) tot het einde, zo krijgt iedereen op die plek een eerlijk deel
+      const [t0, t1] = segTimes(m.settings)[cur], prev = (m.mid || []).filter(x => x.blk === cur && x.slot === q.slot && x.min != null).map(x => +x.min);
+      const van = prev.length ? Math.max(t0, ...prev) : t0, min = Math.max(van + 0.5, Math.min(t1 - 0.5, Math.round((van + t1) / 2 * 2) / 2));
       lu[q.slot] = q.inId; await midCommit(m, q.slot, outId, {inId: q.inId, reason: 'tact', lu, min}, 0); break; }
     case 'newMatch': if (lvl() === 1) await newMatch1(); else newMatch(); break;
     case 'tourNew': tourAdd(); break;
@@ -8293,7 +8295,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-18.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-18.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
