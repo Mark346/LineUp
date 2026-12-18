@@ -2925,7 +2925,7 @@ function lvlCard(){
 // eenmalig: nieuwe gebruikers kiezen, bestaande gebruikers horen dat het ook eenvoudiger kan
 let lvlAsked = false;
 function maybeLevelAsk(){
-  if (lvlAsked || lvlRaw() || document.querySelector('.modal')) return;
+  if (lvlAsked || lvlRaw() || document.querySelector('.modal') || (typeof cloud !== 'undefined' && cloud.syncing)) return;
   try { if (isViewOnly() || gateActive()) return; } catch(e){}
   if (typeof WIE_ID !== 'undefined' && WIE_ID) return;
   if (typeof SURVEY_ID !== 'undefined' && SURVEY_ID) return;
@@ -8293,7 +8293,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-18.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-18.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -9214,6 +9214,10 @@ function pruneEmpty(){
 const PLACEHOLDER = 'Mijn team';
 function onbSteps(t = team(), se = season()){
   const L = cloud.links[t.id];
+  if (lvl() === 1) return [
+    {k:'team', t:'Team aanmaken', s:t.name === PLACEHOLDER ? 'Geef je team een naam, bv. JO9-2' : teamLabel(t), done:t.name !== PLACEHOLDER},
+    {k:'match', t:'Eerste wedstrijd', s:se.matches.length ? matchTitle(se.matches[0]) : 'Vul de tegenstander in en houd de stand bij', done:se.matches.length > 0},
+    {k:'coach', t:'Mede-trainer uitnodigen', s:'Optioneel', done:!!((L && Object.keys(L.members || {}).length > 1) || (t.invites || []).length)}];
   return [
     {k:'team', t:'Team aanmaken', s:t.name === PLACEHOLDER ? 'Geef je team een naam, bv. JO9-2' : teamLabel(t), done:t.name !== PLACEHOLDER},
     {k:'players', t:'Spelers toevoegen', s:se.players.length ? `${se.players.length} spelers` : se.survey ? 'Link gedeeld – wacht op antwoorden' : 'Vraag het de spelers / ouders of plak de namen', done:!!(se.players.length || se.survey)},
@@ -9239,8 +9243,8 @@ function onbPopup(){
   const st = onbSteps(), n = st.filter(x => x.done).length, next = st.find(x => !x.done); if (!next) return;
   const d = document.createElement('div'); d.className = 'modal';
   d.innerHTML = iconize(`<div class="box onbpop">
-    <div class="onbhead"><div><b>Welkom${myName() ? ', ' + esc(myName().split(' ')[0]) : ''}!</b><small>${5 - n === 1 ? 'Nog 1 stap' : `Nog ${5 - n} stappen`} tot je eerste wedstrijd</small></div><button class="x" data-r="later" aria-label="Sluiten">×</button></div>
-    <div class="onbbar"><i style="width:${n * 20}%"></i></div>
+    <div class="onbhead"><div><b>Welkom${myName() ? ', ' + esc(myName().split(' ')[0]) : ''}!</b><small>${st.length - n === 1 ? 'Nog 1 stap' : `Nog ${st.length - n} stappen`} tot je eerste wedstrijd</small></div><button class="x" data-r="later" aria-label="Sluiten">×</button></div>
+    <div class="onbbar"><i style="width:${Math.round(n / st.length * 100)}%"></i></div>
     ${st.map((x, i) => `<button class="onbstep" data-r="${x.done ? '' : 'step:' + x.k}" ${x.done ? 'disabled' : ''}><span class="onbnum ${x.done ? 'done' : x === next ? 'next' : ''}">${x.done ? '✓' : i + 1}</span><span class="grow"><b class="${x.done ? 'done' : ''}">${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x === next ? '<em>Nu doen ›</em>' : ''}</button>`).join('')}
     <button class="btn pri full big" style="margin-top:10px" data-r="step:${next.k}">${esc(next.t)}</button>
     <div class="grid2" style="margin-top:8px"><button class="btn" data-r="tour">Rondleiding</button><button class="btn" data-r="later">Later</button></div>
@@ -9295,7 +9299,7 @@ async function onbStep(k){
     return;
   }
   if (k === 'team'){ await newTeamDialog(); return; }
-  if (k === 'match') return firstMatchWizard();
+  if (k === 'match') return lvl() === 1 ? newMatch1() : firstMatchWizard();
   if (k === 'poll'){ const m = se.matches.find(x => x.phase === 'prep') || se.matches[0]; if (!m) return firstMatchWizard(); ui.matchId = m.id; render(); return startPoll(m); }
   if (k === 'coach') return inviteTrainer(team());
 }
@@ -9306,7 +9310,7 @@ function firstMatchWizard(){
   const k = knvbFor(t.name);
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'modal';
-    const steps = ['Spelvorm', 'Speeltijd en wissels', 'Aanwezig zijn', 'De wedstrijd'];
+    const steps = ['Spelvorm', lvl() <= 2 ? 'Speeltijd' : 'Speeltijd en wissels', 'Aanwezig zijn', 'De wedstrijd'];
     const draw = () => {
       const forms = FORMATIONS[st.fp] || [];
       let body = '';
@@ -9316,9 +9320,9 @@ function firstMatchWizard(){
       if (st.i === 1){ const vb = {matchMinutes: st.min, delen: st.per, wissel: st.wk === 'gelijk' ? {keuze: 'gelijk', aantal: st.wn} : {keuze: st.wk}}, mins = wisselMins(vb);
         body = `<label class="f">Speelwijze<select id="wzPer">${[[1, 'Doorspelen'], [2, '2 helften'], [3, '3 delen'], [4, '4 kwarten']].map(([n, l]) => `<option value="${n}" ${n === st.per ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="f">Speeltijd in minuten (hele wedstrijd)<input id="wzMin" type="number" inputmode="numeric" value="${st.min}"></label>
-        <label class="f">Wanneer wissel je?<select id="wzWk">${WKEUZES.filter(o => o.v !== 'zelf').map(o => `<option value="${o.v}" ${o.v === st.wk ? 'selected' : ''}>${o.t}</option>`).join('')}</select></label>
+        ${lvl() <= 2 ? '' : `<label class="f">Wanneer wissel je?<select id="wzWk">${WKEUZES.filter(o => o.v !== 'zelf').map(o => `<option value="${o.v}" ${o.v === st.wk ? 'selected' : ''}>${o.t}</option>`).join('')}</select></label>
         ${st.wk === 'gelijk' ? `<label class="f">Aantal wisselmomenten<input id="wzWn" type="number" inputmode="numeric" value="${st.wn}"></label>` : ''}
-        <div class="muted" style="font-size:13px">${mins.length ? `${mins.length} wisselmoment${mins.length === 1 ? '' : 'en'}: ${mins.map(t => esc(wisselKort(vb, t))).join(', ')}.` : 'Geen wisselmomenten.'} Later aan te passen bij Instellingen.</div>`; }
+        <div class="muted" style="font-size:13px">${mins.length ? `${mins.length} wisselmoment${mins.length === 1 ? '' : 'en'}: ${mins.map(t => esc(wisselKort(vb, t))).join(', ')}.` : 'Geen wisselmomenten.'} Later aan te passen bij Instellingen.</div>`}`; }
       if (st.i === 2) body = `<label class="f">Hoeveel minuten voor de aftrap moeten de spelers er zijn?<input id="wzArr" type="number" inputmode="numeric" value="${st.arr}"></label>
         <div class="muted" style="font-size:13px">Per wedstrijd kun je het altijd nog aanpassen.</div>`;
       if (st.i === 3) body = `<label class="f">Tegenstander<input id="wzOpp" value="${esc(st.opp)}" placeholder="bv. VV Oranje"></label>
@@ -9332,7 +9336,7 @@ function firstMatchWizard(){
     const read = () => {
       const v = id => d.querySelector('#' + id);
       if (st.i === 0){ st.fp = +v('wzFp').value; st.form = v('wzForm').value; }
-      if (st.i === 1){ st.min = Math.max(10, +v('wzMin').value || st.min); st.per = +v('wzPer').value || 1; st.wk = v('wzWk').value; if (v('wzWn')) st.wn = Math.max(0, Math.min(12, +v('wzWn').value || 0)); }
+      if (st.i === 1){ st.min = Math.max(10, +v('wzMin').value || st.min); st.per = +v('wzPer').value || 1; if (v('wzWk')) st.wk = v('wzWk').value; if (v('wzWn')) st.wn = Math.max(0, Math.min(12, +v('wzWn').value || 0)); }
       if (st.i === 2){ st.arr = Math.max(0, +v('wzArr').value || 0); }
       if (st.i === 3){ st.opp = v('wzOpp').value.trim(); st.date = v('wzDate').value; }
     };
@@ -9361,13 +9365,21 @@ function firstMatchWizard(){
   });
 }
 // rondleiding (3 schermen)
-const TOUR = [
+const TOURS = {
+  1: [['Houd de stand bij', 'Vul de tegenstander in en tik op +1 bij elk doelpunt. Een foutje haal je met één tik weg.', '⚽'],
+      ['Al je uitslagen bij elkaar', 'Na Einde wedstrijd staat de uitslag in je lijst. Je ziet hoe vaak je won, gelijkspeelde en verloor.', '📋'],
+      ['Groei mee als je wilt', 'Wil je later ook je opstelling maken of je wissels plannen? Dat zet je om bij Instellingen.', '✨']],
+  2: [['Zet je startopstelling neer', 'Kies wie er zijn. De app zet ze op het veld en jij schuift ze naar hun plek.', '⚽'],
+      ['Wissel wanneer jij wilt', 'Tik tijdens de wedstrijd op een speler en dan op wie erin komt. Bij een doelpunt kies je wie scoorde.', '🔁'],
+      ['Samen met je team', 'Vraag in de team-app wie er komen en deel het team met je mede-trainer. Iedereen werkt in dezelfde opstelling.', '👥']]};
+const TOUR3 = [
   ['Sleep spelers op hun plek', 'Kies een formatie en sleep je spelers naar hun positie. Of laat de app een eerlijke opstelling maken voor alle kwarten.', '⚽'],
   ['Wissels gaan vanzelf', 'Tijdens de wedstrijd zie je wie er bij het volgende wisselmoment in en uit gaat. Met één tik voer je de wissel door; de speeltijd telt automatisch mee.', '🔁'],
   ['Samen met je team', 'Vraag in de team-app wie er komen en deel het team met je mede-trainer. Iedereen werkt in dezelfde opstelling.', '👥']];
 function tourDialog(){
   try { localStorage.setItem(TOUR_KEY, '1'); } catch(e){}
   return new Promise(res => {
+    const TOUR = TOURS[lvl()] || TOUR3;
     const d = document.createElement('div'); d.className = 'modal'; let i = 0;
     const draw = () => { d.innerHTML = iconize(`<div class="box tourbox"><div class="tourart">${TOUR[i][2]}</div>
       <div class="wzsteps">${TOUR.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
@@ -9477,11 +9489,12 @@ function landingHTML(){
     <div class="lhero">
       <span class="lkick">VOOR JEUGDTRAINERS</span>
       <h1>Eerlijke opstellingen in één minuut.</h1>
-      <p>Wie speelt waar, wie wisselt wanneer en hoeveel minuten iedereen speelt. Zonder papiertje langs de lijn.</p>
+      <p>Wie speelt waar, wie wisselt wanneer en hoeveel minuten iedereen speelt. Zonder papiertje langs de lijn. Of houd gewoon de score bij.</p>
       ${cloud.authKnown || cloud.failed ? `<button class="btn pri full big" data-act="signup">Gratis beginnen</button>
       <button class="btn full lghost" data-act="login">Ik heb al een account</button>` : `<div class="muted" style="color:#dff5e6">Even laden…</div>`}
       ${cloud.failed ? '<div style="margin-top:10px;color:#fff3b0;font-size:14px">Geen verbinding met de online opslag. Controleer je internet.</div>' : ''}
     </div>
+    ${f('⚽', 'Zo eenvoudig als je wilt', 'Alleen de score, je startopstelling of een compleet wisselplan. Je kiest zelf en kunt altijd overstappen.')}
     ${f('🔁', 'Automatische wissels', 'De app verdeelt de speeltijd eerlijk over alle kwarten, ook als er iemand afzegt.')}
     ${f('👥', 'Samen met je mede-trainer', 'Wat de één wijzigt, ziet de ander meteen.')}
     ${f('✅', 'Wie zijn erbij?', 'Eén link in de team-app: spelers en ouders tikken op hun naam.')}
