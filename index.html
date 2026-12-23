@@ -678,11 +678,12 @@
     --bg:#eef7f0; --bg2:none; --surf:#ffffff; --surf2:var(--surf2); --solid:#ffffff; --line:rgba(15,107,53,.14);
     --txt:var(--ink); --muted:#44624f; --acc:var(--y); --acc2:var(--g); --on-acc:var(--ink);
     --hdr:var(--g); --hdr-txt:#fff; --hdr-glow:none; --pitch1:var(--g2); --pitch2:#1a9446; --pline:rgba(255,255,255,.85); --kp:var(--g);
-    --ok:var(--g); --red:#d9363e; --shadow:0 4px 14px rgba(12,61,31,.07); --blur:none; --radius:16px;
+    --ok:var(--ja); --red:#d9363e; --shadow:0 4px 14px rgba(12,61,31,.07); --blur:none; --radius:16px;
     --font:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; --disp:"Archivo",sans-serif;
     --soft:rgba(255,213,46,.22); color-scheme:light;
     --y:#ffd52e; --on-y:#0c3d1f; --ink:#0c3d1f; --g:#0f6b35; --g2:#16893f; --ysoft:#fff7cc; --ysoft2:#fff3b0; --ybd:#e0b400; --ytxt:#8a6d00;
     --gsoft:#e3f1e7; --hdr-sub:#c9efd5; --hdr-bg:repeating-linear-gradient(90deg,#0f6b35 0 60px,#0e6532 60px 120px); --dot-bg:#ffffff; --dot-txt:#0c3d1f; --dot-ring:transparent;
+    --ja:#0f6b35; --lvg:#2f7d3a; --lvlg:#1a7a3c; --lvlsoft:#e8f3ec; --lvlring:#ffd84a;
   }
   body[data-theme="graslicht"]{background:var(--bg)}
   header{background:var(--hdr-bg);border-bottom:0;color:#fff}
@@ -742,14 +743,14 @@
   .whop.on{background:var(--gsoft);border-color:var(--g2);color:var(--txt)}
   .wissel{background:var(--ysoft)}
   .knvb{background:var(--ysoft);border-color:var(--y)}
-  .knvb span{color:var(--g)}
+  .knvb span{color:var(--ja)}
   .knvb.ok{background:var(--surf2);border-color:var(--line)}
   .switch{background:var(--gsoft)}
   .switch i{background:#9fb8a7}
   .switch.on{background:var(--ysoft2);border-color:var(--ybd)}
   .switch.on i{background:var(--g);box-shadow:none}
   .badge{background:var(--gsoft);color:var(--muted)}
-  .badge.ok{background:var(--gsoft);color:var(--g)}
+  .badge.ok{background:var(--gsoft);color:var(--ja)}
   .badge.live{background:var(--ysoft2);color:var(--ink)}
   .modal>.box{background:#ffffff;color:var(--txt)}
   .toast{background:var(--ink);color:#ffffff}
@@ -780,7 +781,7 @@
   .istep ol{margin:6px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}.istep li{margin:3px 0}
   .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid var(--line)}
   .ordiv{display:flex;align-items:center;gap:10px;margin:14px 0 8px;color:var(--muted);font-size:12px;font-weight:700}.ordiv:before,.ordiv:after{content:'';flex:1;height:1px;background:var(--line)}
-  .aumsg{background:#fff3f3;color:var(--red);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:600;margin:4px 0 10px}.aumsg.ok{background:#eefaf1;color:var(--g)}
+  .aumsg{background:#fff3f3;color:var(--red);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:600;margin:4px 0 10px}.aumsg.ok{background:#eefaf1;color:var(--ja)}
   .lbanner{display:flex;gap:10px;align-items:center;background:#fff8d6;border:1px solid var(--y);border-radius:16px;padding:10px 12px;margin:0 0 12px;font-size:13px;cursor:pointer}.lbanner span{flex:1}
   .mrow.inv{border-style:dashed}
   .aabtn{position:absolute;top:10px;right:10px;z-index:2;width:46px;height:46px;border-radius:14px;border:0;background:var(--y);color:var(--on-y);font-family:var(--disp);font-weight:900;font-size:20px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;gap:1px;cursor:pointer;box-shadow:0 3px 10px rgba(12,61,31,.15)}
@@ -848,13 +849,13 @@
   .attgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .attb{min-height:56px;border-radius:16px;font-family:var(--disp);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:6px 8px;line-height:1.1}
   .attb .ic{width:18px;height:18px;flex:none}
-  .attb.ja{border:0;background:var(--g);color:#fff}.attb.ja .ic{color:var(--y)}
+  .attb.ja{border:0;background:var(--ja);color:#fff}.attb.ja .ic{color:var(--y)}
   .attb.nee{border:2px dashed #9db8a6;background:#e3ece6;color:#5d7a66;font-weight:800}.attb.nee span{text-decoration:line-through}
   .attb.geen{border:2px solid var(--ybd);background:var(--ysoft);color:var(--ink)}.attb.geen .ic{color:var(--ytxt)}
   .coachopts{display:grid;gap:8px}.coachopts .attb{min-height:58px;font-size:18px}.coachopts .attb.sel{outline:3px solid var(--ink);outline-offset:2px}
   .attb small{font-size:11px;font-weight:700;opacity:.8;margin-left:4px}
   .attleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 10px}.attleg span{display:flex;align-items:center;gap:6px}
-  .attleg i{width:14px;height:14px;border-radius:4px;display:inline-block}.attleg i.ja{background:var(--g)}.attleg i.nee{background:#e3ece6;border:2px dashed #9db8a6}.attleg i.geen{background:var(--ysoft);border:2px solid var(--ybd)}
+  .attleg i{width:14px;height:14px;border-radius:4px;display:inline-block}.attleg i.ja{background:var(--ja)}.attleg i.nee{background:#e3ece6;border:2px dashed #9db8a6}.attleg i.geen{background:var(--ysoft);border:2px solid var(--ybd)}
   .atthead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:8px}.atthead h2{margin:0}
   .attcount{font-size:17px;font-weight:900;white-space:nowrap}.attcount b{font-size:34px;color:var(--g);line-height:1;margin-right:4px}
   .arv{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
@@ -871,7 +872,7 @@
   .wietimes small{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--hdr-sub)}.wietimes b{font-size:20px;font-weight:900}
   .wietimes span.hl{background:var(--y);color:var(--on-y)}.wietimes span.hl small{color:var(--ink)}
   .wiebig{height:96px;border-radius:20px;font-family:var(--disp);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-size:19px;font-weight:900}
-  .wiebig.ja{border:0;background:var(--g);color:#fff}.wiebig.nee{border:2px dashed #9db8a6;background:#e3ece6;color:var(--ink)}
+  .wiebig.ja{border:0;background:var(--ja);color:#fff}.wiebig.nee{border:2px dashed #9db8a6;background:#e3ece6;color:var(--ink)}
   .wiebig .ic{width:28px;height:28px}
   .tsel{display:flex;align-items:center;gap:4px}.tsel select{flex:1;min-width:0;text-align:center;font-size:19px;font-weight:900;padding:10px 6px}.tsel b{font-size:20px}
   .tsel.arin select{border:2px solid var(--ybd);background:var(--ysoft)}
@@ -1097,63 +1098,46 @@
   #print{display:none}
 
   /* ===================== Clubkleuren ===================== */
-  .logo.clublogo{width:auto;height:46px;min-width:46px;padding:4px 8px;border-radius:12px;background:#fff}
+  .logo.clublogo{width:auto;height:46px;min-width:46px;padding:4px 6px;border-radius:12px;background:#fff}
   .logo.clublogo img{width:auto;height:100%;max-width:150px}
-  /* RKVV Maliskamp: rood, groen en wit */
-  body[data-club="maliskamp"] .brand .club,body[data-club="emplina"] .brand .club{display:none}
-  body[data-club="maliskamp"]{
-    --bg:#f5f4f2; --surf2:#f7f6f4; --line:rgba(29,29,27,.12); --txt:#1d1d1b; --muted:#5c5a56;
-    --y:#e3061a; --on-y:#ffffff; --ink:#1d1d1b; --g:#3c854e; --g2:#3c854e; --ysoft:#fde8ea; --ysoft2:#fbd5d9; --ybd:#e3061a; --ytxt:#9c0414;
-    --gsoft:#e5f0e8; --hdr-sub:#5c5a56; --hdr-bg:#ffffff; --dot-bg:#ffffff; --dot-txt:#e3061a; --dot-ring:#e3061a;
-    --acc:#e3061a; --on-acc:#ffffff; --acc2:#3c854e; --kp:#1d1d1b; --pitch1:#3c854e; --pitch2:#357745;
-    --font:"Barlow",-apple-system,sans-serif; --disp:"Barlow Condensed","Barlow",sans-serif;
-  }
-  body[data-club="maliskamp"] header{color:#1d1d1b;border-bottom:4px solid #e3061a;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-  body[data-club="maliskamp"] .wordmark{color:#1d1d1b}
-  body[data-club="maliskamp"] .wordmark span{color:#e3061a}
-  body[data-club="maliskamp"] .wordmark .speed{background:linear-gradient(90deg,transparent,#e3061a) 6px 1px/14px 2.5px no-repeat,linear-gradient(90deg,transparent,#e3061a) 0 6px/20px 3px no-repeat,linear-gradient(90deg,transparent,#e3061a) 8px 11px/12px 2.5px no-repeat}
-  body[data-club="maliskamp"] .brand .club{color:#5c5a56}
-  body[data-club="maliskamp"] nav#nav{background:#f5f4f2;border-color:#e4e1dc}
-  body[data-club="maliskamp"] nav#nav button{color:#5c5a56}
-  body[data-club="maliskamp"] nav#nav button.on{background:#e3061a;color:#fff}
-  body[data-club="maliskamp"] header .pill.tpill{background:#fff;border-color:#e4e1dc;color:#1d1d1b}
-  body[data-club="maliskamp"] header .pill.tpill.on{background:#e3061a;border-color:#e3061a;color:#fff}
-  body[data-club="maliskamp"] header .pill.addt{border-color:#c9c5bf;color:#1d1d1b}
-  body[data-club="maliskamp"] .cloud{background:#f5f4f2;color:#1d1d1b}
-  body[data-club="maliskamp"] .logo.clublogo{padding:0;background:none;box-shadow:none}
-  body[data-club="maliskamp"] .mbig .mph{background:#fff;color:#e3061a}
-  body[data-club="maliskamp"] .scorebug .sbt{background:#e3061a}
-  body[data-club="maliskamp"] .scorebug .sbs{background:#ffffff;color:#e3061a;box-shadow:inset 0 0 0 2px #e3061a}
-  body[data-club="maliskamp"] .summary span,body[data-club="maliskamp"] a{color:#c00418}
-  body[data-club="maliskamp"] .wiehead{background:#ffffff;color:#1d1d1b;border:1px solid #e4e1dc;border-bottom:4px solid #e3061a;box-shadow:0 4px 14px rgba(0,0,0,.06)}
-  body[data-club="maliskamp"] .wiehead .svteam{color:#1d1d1b!important}
-  body[data-club="maliskamp"] .wiehead .logo.clublogo{background:none;padding:0;box-shadow:none}
-  body[data-club="maliskamp"] .wiedate{color:#e3061a}
-  body[data-club="maliskamp"] .wietitle{color:#1d1d1b}
-  body[data-club="maliskamp"] .wietimes span{background:#f5f4f2;color:#1d1d1b}
-  body[data-club="maliskamp"] .wietimes span.hl{background:#e3061a;color:#ffffff}
-  body[data-club="maliskamp"] .toast{background:#1d1d1b}
-  body[data-club="maliskamp"] .wietimes small,body[data-club="maliskamp"] .wiehead .club{color:#5c5a56!important}
-  body[data-club="maliskamp"] .wietimes span.hl small{color:rgba(255,255,255,.9)!important}
-  body[data-club="maliskamp"] .attb.ja .ic,body[data-club="maliskamp"] .wiebig.ja .ic{color:#fff}
-  body[data-club="maliskamp"] .attb.geen{background:#fff4d6;border-color:#d9a400}body[data-club="maliskamp"] .attb.geen .ic{color:#8a6d00}
-  body[data-club="maliskamp"] .attleg i.geen{background:#fff4d6;border-color:#d9a400}
-  /* RKVV Emplina: geel en blauw */
-  body[data-club="emplina"]{
-    --bg:#eef3fa; --surf2:#f2f6fb; --line:rgba(0,74,153,.14); --txt:#0b2547; --muted:#4a5d7a;
-    --y:#ffed00; --on-y:#002f63; --ink:#002f63; --g:#004a99; --g2:#1d63b3; --ysoft:#fff9c2; --ysoft2:#fff59a; --ybd:#c9b800; --ytxt:#5b4f00;
-    --gsoft:#e3ecf7; --hdr-sub:#d7e5f7; --hdr-bg:#004a99; --dot-bg:#ffed00; --dot-txt:#002f63; --dot-ring:#002f63;
-    --acc:#ffed00; --on-acc:#002f63; --acc2:#004a99; --kp:#004a99; --pitch1:#2f8a49; --pitch2:#2a7c42;
-    --font:"Inter",-apple-system,sans-serif; --disp:"Roboto Slab",Georgia,serif;
-  }
-  body[data-club="emplina"] header{border-bottom:4px solid #ffed00}
-  body[data-club="emplina"] .wordmark{font-family:"Roboto Slab",serif}
-  body[data-club="emplina"] .brand .club{color:#d7e5f7}
-  body[data-club="emplina"] .logo.clublogo{background:none;box-shadow:none;padding:0}
-  body[data-club="emplina"] .pl .nm{background:rgba(0,47,99,.75)}
-  body[data-club="emplina"] .scorebug .sbt{background:#002f63}
-  body[data-club="emplina"] input,body[data-club="emplina"] select,body[data-club="emplina"] textarea{border-color:rgba(0,74,153,.2)}
-  body[data-club="emplina"] .wiehead{border-bottom:4px solid #ffed00}
+  /* De kleuren zelf komen uit lookVars() (twee clubkleuren); hier alleen wat per plek anders moet.
+     Veld, wisselkleuren, aanwezig/afwezig en de gele Wisselen-knop blijven bij elke club gelijk. */
+  .clublook>header{--y:var(--hy);--on-y:var(--hony);color:var(--hdr-txt)}
+  .clublook>header .wordmark{color:var(--hdr-txt)}
+  .clublook>header .wordmark span{color:var(--hw)}
+  .clublook>header .wordmark .speed{--y:var(--hw)}
+  .clublook .mbig .mph{background:var(--on-y);color:var(--y)}
+  .clublook .btn.pri,.clublook .mbig{box-shadow:0 6px 16px rgba(0,0,0,.14)}
+  .clublook .benchp .bd,.clublook .num,.clublook .tbadge{color:var(--on-y)!important}
+  .clublook .wiedate{color:var(--yg)}
+  .clublook .wietimes small{color:rgba(255,255,255,.88)}
+  .clublook .wietimes span.hl small{color:var(--on-y)}
+  .clublook .sb.us{background:var(--sbg);color:var(--onsbg)}
+  .clublook input,.clublook select,.clublook textarea{border-color:var(--line)}
+  .clublook table.ov .cur{background:var(--ysoft2)}
+  .clublook .attb.ja .ic{color:#ffd52e}
+  .clublook .attb.geen,.clublook .attleg i.geen{background:#fff7cc;border-color:#e0b400}.clublook .attb.geen .ic{color:#8a6d00}
+  .clublook .lvl.on{background:var(--surf2)}
+  .clublook .hcarrow,.clublook .hcblk,.clublook .hcw,.clublook .hcpos,.clublook .hcbank,.clublook .fsopts{--y:#ffd52e;--on-y:#0c3d1f}
+  .clublook .logo.clublogo{box-shadow:none}
+  /* lichte kop: donkere letters en randen */
+  .hdrlight>header{box-shadow:0 2px 10px rgba(0,0,0,.08);border-bottom:3px solid var(--hy)}
+  .hdrlight>header nav#nav{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.12)}
+  .hdrlight>header nav#nav button:not(.on){color:var(--hdr-txt)}
+  .hdrlight>header .pill.tpill:not(.on){background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.18);color:var(--hdr-txt)}
+  .hdrlight>header .pill.addt{border-color:rgba(0,0,0,.35);color:var(--hdr-txt)}
+  .hdrlight>header .hmore{border-color:rgba(0,0,0,.25);background:rgba(0,0,0,.05);color:var(--hdr-txt)}
+  .hdrlight>header .cloud{background:rgba(0,0,0,.07);color:var(--hdr-txt)}
+  /* kaart en scherm Clubkleuren */
+  .lkrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}.lkrow .grow{flex:1;min-width:0}.lkrow b{display:block;font-size:15px}.lkrow small{font-size:12px;color:var(--muted);font-weight:600}
+  .lksw{width:34px;height:34px;border-radius:10px;border:1px solid rgba(0,0,0,.2);flex:none}
+  .lkrow input[type=color]{width:64px;height:48px;padding:4px;flex:none;border-radius:12px;cursor:pointer}
+  .lkprev{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:4px 0 14px;background:var(--bg)}
+  .lkprev header{position:static;padding:12px 14px}.lkprev .lkh{display:flex;align-items:center;gap:10px}
+  .lkprev .logo{width:40px;height:40px;flex:none}.lkprev .logo.clublogo{width:auto}
+  .lkprev .wordmark{font-size:22px!important}
+  .lkprev .lkt{display:flex;gap:6px;margin-top:10px}.lkprev .lkt span{border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;color:var(--hdr-txt)}.lkprev .lkt span.on{background:var(--y);color:var(--on-y)}
+  .lkprev .lkb{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
   /* ---- live compact: kopregel, scorekaart, naambordjes, kijken of wisselen ---- */
   body.livenow .phases.pbar{grid-template-columns:32px 1fr;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
   body.livenow .phases{grid-template-columns:32px repeat(4,auto);justify-content:space-between;align-items:center;gap:2px;padding:calc(2px + env(safe-area-inset-top)) 8px 2px;min-height:48px;box-sizing:border-box}
@@ -1188,7 +1172,7 @@
   .lvtabs2 button{flex:0 0 calc((100% - 12px) / 3);height:44px;border-radius:10px;border:1px solid #c9d6cb;background:#fff;color:#4a5a4d;font:inherit;font-size:13px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4px;scroll-snap-align:start;white-space:nowrap;overflow:hidden}
   .lvtabs2 button b{font-weight:800;font-size:13px}
   .lvtabs2 button small{font-weight:800;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  .lvtabs2 button.nu.on{border:0;background:#2f7d3a;color:#fff}
+  .lvtabs2 button.nu.on{border:0;background:var(--lvg);color:#fff}
   .lvtabs2 button.fut.on{border:2px dashed #6b7a6e;color:#161716}
   .lvtabs2 small.vv{color:#c2410c}
   .lvmode{height:44px;box-sizing:border-box;border-radius:12px;background:#f5d547;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 0 14px;color:#161716}
@@ -1236,7 +1220,7 @@
   .lfc.verv span{text-decoration:line-through}
   button.lfc.verv{cursor:pointer}
   .lfc .vlab{position:absolute;top:-9px;right:-6px;background:#c2410c;color:#fff;font-style:normal;font-size:9px;font-weight:900;letter-spacing:.5px;border-radius:6px;padding:1px 5px;line-height:1.3}
-  .lvres{margin-top:8px;background:#fff;border:2px solid #2f7d3a;border-radius:14px;padding:8px 10px 10px}
+  .lvres{margin-top:8px;background:#fff;border:2px solid var(--lvg);border-radius:14px;padding:8px 10px 10px}
   .lrt{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#4a5a4d}
   .lrg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
   .lrb{display:flex;flex-direction:column;align-items:center;justify-content:center;height:40px;box-sizing:border-box;border-radius:10px;border:0;background:#eceeec;color:#1d3b22;font:inherit;line-height:1.1;padding:0 4px;min-width:0}
@@ -1345,8 +1329,8 @@
   .wkzs{display:flex;flex-direction:column;gap:6px}
   .wkz{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
   .wkz i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #9aa79c}
-  .wkz.on{border-color:#2f7d3a;background:#eef6ef}
-  .wkz.on i{border:6px solid #2f7d3a}
+  .wkz.on{border-color:var(--lvg);background:#eef6ef}
+  .wkz.on i{border:6px solid var(--lvg)}
   .wkz small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
   .wsedit{background:var(--surf2);border-radius:12px;padding:0 10px;margin:4px 0}
   .wsvb{margin-top:10px;background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px}
@@ -1394,7 +1378,7 @@
   .tlgap.wis::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#161716}
   .tlgap.wis i{left:50%}
   .tl-prep .tls.sel,.tl-live .tls.view{background:#f5d547;box-shadow:inset 0 0 0 2px #161716}
-  .tl-live .tls.done{background:#2f7d3a;cursor:default}
+  .tl-live .tls.done{background:var(--lvg);cursor:default}
   .tl-live .tls.now{background:#f5d547}
   .tl-live .tls.now.view{box-shadow:inset 0 0 0 2px #161716}
   .tl-live .tls.fut{background:#fff;box-shadow:inset 0 0 0 1px #c9d6cb}
@@ -1424,16 +1408,16 @@
   /* ---- gebruiksniveaus en seintjes ---- */
   body[data-lvl="1"] #nav [data-tab="stats"]{display:none}
   .lvl{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:2px solid #dfe9e2;border-radius:16px;padding:12px 14px;margin:0 0 10px;font:inherit;color:#123;cursor:pointer}
-  .lvl.on{border-color:#1a7a3c;background:#f3fbf5;box-shadow:0 0 0 3px #ffd84a inset}
-  .lvl .nr{flex:none;width:34px;height:34px;border-radius:50%;background:#e8f3ec;color:#1a7a3c;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:17px}
-  .lvl.on .nr{background:#1a7a3c;color:#fff}
+  .lvl.on{border-color:var(--lvlg);background:#f3fbf5;box-shadow:0 0 0 3px var(--lvlring) inset}
+  .lvl .nr{flex:none;width:34px;height:34px;border-radius:50%;background:var(--lvlsoft);color:var(--lvlg);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .lvl.on .nr{background:var(--lvlg);color:#fff}
   .lvl b{display:block;font-size:16px;margin-bottom:2px}.lvl small{display:block;color:#5b6b62;font-size:13px;line-height:1.35}
   .lvl.sm{padding:10px 12px;margin-bottom:8px}.lvl.sm b{font-size:15px}.lvl.sm small{font-size:12.5px}
-  .lvdots{display:flex;gap:4px;margin-top:6px}.lvdots i{width:18px;height:5px;border-radius:3px;background:#dfe9e2}.lvdots i.f{background:#1a7a3c}
-  .lvtag{display:inline-block;font-size:11px;font-weight:800;background:#e8f3ec;color:#1a7a3c;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:middle}
+  .lvdots{display:flex;gap:4px;margin-top:6px}.lvdots i{width:18px;height:5px;border-radius:3px;background:#dfe9e2}.lvdots i.f{background:var(--lvlg)}
+  .lvtag{display:inline-block;font-size:11px;font-weight:800;background:var(--lvlsoft);color:var(--lvlg);border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:middle}
   .lvtxt{font-size:14.5px;line-height:1.4;margin:-4px 0 12px}.lvq{font-weight:800;margin:4px 0 10px}
   .lvnote{color:#5b6b62;font-size:12px;margin:2px 0 10px;text-align:center}
-  .card.lvlcard{border:2px solid #1a7a3c}
+  .card.lvlcard{border:2px solid var(--lvlg)}
   .nudge{background:#fff;border:2px solid #f2d34a;border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
   .nudge .nt{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px;line-height:1.35;color:#123}
   .nudge .nic{flex:none;width:34px;height:34px;border-radius:50%;background:#fff3b8;display:flex;align-items:center;justify-content:center;font-size:18px}
@@ -1447,15 +1431,15 @@
   .bigsb .sc span{font-size:50px;color:#777}
   .bigsb .s1pl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .bigsb .s1pl button{border:0;border-radius:18px;height:84px;font:inherit;font-weight:900;font-size:30px;cursor:pointer}
-  .bigsb .s1pl .u{background:#1a7a3c;color:#fff}.bigsb .s1pl .t{background:#fff;color:#151515}
-  .s1undo{display:block;margin:0 auto 14px;background:none;border:0;color:#1a7a3c;font:inherit;font-weight:700;text-decoration:underline;padding:8px;cursor:pointer}
+  .bigsb .s1pl .u{background:var(--lvlg);color:#fff}.bigsb .s1pl .t{background:#fff;color:#151515}
+  .s1undo{display:block;margin:0 auto 14px;background:none;border:0;color:var(--lvlg);font:inherit;font-weight:700;text-decoration:underline;padding:8px;cursor:pointer}
   .s1res{background:#151515;color:#fff;border-radius:20px;padding:16px;text-align:center;margin-bottom:12px}
   .s1res .r1{font-size:13px;color:#aaa;font-weight:700;letter-spacing:.06em}.s1res .r2{font-size:56px;font-weight:900;line-height:1.1}.s1res .r3{font-weight:700}
   .s1row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e3ece6;cursor:pointer}.s1row .grow{flex:1}.s1row b.sc{font-size:20px}
   .s1wgv{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.s1wgv b{font-size:26px;display:block}
   .l2hint{background:#fff;border:2px solid #dfe9e2;border-radius:14px;padding:10px 12px;font-weight:600;font-size:14px;margin:0 0 8px;text-align:center}
   .l2hint.on{background:#fff8d6;border-color:#f2d34a;font-weight:800}
-  .lrb.l2sel{border-color:#1a7a3c!important;box-shadow:0 0 0 3px #ffd84a}
+  .lrb.l2sel{border-color:var(--lvlg)!important;box-shadow:0 0 0 3px var(--lvlring)}
 </style>
 </head>
 <body>
@@ -1661,11 +1645,129 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 // Clublogo: eigen upload (bewaard op apparaat) of logo.png in de repo
 const LOGO_KEY = 'opstellingmaker.logo';
 let logoSrc = null;
-const CLUBS = {maliskamp: {logo: 'club-maliskamp.png', name: 'Maliskamp'}, emplina: {logo: 'club-emplina.png', name: 'Emplina'}};
-const clubKey = name => '';  // één ontwerp voor alle clubs
-function applyClub(name){ const k = clubKey(name); if (document.body.dataset.club !== k) document.body.dataset.club = k; return k; }
-const clubLogo = name => { const k = clubKey(name); return k ? `<img src="${CLUBS[k].logo}" alt="Logo ${esc(CLUBS[k].name)}">` : LOGO_MARK; };
-function renderLogo(){ const b = document.getElementById('logoBox'), k = applyClub(team().club); const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = k === 'maliskamp' ? '#ffffff' : k === 'emplina' ? '#004a99' : '#0f6b35'; if (b){ b.classList.toggle('clublogo', !!k); b.innerHTML = clubLogo(team().club); } const c = document.getElementById('clubName'); if (c && logoSrc && c.textContent && !c.querySelector('img')) c.insertAdjacentHTML('afterbegin', `<img src="${logoSrc}" alt="" class="clubimg">`); }
+// ===== Clubkleuren: per club twee kleuren (kop en knoppen) en een logo; de rest wordt hieruit afgeleid
+// look = {a: kop, b: knoppen, logo: data-URL of bestand} of {off: true} voor de standaardkleuren
+const LOOK_KEY = 'lineup.looks';
+const LOOK_START = {maliskamp: {a: '#ffffff', b: '#e3061a', logo: 'club-maliskamp.png'}, emplina: {a: '#004a99', b: '#ffed00', logo: 'club-emplina.png'}};
+let LOOKS = {}; try { LOOKS = JSON.parse(localStorage.getItem(LOOK_KEY)) || {}; } catch(e){}
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
+const lookOk = l => !!l && !l.off && isHex(l.a) && isHex(l.b);
+const lookLogo = l => /^(data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+|club-[a-z]+\.png)$/.test((l && l.logo) || '') ? l.logo : '';
+function lookOf(name){
+  const k = clubSlug(name); if (!k) return null;
+  const l = LOOKS[k] || LOOK_START[k];
+  return lookOk(l) ? l : null;
+}
+function setLooks(list){
+  let ch = false;
+  (list || []).forEach(c => { if (!c || !c.id) return; const o = JSON.stringify(LOOKS[c.id]), n = JSON.stringify(c.look || undefined); if (o === n) return; ch = true; if (c.look) LOOKS[c.id] = c.look; else delete LOOKS[c.id]; });
+  if (!ch) return;
+  try { localStorage.setItem(LOOK_KEY, JSON.stringify(LOOKS)); } catch(e){}
+  renderLogo();
+}
+// mag deze gebruiker de clublijst niet lezen, dan alleen de clubs van de eigen teams
+async function loadOwnLooks(){
+  for (const k of new Set(S.teams.map(t => clubSlug(t.club)).filter(Boolean))){ try { const c = await cloud.api.clubGet(k); if (c) setLooks([{id: k, look: c.look}]); } catch(e){} }
+}
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const cMix = (a, b, p) => { const x = hexRgb(a), y = hexRgb(b); return '#' + x.map((v, i) => Math.round(v * p + y[i] * (1 - p)).toString(16).padStart(2, '0')).join(''); };   // p = aandeel van a
+const cLum = h => { const [r, g, b] = hexRgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const cCon = (a, b) => { const x = cLum(a), y = cLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const darkTo = (c, bg, min) => { let p = 1, o = c; while (cCon(o, bg) < min && p > 0){ p -= .04; o = cMix(c, '#000000', Math.max(0, p)); } return o; };
+function lookVars(l){
+  const W = '#ffffff', grey = c => { const [r, g, b] = hexRgb(c); return Math.max(r, g, b) - Math.min(r, g, b) < 24; };
+  const a = l.a.toLowerCase(), b0 = l.b.toLowerCase();
+  // hoofdkleur voor tekst en vlakken op wit: de kop, of de knopkleur als de kop (bijna) wit of grijs is
+  const main = grey(a) && !grey(b0) ? b0 : cLum(a) > .8 && cLum(b0) < cLum(a) ? b0 : a;
+  const g = darkTo(main, W, 5.2), ink = darkTo(cMix(g, '#000000', .55), W, 12), bg = cMix(g, W, .045);
+  const b = cCon(b0, W) < 1.12 ? g : b0;                      // witte knoppen vallen weg op een witte kaart
+  const on = c => cCon(W, c) >= 4.5 ? W : cCon(ink, c) >= 4.5 ? ink : '#000000';
+  const ht = on(a), hy = cCon(b, a) >= 1.5 ? b : ht, ysoft = cMix(b, W, .14);
+  const sb = [main, g, b, cMix(g, W, .6)].find(c => cCon(c, '#151515') >= 1.8) || W;
+  return {vars: {'--bg': bg, '--surf2': cMix(g, W, .035), '--line': `rgba(${hexRgb(g).join(',')},.18)`, '--ink': ink, '--txt': ink, '--muted': darkTo(cMix(ink, W, .7), bg, 5),
+    '--g': g, '--g2': g, '--gsoft': cMix(g, W, .11), '--y': b, '--on-y': on(b), '--ysoft': ysoft, '--ysoft2': cMix(b, W, .24), '--ybd': darkTo(b, W, 1.9), '--ytxt': darkTo(b, ysoft, 5),
+    '--acc': b, '--on-acc': on(b), '--acc2': g, '--kp': g, '--soft': `rgba(${hexRgb(b).join(',')},.22)`, '--yg': cCon(b, g) >= 4.5 ? b : W,
+    '--hdr-bg': a, '--hdr-txt': ht, '--hdr-sub': cMix(ht, a, .85), '--hy': hy, '--hony': on(hy), '--hw': cCon(b, a) >= 3 ? b : ht,
+    '--sbg': sb, '--onsbg': on(sb), '--lvg': g, '--lvlg': g, '--lvlsoft': cMix(g, W, .11), '--lvlring': cMix(b, W, .6), '--pitch1': '#16893f', '--pitch2': '#1a9446'},
+    light: ht !== W, head: a};
+}
+function applyClub(name){
+  const l = lookOf(name), v = l && lookVars(l), css = v ? `body.clublook{${Object.entries(v.vars).map(([k, x]) => k + ':' + x).join(';')}}` : '';
+  let st = document.getElementById('clubLook');
+  if (!st){ st = document.createElement('style'); st.id = 'clubLook'; document.head.appendChild(st); }
+  if (st.textContent !== css) st.textContent = css;
+  document.body.classList.toggle('clublook', !!v); document.body.classList.toggle('hdrlight', !!(v && v.light));
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = v ? v.head : '#0f6b35';
+  return l;
+}
+const hasClubLogo = name => !!lookLogo(lookOf(name));
+const clubLogo = name => { const src = lookLogo(lookOf(name)); return src ? `<img src="${src}" alt="Logo ${esc(name)}">` : LOGO_MARK; };
+function renderLogo(){
+  const name = team().club, b = document.getElementById('logoBox');
+  if (!document.body.classList.contains('gate')) applyClub(name);
+  if (b){ b.classList.toggle('clublogo', hasClubLogo(name)); b.innerHTML = clubLogo(name); }
+  const c = document.getElementById('clubName'); if (c && logoSrc && c.textContent && !c.querySelector('img')) c.insertAdjacentHTML('afterbegin', `<img src="${logoSrc}" alt="" class="clubimg">`);
+}
+// alleen de eigenaar, of de clubbeheerder van precies deze club
+const canEditLook = k => !!k && (adm.owner || adm.clubs.some(c => c.key === k));
+// kaart in Beheer
+function lookCard(k, name){
+  if (!canEditLook(k)) return '';
+  const l = lookOf(name) || lookOf(k);
+  return `<div class="card"><h2>🎨 Clubkleuren</h2><div class="lkrow">${l ? `<span class="lksw" style="background:${l.a}"></span><span class="lksw" style="background:${l.b}"></span>` : ''}<span class="grow"><b>${l ? 'Eigen kleuren' : 'Standaardkleuren'}</b><small>Alle teams van ${esc(name)} zien de app zo.</small></span></div>
+    <button class="btn full" data-act="admLook" data-id="${esc(k)}">Kleuren en logo aanpassen</button></div>`;
+}
+// logo verkleinen, zodat het in de clubgegevens past
+function shrinkLogo(file){
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('geen afbeelding')); };
+    im.onload = () => {
+      let out = '';
+      for (const h of [144, 112, 80]){
+        const w0 = im.naturalWidth || 200, h0 = im.naturalHeight || 200, f = Math.min(h / h0, h * 2.6 / w0), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w0 * f)); c.height = Math.max(1, Math.round(h0 * f));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/png');
+        if (out.length < 45000) break;
+      }
+      URL.revokeObjectURL(u); res(out);
+    };
+    im.src = u;
+  });
+}
+// scherm om kop, knoppen en logo te kiezen; geeft de nieuwe look terug, of null bij annuleren
+function lookSheet(k, name){
+  const cur = lookOf(name) || lookOf(k), v = {a: cur ? cur.a : '#0f6b35', b: cur ? cur.b : '#ffd52e', logo: lookLogo(cur)};
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = iconize(`<div class="box"><h2 style="margin-top:0">Clubkleuren ${esc(name)}</h2><div id="lkPrev"></div>
+      <label class="lkrow"><span class="grow"><b>Kop</b><small>De balk bovenin</small></span><input type="color" id="lkA" value="${v.a}"></label>
+      <label class="lkrow"><span class="grow"><b>Knoppen</b><small>Knoppen en gekozen tabs</small></span><input type="color" id="lkB" value="${v.b}"></label>
+      <div class="grid2" style="margin-bottom:10px"><button class="btn" data-lk="swap">Kleuren omdraaien</button><button class="btn" data-lk="logo">Logo kiezen</button></div>
+      <button class="btn full" data-lk="nologo" style="margin-bottom:10px">Logo weghalen</button>
+      <input type="file" id="lkF" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none">
+      <div class="muted" style="margin-bottom:12px">De app kiest zelf donkere of lichte letters, zodat alles leesbaar blijft.</div>
+      <div class="grid2"><button class="btn" data-lk="no">Annuleren</button><button class="btn pri" data-lk="ok">Opslaan</button></div>
+      <button class="btn full" data-lk="off" style="margin-top:10px">Terug naar standaardkleuren</button></div>`);
+    document.body.appendChild(d);
+    const $ = q => d.querySelector(q), done = x => { d.remove(); res(x); };
+    const draw = () => {
+      const t = lookVars(v), st = Object.entries(t.vars).map(([n, x]) => n + ':' + x).join(';');
+      $('#lkPrev').innerHTML = `<div class="lkprev clublook ${t.light ? 'hdrlight' : ''}" style="${st}"><header><div class="lkh"><div class="logo ${v.logo ? 'clublogo' : ''}">${v.logo ? `<img src="${v.logo}" alt="">` : LOGO_MARK}</div><div class="app wordmark"><i class="speed"></i>Line<span>MeUp</span></div></div><div class="lkt"><span class="on">Wedstrijden</span><span>Statistieken</span></div></header><div class="lkb"><div class="btn pri" style="text-align:center">Nieuwe wedstrijd</div><b style="color:var(--txt)">Zo lezen gewone letters</b></div></div>`;
+      $('#lkA').value = v.a; $('#lkB').value = v.b; $('[data-lk="nologo"]').hidden = !v.logo;
+    };
+    d.addEventListener('input', e => { if (e.target.id === 'lkA') v.a = e.target.value; else if (e.target.id === 'lkB') v.b = e.target.value; else return; draw(); });
+    $('#lkF').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { v.logo = await shrinkLogo(f); draw(); } catch(x){ toast('Dit bestand lukt niet, kies een PNG of JPG'); } });
+    d.addEventListener('click', e => {
+      if (e.target === d) return done(null);
+      const x = (e.target.closest('[data-lk]') || {dataset: {}}).dataset.lk; if (!x) return;
+      e.stopPropagation();
+      if (x === 'no') done(null); else if (x === 'off') done({a: v.a, b: v.b, logo: '', off: true}); else if (x === 'ok') done({a: v.a, b: v.b, logo: v.logo, off: false});
+      else if (x === 'swap'){ [v.a, v.b] = [v.b, v.a]; draw(); } else if (x === 'logo') $('#lkF').click(); else if (x === 'nologo'){ v.logo = ''; draw(); }
+    });
+    draw();
+  });
+}
 function loadLogo(){
   const own = localStorage.getItem(LOGO_KEY);
   if (own){ logoSrc = own; render(); return; }
@@ -6633,7 +6735,7 @@ function viewSurvey(){
   if (SV.step === 'load') return `<div class="card empty"><b>⚽</b>Even laden…</div>`;
   if (SV.step === 'error') return `<div class="card empty"><b>⚠️</b>${esc(SV.err)}</div>`;
   applyClub(d.club);
-  const head = `<div class="svhead"><div class="logo ${clubKey(d.club) ? 'clublogo' : ''}">${clubLogo(d.club)}</div><div><div class="club">${esc(d.club || '')}</div><div class="svteam">${esc(d.team)}</div></div></div>`;
+  const head = `<div class="svhead"><div class="logo ${hasClubLogo(d.club) ? 'clublogo' : ''}">${clubLogo(d.club)}</div><div><div class="club">${esc(d.club || '')}</div><div class="svteam">${esc(d.team)}</div></div></div>`;
   if (SV.step === 'done') return head + `<div class="card empty"><b>🎉</b><h2 style="margin:6px 0">Bedankt, ${esc(niceFirst(SV.first))}!</h2>Je trainer ziet nu je favoriete posities.<br><br><button class="btn" data-sv="again">Opnieuw invullen</button></div>`;
   if (SV.step === 'name' && (d.players || []).length) return head + `
   <div class="card">
@@ -6887,7 +6989,8 @@ async function detectAdmin(){
   adm.owner = false; adm.clubs = [];
   const uid = myUid(); if (!uid || !cloud.api || !cloud.api.clubAdminsList) return updateAdminTab();
   try { await cloud.api.usersList(1); adm.owner = true; } catch(e){}
-  try { const cs = await cloud.api.clubAdminsList(); adm.clubs = cs.filter(c => c.uids && c.uids[uid]).map(c => ({key: c.id, name: c.name || c.id})); adm.allClubs = cs; } catch(e){}
+  try { const cs = await cloud.api.clubAdminsList(); adm.clubs = cs.filter(c => c.uids && c.uids[uid]).map(c => ({key: c.id, name: c.name || c.id})); adm.allClubs = cs; setLooks(cs); }
+  catch(e){ await loadOwnLooks(); }
   if (!adm.club && adm.clubs.length) adm.club = adm.clubs[0].key;
   // geen beheerder (meer)? dan ook geen meekijk-teams op deze telefoon
   if (!adm.owner && !adm.clubs.length){ const w = Object.keys(cloudMap()).filter(k => cloudMap()[k].admin); if (w.length) w.forEach(k => dropTeam(k)); }
@@ -7561,7 +7664,7 @@ function admOverview(){
 function admMyClubCard(){
   const c = (adm.data.clubs || [])[0] || (adm.clubs || []).find(x => x.key === adm.club) || {};
   const admins = Object.entries(c.uids || {});
-  return `<div class="card"><h2>🛡️ Clubbeheer</h2>
+  return `${lookCard(adm.club, c.name || adm.club)}<div class="card"><h2>🛡️ Clubbeheer</h2>
     ${admins.map(([u, x]) => arow(x.name || x.email, esc(x.name || x.email || 'Beheerder') + (u === myUid() ? ' (jij)' : ''), esc(x.email || ''))).join('') || '<div class="muted">–</div>'}
     <button class="btn full" style="margin-top:10px" data-act="admAddAdmin" data-id="${esc(adm.club || '')}">＋ Clubbeheerder toevoegen</button>
     <button class="btn full" style="margin-top:10px" data-act="admTransfer">🔁 Beheer overdragen aan een andere trainer</button>
@@ -7639,7 +7742,7 @@ function admTrainerView(u){
 function admClubView(k){
   const d = adm.data, c = d.clubs.find(x => x.id === k), ts = d.teams.filter(t => (t.club || '-') === k);
   const name = (c && c.name) || (ts[0] && ts[0].clubName) || (k === '-' ? 'Zonder club' : k);
-  const cnt = clubCounts(k), ck = clubKey(name);
+  const cnt = clubCounts(k), ck = hasClubLogo(name);
   const admins = c && c.uids ? Object.entries(c.uids) : [];
   const adminCard = `<div class="card"><details data-key="clAdm" ${ui.open.clAdm ? 'open' : ''}><summary>🛡️ Clubbeheerders · ${admins.length ? esc(admins.map(([, x]) => x.name || x.email).join(', ')) : 'nog niemand'}</summary>
       <div style="margin-top:8px">${admins.map(([u, x]) => arow(x.name, esc(x.name || x.email), esc(x.email || ''), `<button class="btn sm" data-act="admReplaceClubAdmin" data-id="${esc(k + '|' + u)}">🔁 Overnemen</button> <button class="x" data-act="admRemoveClubAdmin" data-id="${esc(k + '|' + u)}" title="Clubbeheerder weghalen" aria-label="Clubbeheerder ${esc(x.name || x.email || '')} weghalen">×</button>`)).join('') || '<div class="muted">Nog geen beheerders.</div>'}
@@ -7649,7 +7752,7 @@ function admClubView(k){
   return `<div class="card"><div style="display:flex;align-items:center;gap:12px">${ck ? `<span class="logo clublogo" style="box-shadow:none">${clubLogo(name)}</span>` : ''}<h2 style="margin:0;font-size:24px">${esc(name)}</h2></div>
       <div class="atiles" style="margin-top:10px">${tile(cnt.teams, `teams${cnt.waitTeams ? ` (${cnt.waitTeams} wachten)` : ''}`)}${tile(cnt.trainers, `trainers${cnt.waitTrainers ? ` (${cnt.waitTrainers} wachten)` : ''}`)}${tile(cnt.players, 'spelers')}</div></div>
     ${admTeamsCard(ts, k === '-' ? '' : k)}
-    ${k !== '-' ? adminCard + admLinkCard(k, true) : ''}
+    ${k !== '-' ? lookCard(k, name) + adminCard + admLinkCard(k, true) : ''}
     ${adm.owner && k !== '-' ? `<button class="btn red full" style="margin:12px 0" data-act="admDelClub" data-id="${esc(k)}">🗑️ Club verwijderen</button>` : ''}`;
 }
 // ---- meekijken (alleen lezen)
@@ -7885,6 +7988,13 @@ async function admAction(act, id){
       if (!us){ await tell('Er is nog niemand met dit e-mailadres ingelogd in LineMeUp. Vraag diegene eerst één keer in te loggen.'); return; }
       const cl = d.clubs.find(y => y.id === id);
       await api.clubAdminsSet(id, {name: (cl && cl.name) || (d.teams.find(t => t.club === id) || {}).clubName || id, uids: {[us.id]: {name: us.name || '', email: us.email || ''}}}); return reload(`${us.name || mail} is nu clubbeheerder`); }
+    if (act === 'admLook'){
+      if (!canEditLook(id)){ await tell('Alleen de clubbeheerder van deze club of de eigenaar kan de clubkleuren aanpassen.'); return; }
+      const cl = d.clubs.find(x => x.id === id), cname = (cl && cl.name) || (d.teams.find(t => t.club === id) || {}).clubName || id;
+      const v = await lookSheet(id, cname); if (!v) return;
+      await api.clubAdminsSet(id, cl && cl.name ? {look: v} : {name: cname, look: v});   // clubbeheerder mag van de regels alleen look wijzigen
+      setLooks([{id, look: v}]); return reload(v.off ? 'Standaardkleuren teruggezet' : 'Clubkleuren opgeslagen');
+    }
     if (act === 'admNewClub'){
       const names = [...new Set([...d.clubs.map(c => c.name), ...d.teams.map(t => t.clubName)])].filter(Boolean);
       const n = await newClubSheet(names); if (!n) return;
@@ -8253,7 +8363,7 @@ function viewWie(){
   const title = d.tour ? `🏆 ${d.tour}` : d.home === false ? `${d.opponent || 'Tegenstander'} – ${d.club || d.teamLabel}` : `${d.club || d.teamLabel} – ${d.opponent || 'Tegenstander'}`;
   return `
   <div class="wiehead">
-    <div class="svhead" style="margin:0"><div class="logo ${clubKey(d.club) ? 'clublogo' : ''}">${clubLogo(d.club)}</div><div><div class="club" style="color:var(--hdr-sub)">${esc(d.club || '')}</div><div class="svteam" style="color:#fff">${esc(d.teamLabel)}</div></div></div>
+    <div class="svhead" style="margin:0"><div class="logo ${hasClubLogo(d.club) ? 'clublogo' : ''}">${clubLogo(d.club)}</div><div><div class="club" style="color:var(--hdr-sub)">${esc(d.club || '')}</div><div class="svteam" style="color:#fff">${esc(d.teamLabel)}</div></div></div>
     <div class="wiedate">${esc(dt)}</div>
     <div class="wietitle">${esc(title)}</div>
     <div class="wietimes"><span class="hl"><small>AANWEZIG</small><b>${esc(hhmm(d.arrive) || 'Nog niet bekend')}</b></span><span><small>${d.tour ? 'START' : 'AFTRAP'}</small><b>${esc(hhmm(d.kickoff) || 'Nog niet bekend')}</b></span><span><small>${d.tour ? 'CA. KLAAR' : 'WAAR'}</small><b>${d.tour ? (esc(hhmm(d.end)) || '–') : d.home === false ? 'Uit' : 'Thuis'}</b></span></div>
@@ -8295,7 +8405,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-18.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -8428,6 +8538,7 @@ function firebaseApi(){
       eventAdd: (club, v) => fs.setDoc(d('clubIndex', club, 'events', 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), v),
       eventsClub: async club => (await fs.getDocs(fs.collection(db, 'clubIndex', club, 'events'))).docs.map(x => ({id: x.id, ...x.data()})),
       clubAdminJoin: async (club, via, clubName, info) => { const ref = d('clubAdmins', club), snap = await fs.getDoc(ref); const v = {uids: {[cloud.user.uid]: info}, via}; if (!snap.exists()) v.name = clubName || club; await fs.setDoc(ref, v, {merge: true}); },
+      clubGet: async club => data(await fs.getDoc(d('clubAdmins', club))),
       clubAdminsSet: (club, v) => fs.setDoc(d('clubAdmins', club), v, {merge: true}),
       clubAdminsDel: club => fs.deleteDoc(d('clubAdmins', club)),
       eventDel: (club, eid) => fs.deleteDoc(d('clubIndex', club, 'events', eid)),
@@ -9127,7 +9238,7 @@ function inviteSheet(inv, url){
     const standalone = isStandalone();
     const lbl = inv.teamLabel || 'een team';
     d.innerHTML = iconize(`<div class="box" style="max-height:90vh;overflow:auto">
-      <div class="svhead" style="margin:0 0 10px"><div class="logo ${clubKey(inv.club) ? 'clublogo' : ''}">${clubLogo(inv.club)}</div><div><div class="club">${esc(inv.club || 'LineMeUp')}</div><div class="svteam">${esc(lbl)}</div></div></div>
+      <div class="svhead" style="margin:0 0 10px"><div class="logo ${hasClubLogo(inv.club) ? 'clublogo' : ''}">${clubLogo(inv.club)}</div><div><div class="club">${esc(inv.club || 'LineMeUp')}</div><div class="svteam">${esc(lbl)}</div></div></div>
       <p style="margin-top:0;font-size:15px;font-weight:500;line-height:1.45">Hoi ${esc(inv.multi ? 'trainer' : (inv.name || 'trainer'))}! ${inv.kind === 'clublink' ? `<b>${esc(inv.byName || 'De club')}</b> nodigt je uit voor <b>${esc(inv.clubName || 'de club')}</b> in LineMeUp. Je maakt je eigen team aan, of haakt aan bij een team dat er al is.` : inv.kind === 'clubadmin' ? `<b>${esc(inv.byName || 'De eigenaar')}</b> nodigt je uit om <b>clubbeheerder</b> te worden van <b>${esc(inv.clubName || 'de club')}</b>. Je ziet dan alle teams en trainers van de club en kunt trainers uitnodigen.` : inv.kind === 'newteam' ? `<b>${esc(inv.byName || 'De club')}</b> nodigt je uit om trainer te worden van <b>${esc(lbl)}</b>${inv.clubName ? ' bij ' + esc(inv.clubName) : ''}. Na het inloggen staat je team klaar en voeg je je spelers toe.` : `<b>${esc(inv.byName || 'Een trainer')}</b> deelt <b>${esc(lbl)}</b> met je in LineMeUp. Samen maken jullie de opstellingen; wijzigingen zien jullie bij elkaar meteen.`}</p>
       <div class="muted" style="margin:-4px 0 12px;font-size:13px">🔒 Je logt één keer in met Google of met je e-mailadres. Zo kan alleen jij bij jouw teams.</div>
       <button class="btn pri full big" data-r="ok">✅ Meedoen</button>
