@@ -3789,7 +3789,7 @@ async function lvWisKlaar(m){
   const n = pairs.length, wt = `${n} wissel${n === 1 ? '' : 's'}`;
   if (cur >= last){ if (n) await lvWisExtra(m, pairs); else { ui.lv = null; render(); } return; }
   const r = await sheetPick(`<h3 class="wktit">Wat was dit?</h3>
-    <button class="wkeus plan" data-r="nieuw"><b>Geplande wissel</b><span>${esc(wisselNaam(m.settings, times[cur + 1][0]))}</span></button>
+    <button class="wkeus plan" data-r="nieuw"><b>Gepland wisselmoment</b><span>${esc(wisselNaam(m.settings, times[cur + 1][0]))}</span></button>
     <button class="wkeus extra" data-r="extra"><b>Extra wissel</b><span>Tussendoor</span></button>
     <button class="btn full wkann" data-r="no">Terug</button>`);
   if (r === 'extra'){ if (n) await lvWisExtra(m, pairs); else { ui.lv = null; render(); } }
@@ -8917,7 +8917,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.14';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.15';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
