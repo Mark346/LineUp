@@ -3135,7 +3135,7 @@ function viewScore1(m){
   if (m.phase === 'done') return `<div class="fsz fs0">${back}
     <div class="s1res"><div class="r1">EINDSTAND</div><div class="r2">${L[1]} – ${R[1]}</div><div class="r3">${esc(matchTitle(m))}</div></div>
     <div class="muted" style="text-align:center;margin-bottom:14px">Opgeslagen in je wedstrijden ✓</div>
-    ${nudge('n1score', '⚽', 'Wil je ook bijhouden wie er scoorde? Met Opstelling kies je bij elk doelpunt de maker.')}
+    ${nudge('n1score', '⚽', 'Wil je ook bijhouden wie er scoorde? Met Opstelling kies je bij elk doelpunt de maker en kun je wisselen. Met Wisselplan plan je ook je wissels vooruit.')}
     <button class="btn full" data-act="back">Klaar</button>
     <div style="text-align:center;margin:22px 0 0"><button class="linkback" data-act="s1Edit">✏️ Toch iets aanpassen</button></div>
     <div style="text-align:center;margin:18px 0 24px"><button class="linkred" data-act="delMatch">Wedstrijd verwijderen</button></div></div>`;
@@ -8903,7 +8903,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.7';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.8';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
