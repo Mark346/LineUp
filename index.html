@@ -1116,7 +1116,7 @@
   .clublook .wiedate{color:var(--yg)}
   .clublook .wietimes small{color:rgba(255,255,255,.88)}
   .clublook .wietimes span.hl small{color:var(--on-y)}
-  .clublook .sb.us{background:var(--sbg);color:var(--onsbg)}
+  .clublook .sb.us,.clublook .bigsb .s1pl .u{background:var(--sbg);color:var(--onsbg)}
   .clublook input,.clublook select,.clublook textarea{border-color:var(--line)}
   .clublook table.ov .cur{background:var(--ysoft2)}
   .clublook .attb.ja .ic{color:#ffd52e}
@@ -1431,7 +1431,8 @@
   .bigsb{background:#151515;color:#fff;border-radius:22px;padding:18px 14px 16px;margin:4px 0 10px}
   .bigsb .tn{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-weight:800;font-size:15px;gap:10px}
   .bigsb .tn small{display:block;font-size:11px;letter-spacing:.08em;color:#9aa;font-weight:700}
-  .bigsb .sc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;font-weight:900;font-size:84px;line-height:1;margin:10px 0 14px}
+  /* cijfers staan altijd op zwart, welke clubkleuren er ook zijn */
+  .bigsb .sc{background:#151515;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;font-weight:900;font-size:84px;line-height:1;margin:10px 0 14px}
   .bigsb .sc span{font-size:50px;color:#777}
   .bigsb .s1pl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .bigsb .s1pl button{border:0;border-radius:18px;height:84px;font:inherit;font-weight:900;font-size:30px;cursor:pointer}
@@ -1439,7 +1440,7 @@
   .s1undo{display:block;margin:0 auto 14px;background:none;border:0;color:var(--lvlg);font:inherit;font-weight:700;text-decoration:underline;padding:8px;cursor:pointer}
   .s1res{background:#151515;color:#fff;border-radius:20px;padding:16px;text-align:center;margin-bottom:12px}
   .s1res .r1{font-size:13px;color:#aaa;font-weight:700;letter-spacing:.06em}.s1res .r2{font-size:56px;font-weight:900;line-height:1.1}.s1res .r3{font-weight:700}
-  .s1row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e3ece6;cursor:pointer}.s1row .grow{flex:1}.s1row b.sc{font-size:20px}
+  .s1row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e3ece6;cursor:pointer}.s1row .grow{flex:1}.s1row b.sc{font-size:20px;background:none}
   .s1wgv{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.s1wgv b{font-size:26px;display:block}
   .l2hint{background:#fff;border:2px solid #dfe9e2;border-radius:14px;padding:10px 12px;font-weight:600;font-size:14px;margin:0 0 8px;text-align:center}
   .l2hint.on{background:#fff8d6;border-color:#f2d34a;font-weight:800}
@@ -8902,7 +8903,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.6';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.7';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
