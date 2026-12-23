@@ -8137,7 +8137,8 @@ function admTeamView(id){
       <div class="atiles">${tile(t.players.length, 'spelers')}${tile(t.played, 'gespeeld')}${tile(t.won, 'gewonnen')}</div><div class="muted" style="margin-top:8px">Laatst gewijzigd: ${ago(t.updated)}</div></div>
     <div class="card"><div class="ahead"><h2>Trainers</h2><button class="btn sm" data-act="admInviteTeam" data-id="${esc(id)}">＋ Uitnodigen</button></div>
       ${Object.entries(t.members).map(([u, role]) => { const p = t.people[u] || {}; return `<div class="arowx">${arow(p.name, esc(p.name || 'Trainer'), `${esc(p.email || '')}${p.email ? ' · ' : ''}trainer`, achip('›'), 'admTrainer', u)}<button class="x" data-act="admKick" data-id="${esc(id + '|' + u)}" aria-label="Verwijderen uit team">×</button></div>`; }).join('')}
-      ${t.invites.map(iv => arow(iv.name, esc(iv.name), 'uitgenodigd · nog niet meegedaan', achip('Wacht'))).join('')}</div>
+      ${t.invites.map(iv => arow(iv.name, esc(iv.name), 'uitgenodigd · nog niet meegedaan', achip('Wacht'))).join('')}
+      ${t.members[myUid()] ? '' : `<button class="btn full" style="margin-top:10px" data-act="admJoinSelf" data-id="${esc(id)}">Mijzelf toevoegen als trainer</button>`}</div>
     <div class="card"><h2>Spelers</h2><div class="achips">${t.players.map(p => achip(p.name)).join('') || '<span class="muted">Nog geen spelers.</span>'}</div></div>
     <div class="card"><div class="ahead"><h2>Wedstrijden</h2></div>
       ${t.matches.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(m => {
@@ -8457,6 +8458,14 @@ async function admAction(act, id){
       adm.view = null; adm.data = null; await loadAdmin(true); render(); window.scrollTo(0, 0); toast(`Club ${name} verwijderd`); return;
     }
     if (act === 'admWatchUser'){ return watchUser(id.split('|')[0]); }
+    if (act === 'admJoinSelf'){
+      const t = d.teams.find(x => x.id === id); if (!t) return;
+      if (!await ask(`Jezelf toevoegen als trainer van ${t.label}? Het team komt dan ook in je eigen app te staan.`, 'Toevoegen')) return;
+      const watch = Object.keys(cloudMap()).find(k => cloudMap()[k].id === id && cloudMap()[k].admin);
+      const tid = await joinRemote(id, '', watch);
+      S.active.team = tid; ui.matchId = null; commit();
+      return reload(`Je bent nu trainer van ${t.label}`);
+    }
     if (act === 'admInvite' || act === 'admInviteTeam') return admInviteSheet(act === 'admInviteTeam' ? {team: id} : {club: id});
   } catch(e){ console.error(e); tell('Dat lukt niet: ' + (e.message || e)); }
 }
@@ -8832,7 +8841,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.4';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.5';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -9509,15 +9518,18 @@ function dropTeam(tid){
 async function joinRemote(rid, iid, replaceTid){
   const uid = myUid(), api = cloud.api;
   let r = await api.teamGet(rid).catch(() => null);
-  if (!r){
-    const inv = await api.inviteGet(iid).catch(() => null);
-    if (!inv || inv.team !== rid) throw new Error('Deze uitnodiging werkt niet (meer). Vraag de trainer om een nieuwe link.');
-    if (!inv.multi){
-      if (inv.usedBy && inv.usedBy !== uid) throw new Error('Deze uitnodiging is al door iemand anders gebruikt. Vraag de trainer om een nieuwe link.');
-      if (!inv.usedBy) await api.inviteClaim(iid, uid, myName());
+  // een beheerder kan het team al lezen zonder trainer te zijn: kijk dus of je er echt bij hoort
+  if (!r || !(r.members || {})[uid]){
+    const inv = iid ? await api.inviteGet(iid).catch(() => null) : null;
+    if (iid || !r){
+      if (!inv || inv.team !== rid) throw new Error('Deze uitnodiging werkt niet (meer). Vraag de trainer om een nieuwe link.');
+      if (!inv.multi){
+        if (inv.usedBy && inv.usedBy !== uid) throw new Error('Deze uitnodiging is al door iemand anders gebruikt. Vraag de trainer om een nieuwe link.');
+        if (!inv.usedBy) await api.inviteClaim(iid, uid, myName());
+      }
     }
-    await api.teamJoin(rid, uid, iid);
-    { const pk = clubSlug(inv.club || ''); if (pk) api.pendingDel(pk, iid).catch(() => {}); }
+    await api.teamJoin(rid, uid, iid || 'beheer');
+    { const pk = inv ? clubSlug(inv.club || '') : ''; if (pk) api.pendingDel(pk, iid).catch(() => {}); }
     r = await api.teamGet(rid);
   }
   const td = teamFromRemote(r, null); if (!td) throw new Error('Dit team kon niet geladen worden.');
@@ -9589,8 +9601,9 @@ async function openInviteNow(iid, resume){
     if (!resume && !await inviteSheet({...inv, teamLabel: inv.teamName, club: inv.clubName, multi: false}, inviteUrl(iid))) return;
     setResume(iid);   // onthouden: stopt hij halverwege, dan gaat hij bij de volgende keer openen hier verder
     if (!await inviteOkForMe(inv)) return;
+    const was = myUid();   // al akkoord met dit account? dan niet nog eens vragen
     if (!await needLogin(`Maak een account om trainer te worden van ${inv.teamName}.`, 'up', inv.name)) return;
-    if (!await inviteOkForMe(inv)) return;
+    if (myUid() !== was && !await inviteOkForMe(inv)) return;
     if (inv.usedBy && inv.usedBy !== myUid()){ setResume(null); await tell('Deze uitnodiging is al gebruikt. Vraag om een nieuwe link.'); return; }
     if (S.teams.some(t => t.fromInvite === iid)){ setResume(null); return; }
     const mine = new Set(Object.values(cloudMap()).map(c => c.id));
@@ -9601,14 +9614,16 @@ async function openInviteNow(iid, resume){
     return;
   }
   const have = Object.keys(cloudMap()).find(k => cloudMap()[k].id === inv.team && S.teams.some(t => t.id === k));
-  if (have){ S.active.team = have; ui.tab = 'matches'; commit(); toast(`${teamLabel(team())} staat al in je app`); return; }
+  const watch = have && cloudMap()[have].admin ? have : '';   // keek al mee als beheerder: nu echt meedoen
+  if (have && !watch){ S.active.team = have; ui.tab = 'matches'; commit(); toast(`${teamLabel(team())} staat al in je app`); return; }
   if (inv.usedBy && inv.usedBy !== myUid()){ setResume(null); await tell('Deze uitnodiging is al gebruikt. Vraag de trainer om een nieuwe link.'); return; }
   if (!await inviteSheet(inv, inviteUrl(iid))) return;
   if (!await inviteOkForMe(inv)) return;
+  const was = myUid();   // al akkoord met dit account? dan niet nog eens vragen
   if (!await needLogin(`Maak een account om mee te doen met ${inv.teamLabel || 'het team'}. Daarna staat het team ook op je andere telefoons zodra je daar inlogt.`, 'up', inv.name)) return;
-  if (!await inviteOkForMe(inv)) return;
+  if (myUid() !== was && !await inviteOkForMe(inv)) return;
   try {
-    const tid = await joinRemote(inv.team, iid);
+    const tid = await joinRemote(inv.team, iid, watch);
     S.active.team = tid; ui.tab = 'matches'; ui.matchId = null; commit(); window.scrollTo(0, 0);
     toast(`Welkom! Je doet nu mee met ${teamLabel(team())}${inv.byName ? ' van ' + inv.byName : ''}.`);
     installTipOnce();
