@@ -7918,18 +7918,85 @@ async function admPickLink(k){
   }
   linkSheet(`⚽ Hoi trainers van ${cname}! We gebruiken LineMeUp voor de opstellingen en wissels. De wedstrijden staan al klaar. Open deze link, log in en kies je team: ${inviteUrl(l.id)}`, inviteUrl(l.id), `Geldig tot ${fmtD(l.expires)}. Je krijgt de aanmeldingen in één lijst en koppelt ze zelf.`);
 }
+// iemand als trainer op een team zetten
+async function admPutTrainer(rid, u, name, email){
+  await cloud.api.teamPushTx(rid, cur => { if (!cur) throw new Error('team bestaat niet meer');
+    if ((cur.members || {})[u]) return {updated: cur.updated || Date.now()};
+    const d = JSON.parse(cur.data); d.people = d.people || {}; d.people[u] = {name, email, joined: Date.now()};
+    return {data: JSON.stringify(d), members: {...(cur.members || {}), [u]: 'trainer'}, updated: Date.now(), by: 'beheer'}; });
+  const c = await cloud.api.teamGet(rid).catch(() => null);
+  if (c && c.club){ try { await cloud.api.idxSet(c.club, rid, {...idxInfo(JSON.parse(c.data)), updated: Date.now()}); } catch(e){ console.warn(e); } }
+}
+// ---- de eigenaar koppelt een bestaand account aan een team
+// De eigenaar mag niet in users/{uid} schrijven. Daarom staat er een berichtje klaar in invites/voor_{uid}, dat de app van de trainer
+// bij het openen ophaalt. Het is al verlopen (expires 0, multi), dus niemand kan er zelf mee bij een team komen.
+const linkNoteId = u => 'voor_' + u;
+async function linkNoteAdd(u, rid){
+  const api = cloud.api, id = linkNoteId(u), old = await api.inviteGet(id);
+  const teams = [...new Set([...((old && old.teams) || []), rid])];
+  if (old) await api.inviteDelete(id);
+  await api.inviteCreate(id, {team: rid, teams, multi: true, expires: new Date(0), by: myUid(), created: Date.now(), usedBy: null});
+}
+async function admAddTrainer(rid){
+  const t = adm.data.teams.find(x => x.id === rid); if (!t) return;
+  const x = await accountSheet(t); if (!x) return;
+  if (x === 'invite') return admInviteSheet({team: rid});
+  const me = x.uid === myUid(), nm = x.name || x.email;
+  if (!await ask(me ? `Jezelf koppelen als trainer van ${t.label}?` : `${nm} koppelen als trainer van ${t.label}? Het team staat dan in de app van ${nm} zodra die LineMeUp opent.`, 'Koppelen')) return;
+  await linkNoteAdd(x.uid, rid);   // eerst het berichtje: lukt de tweede stap niet, dan kun je het gewoon opnieuw doen
+  await admPutTrainer(rid, x.uid, x.name || 'Trainer', x.email || '');
+  if (me) await checkLinkNote(true);
+  toast(me ? `Je bent nu trainer van ${t.label}` : `${nm} is gekoppeld aan ${t.label}`);
+  const y = window.scrollY; adm.data = null; await loadAdmin(true); window.scrollTo(0, y);
+}
+function accountSheet(t){
+  return new Promise(res => {
+    const all = adminTrainers().filter(x => !x.blocked && !t.members[x.uid]), d = document.createElement('div'); d.className = 'modal';
+    const rows = q => { const l = all.filter(x => !q || [x.name, x.email, ...x.teams.map(y => y.label)].join(' ').toLowerCase().includes(q));
+      return l.map(x => `<button class="arow" data-r="u:${esc(x.uid)}"><span class="mav">${esc((x.name || x.email || '?').charAt(0).toUpperCase())}</span><span class="grow"><b>${esc(x.name || 'Naam onbekend')}${x.uid === myUid() ? ' (jij)' : ''}</b><small>${esc(x.email || 'e-mail onbekend')}</small><small>${esc(x.teams.map(y => y.label).join(', ') || 'Nog geen team')}</small></span></button>`).join('') || '<div class="muted" style="padding:10px 0">Geen account gevonden.</div>'; };
+    d.innerHTML = iconize(`<div class="box" style="max-height:90vh;overflow:auto"><p>Wie wordt trainer van ${esc(t.label)}?</p>
+      <label class="f">Zoeken<input id="acQ" placeholder="Naam, e-mail of team" autocomplete="off"></label>
+      <div id="acL" style="height:42vh;overflow:auto">${rows('')}</div>
+      <button class="btn full" style="margin-top:12px" data-r="invite">Nog geen account? Stuur een link</button>
+      <button class="btn full" style="margin-top:8px;border:0;background:none" data-r="no">Annuleren</button></div>`);
+    d.addEventListener('input', e => { e.stopPropagation(); d.querySelector('#acL').innerHTML = rows(e.target.value.trim().toLowerCase()); });
+    d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r; d.remove();
+      res(r.startsWith('u:') ? all.find(x => x.uid === r.slice(2)) : r === 'invite' ? r : null); });
+    document.body.appendChild(d);
+  });
+}
+// app van de trainer: teams ophalen waar de eigenaar je aan heeft gekoppeld
+let noteAt = 0, noteBusy = false;
+async function checkLinkNote(now){
+  if (noteBusy || !myUid() || !cloud.api || (!now && Date.now() - noteAt < 60000)) return; noteBusy = true; noteAt = Date.now();
+  try {
+    const id = linkNoteId(myUid()), n = await cloud.api.inviteGet(id).catch(() => null); if (!n) return;
+    const added = []; let wait = false;
+    for (const rid of n.teams || []){
+      const own = Object.entries(cloudMap()).find(([, c]) => c.id === rid);
+      if (own && !own[1].admin) continue;
+      const r = await cloud.api.teamGet(rid).catch(() => null);
+      if (!r || !(r.members || {})[myUid()]){ wait = true; continue; }   // nog niet gekoppeld, of geen verbinding
+      if (own){ const map = cloudMap(); map[own[0]] = {id: rid, v: 7}; setCloudMap(map); added.push(own[0]); continue; }   // keek al mee
+      const td = teamFromRemote(r, null); if (!td) continue;
+      const tid = placeTeam(td, rid); listenTeam(tid); added.push(tid);
+    }
+    if (added.length){
+      pruneEmpty(); await saveUserTeams();
+      if (!S.teams.some(t => t.id === S.active.team)) S.active.team = added[0];
+      commit(); if (!now) toast(`Je bent toegevoegd als trainer van ${nameList(added.map(i => teamLabel(S.teams.find(t => t.id === i))))}`);
+    }
+    if (!wait) await cloud.api.inviteDelete(id).catch(() => {});
+  } finally { noteBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkLinkNote().catch(e => console.error(e)); });
 async function admSuKoppel(k){
   const ts = slTeamsOf(k), rows = signRows(k).map(r => ({...r, s: suSel(r, ts)})).filter(r => r.s.on), bad = []; let i = 0;
   try {
     for (const r of rows){
       slBusy(`${++i} van ${rows.length} koppelen…`);
       try {
-        await cloud.api.teamPushTx(r.s.rid, cur => { if (!cur) throw new Error('team bestaat niet meer');
-          if ((cur.members || {})[r.uid]) return {updated: cur.updated || Date.now()};
-          const d = JSON.parse(cur.data); d.people = d.people || {}; d.people[r.uid] = {name: r.name, email: r.email, joined: Date.now()};
-          return {data: JSON.stringify(d), members: {...(cur.members || {}), [r.uid]: 'trainer'}, updated: Date.now(), by: 'beheer'}; });
-        const c = await cloud.api.teamGet(r.s.rid).catch(() => null);
-        if (c){ try { await cloud.api.idxSet(k, r.s.rid, {...idxInfo(JSON.parse(c.data)), updated: Date.now()}); } catch(e){ console.warn(e); } }
+        await admPutTrainer(r.s.rid, r.uid, r.name, r.email);
         await cloud.api.signupRes(k, r.uid, r.p, r.s.rid); delete adm.su[r.key];
       } catch(e){ console.error(e); bad.push(`${r.name}: ${e.message || e}`); }
     }
@@ -8109,7 +8176,7 @@ function admTeamsCard(teams, club){
     ${teams.filter(t => !t.inactive && !(adm.hide || []).includes(t.id)).map(t => { const names = Object.keys(t.members).map(u => (t.people[u] || {}).name || 'trainer').join(', ');
       return names
         ? arow(t.label, esc(t.label), `${esc(names)} · ${t.players.length} spelers`, achip('›'), 'admTeam', t.id, `Open team ${t.label}`)
-        : `<div class="arowx">${arow(t.label, esc(t.label), 'nog geen trainer', achip('›'), 'admTeam', t.id, `Open team ${t.label}`)}<button class="btn sm" data-act="admInviteTeam" data-id="${esc(t.id)}">Trainer koppelen</button></div>`; }).join('')}
+        : `<div class="arowx">${arow(t.label, esc(t.label), 'nog geen trainer', achip('›'), 'admTeam', t.id, `Open team ${t.label}`)}<button class="btn sm" data-act="${adm.owner ? 'admAddTr' : 'admInviteTeam'}" data-id="${esc(t.id)}">Trainer koppelen</button></div>`; }).join('')}
     ${teams.some(t => t.inactive) ? `<details class="ainact"><summary>💤 Niet actief (${teams.filter(t => t.inactive).length})</summary>${teams.filter(t => t.inactive).map(t => arow(t.label, esc(t.label), `niet actief · ${t.players.length} spelers`, achip('›'), 'admTeam', t.id)).join('')}</details>` : ''}
     ${pend.map(p => arow(p.teamName, esc(p.teamName || 'team'), `${esc(p.name || 'trainer')} (uitgenodigd) · nog niet begonnen`, `<span class="achip">Wacht</span><button class="x" data-act="admPendDel" data-id="${esc(p.club + '|' + p.id)}" title="Uitnodiging intrekken" aria-label="Uitnodiging voor ${esc(p.teamName || 'dit team')} intrekken">×</button>`)).join('')}
     ${!teams.length && !pend.length ? '<div class="muted">Nog geen teams.</div>' : ''}
@@ -8138,7 +8205,7 @@ function admTeamView(id){
     <div class="card"><div class="ahead"><h2>Trainers</h2><button class="btn sm" data-act="admInviteTeam" data-id="${esc(id)}">＋ Uitnodigen</button></div>
       ${Object.entries(t.members).map(([u, role]) => { const p = t.people[u] || {}; return `<div class="arowx">${arow(p.name, esc(p.name || 'Trainer'), `${esc(p.email || '')}${p.email ? ' · ' : ''}trainer`, achip('›'), 'admTrainer', u)}<button class="x" data-act="admKick" data-id="${esc(id + '|' + u)}" aria-label="Verwijderen uit team">×</button></div>`; }).join('')}
       ${t.invites.map(iv => arow(iv.name, esc(iv.name), 'uitgenodigd · nog niet meegedaan', achip('Wacht'))).join('')}
-      ${t.members[myUid()] ? '' : `<button class="btn full" style="margin-top:10px" data-act="admJoinSelf" data-id="${esc(id)}">Mijzelf toevoegen als trainer</button>`}</div>
+      ${adm.owner ? `<button class="btn ${Object.keys(t.members).length ? '' : 'pri'} full" style="margin-top:10px" data-act="admAddTr" data-id="${esc(id)}">Bestaand account koppelen</button>` : ''}</div>
     <div class="card"><h2>Spelers</h2><div class="achips">${t.players.map(p => achip(p.name)).join('') || '<span class="muted">Nog geen spelers.</span>'}</div></div>
     <div class="card"><div class="ahead"><h2>Wedstrijden</h2></div>
       ${t.matches.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(m => {
@@ -8458,14 +8525,7 @@ async function admAction(act, id){
       adm.view = null; adm.data = null; await loadAdmin(true); render(); window.scrollTo(0, 0); toast(`Club ${name} verwijderd`); return;
     }
     if (act === 'admWatchUser'){ return watchUser(id.split('|')[0]); }
-    if (act === 'admJoinSelf'){
-      const t = d.teams.find(x => x.id === id); if (!t) return;
-      if (!await ask(`Jezelf toevoegen als trainer van ${t.label}? Het team komt dan ook in je eigen app te staan.`, 'Toevoegen')) return;
-      const watch = Object.keys(cloudMap()).find(k => cloudMap()[k].id === id && cloudMap()[k].admin);
-      const tid = await joinRemote(id, '', watch);
-      S.active.team = tid; ui.matchId = null; commit();
-      return reload(`Je bent nu trainer van ${t.label}`);
-    }
+    if (act === 'admAddTr') return await admAddTrainer(id);
     if (act === 'admInvite' || act === 'admInviteTeam') return admInviteSheet(act === 'admInviteTeam' ? {team: id} : {club: id});
   } catch(e){ console.error(e); tell('Dat lukt niet: ' + (e.message || e)); }
 }
@@ -9147,6 +9207,7 @@ async function syncAccount(){
     if (pd.length){ const have = pendList(); pd.forEach(([rid, v]) => { if (!have.some(p => p.rid === rid)) have.push({rid, label: v.label, at: v.at}); }); setPend(have); }
     if (pendList().length) checkPending();
     { const l = suList(); Object.entries(udoc.signups || {}).forEach(([k, v]) => { if (v && !l[k]) l[k] = {name: '', labels: []}; }); suStore(l); if (Object.keys(l).length) checkSignups(); }
+    checkLinkNote().catch(e => console.error(e));
   } finally { cloud.syncing = false; }
   setTimeout(resumeInvite, 300);
 }
@@ -9520,16 +9581,14 @@ async function joinRemote(rid, iid, replaceTid){
   let r = await api.teamGet(rid).catch(() => null);
   // een beheerder kan het team al lezen zonder trainer te zijn: kijk dus of je er echt bij hoort
   if (!r || !(r.members || {})[uid]){
-    const inv = iid ? await api.inviteGet(iid).catch(() => null) : null;
-    if (iid || !r){
-      if (!inv || inv.team !== rid) throw new Error('Deze uitnodiging werkt niet (meer). Vraag de trainer om een nieuwe link.');
-      if (!inv.multi){
-        if (inv.usedBy && inv.usedBy !== uid) throw new Error('Deze uitnodiging is al door iemand anders gebruikt. Vraag de trainer om een nieuwe link.');
-        if (!inv.usedBy) await api.inviteClaim(iid, uid, myName());
-      }
+    const inv = await api.inviteGet(iid).catch(() => null);
+    if (!inv || inv.team !== rid) throw new Error('Deze uitnodiging werkt niet (meer). Vraag de trainer om een nieuwe link.');
+    if (!inv.multi){
+      if (inv.usedBy && inv.usedBy !== uid) throw new Error('Deze uitnodiging is al door iemand anders gebruikt. Vraag de trainer om een nieuwe link.');
+      if (!inv.usedBy) await api.inviteClaim(iid, uid, myName());
     }
-    await api.teamJoin(rid, uid, iid || 'beheer');
-    { const pk = inv ? clubSlug(inv.club || '') : ''; if (pk) api.pendingDel(pk, iid).catch(() => {}); }
+    await api.teamJoin(rid, uid, iid);
+    { const pk = clubSlug(inv.club || ''); if (pk) api.pendingDel(pk, iid).catch(() => {}); }
     r = await api.teamGet(rid);
   }
   const td = teamFromRemote(r, null); if (!td) throw new Error('Dit team kon niet geladen worden.');
