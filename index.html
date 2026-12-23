@@ -763,10 +763,11 @@
   .brand .club{color:var(--hdr-sub)}
   .logo{box-shadow:0 4px 12px rgba(0,0,0,.25)}
   /* scorebalk */
-  .scorebug{display:flex;align-items:stretch;height:36px;margin:-2px 0 12px;font-family:var(--disp);font-weight:900;font-style:italic;font-size:18px;width:max-content;max-width:100%;border-radius:10px;overflow:hidden;box-shadow:0 3px 10px rgba(12,61,31,.12)}
-  .scorebug .sbt{background:var(--g);color:#ffffff;padding:0 12px;display:flex;align-items:center}
-  .scorebug .sbs{background:var(--y);color:var(--on-y);padding:0 14px;display:flex;align-items:center;white-space:nowrap}
-  .scorebug .sbst{background:var(--gsoft);color:var(--ink);padding:0 12px;display:flex;align-items:center;gap:7px;font-size:13px;font-style:normal;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scorebug{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-height:58px;margin:0 0 14px;font-family:var(--disp);font-weight:900;font-size:17px;line-height:1.15;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+  .scorebug .sbt{background:var(--g);color:#fff;padding:8px 7px;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;container-type:inline-size}
+  .scorebug .sbt b{font-weight:inherit;font-size:clamp(9px,calc(100cqw / var(--w) / .74),1em);min-width:0;max-width:100%;overflow:hidden;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+  .scorebug .sbs{background:#000;color:#fff;padding:6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap;font-size:1.5em;line-height:1}
+  .scorebug .sbs small{display:flex;align-items:center;gap:5px;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.08em;color:#d6d6d6}
   .scorebug .sbdot{width:8px;height:8px;border-radius:50%;background:#e5383b;animation:blink 1s infinite;flex:none}
   .benchtitle span{text-transform:none}
   h2 .ic,.benchtitle .ic{color:var(--g2)}
@@ -807,7 +808,7 @@
   .btn.hcbtn{width:100%;margin-top:14px;min-height:72px;font-size:24px;font-weight:900;background:var(--y);color:#000;border:0;border-radius:18px}
   .fs3 .mhead{background:#000;color:#fff;border-color:#000}.fs3 .mhead .mt{color:#fff}.fs3 .mhead .muted{color:#ddd}
   /* Groot */
-  .fs1 .scorebug{height:46px;font-size:22px}.fs1 .scorebug .sbst{font-size:16px}
+  .fs1 .scorebug{min-height:66px;font-size:19px}.fs1 .scorebug .sbs small{font-size:12px}
   .fs1 .mhead .mt{font-size:26px}.fs1 .mhead .muted{font-size:16px}
   .fs1 .card h2{font-size:21px}
   .fs1 .segs .pill{font-size:18px;padding:13px 14px}
@@ -823,7 +824,7 @@
   .fs1 .whop{font-size:18px;padding:10px 14px}
   .fs1 .phases button{font-size:15px}
   /* Extra groot */
-  .fs2 .scorebug{height:56px;font-size:27px}.fs2 .scorebug .sbst{font-size:18px}
+  .fs2 .scorebug{min-height:76px;font-size:21px}.fs2 .scorebug .sbs small{font-size:13px}
   .fs2 .mhead .mt{font-size:30px}.fs2 .mhead .muted{font-size:18px}
   .fs2 .card h2{font-size:24px}
   .fs2 .segs .pill{font-size:21px;padding:15px 16px}
@@ -2770,14 +2771,22 @@ function abbr(name){
   const w = String(name || '').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, ' ').split(/\s+/).filter(x => x && !/^(vv|sv|fc|rkvv|rksv|vc|sc|rkv|vcs|svv|asv|rkc|cvv|hvv|jo\d+|mo\d+|o\d+)$/i.test(x));
   return ((w[0] || name || '???').slice(0, 3)).toUpperCase();
 }
+// alleen de clubnaam: "FC Engelen JO8-2" -> "FC Engelen" (de hele naam staat in de titel eronder)
+function clubOnly(name){
+  const v = String(name || '').trim();
+  const c = v.replace(/[\s,-]+(?:(?:jo|mo|vr|ve|za|zo|o|g)[\s-]?\d{1,2}(?:[-\s]\d{1,2})?\s?(?:jm|m)?|(?:onder|heren|dames|vrouwen|veteranen|zaterdag|zondag|senioren)\s?\d{1,2}(?:-\d{1,2})?|\d{2}\+\s?\d{0,2}(?:-\d{1,2})?|(?<=\s)(?:1\d|[1-9]))(?:\s*\(?(?:zat?|zon?|zaterdag|zondag)\)?)?$/i, '').trim();
+  return c || v;
+}
 function scoreBug(m){
-  const short = x => { const v = String(x || '').trim(); return v.length > 18 ? v.slice(0, 17) + '…' : v; };
-  const t = team(), me = short(((t.club || '') + ' ' + t.name).trim() || t.name), op = short(m.opponent || 'Tegenstander');
-  const gf = hasScore(m) ? +m.goalsFor : null, ga = hasScore(m) ? +m.goalsAgainst : null;
-  const left = m.home === false ? op : me, right = m.home === false ? me : op;
-  const sc = gf === null ? 'VS' : (m.home === false ? `${ga} – ${gf}` : `${gf} – ${ga}`);
+  const t = team(), opp = m.opponent || 'Tegenstander';
+  let me = t.club || clubOnly(t.name), op = clubOnly(opp);
+  if (me.toLowerCase() === op.toLowerCase()){ me = t.name; op = opp; } // twee teams van dezelfde club
+  const [left, right] = m.home === false ? [op, me] : [me, op];
   const st = m.phase === 'live' ? `<i class="sbdot"></i>LIVE · ${esc(liveStand(m))}` : m.phase === 'post' ? 'AFGELOPEN' : 'EINDSTAND';
-  return `<div class="scorebug"><span class="sbt">${esc(left)}</span><span class="sbs">${sc}</span><span class="sbt">${esc(right)}</span><span class="sbst">${st}</span></div>`;
+  // het langste woord bepaalt de lettergrootte, zodat een naam nooit midden in een woord breekt
+  const w = Math.max(5, ...`${left} ${right}`.split(/[\s/-]+/).map(x => x.length));
+  const nm = x => `<span class="sbt"><b>${esc(x).replace(/\//g, '/<wbr>')}</b></span>`;
+  return `<div class="scorebug" style="--w:${w}">${nm(left)}<span class="sbs"><small>${st}</small>${hasScore(m) ? scoreLine(m) : 'VS'}</span>${nm(right)}</div>`;
 }
 
 function viewMatch(){
@@ -8903,7 +8912,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.9';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.10';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
