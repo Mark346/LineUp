@@ -1843,7 +1843,7 @@ function matchRules(m){
   return m.rules;
 }
 function activeRules(m){ const off = m.ruleOff || [];
-  if (m.rulesOff) return [];
+  if (m.rulesOff || lvl() < 4) return [];
   return matchRules(m).filter(r => r.a && !off.includes(r.id) && (m.present || []).includes(r.a)
     && (!isPairRule(r.type) || (r.b && (m.present || []).includes(r.b)))); }
 // minuten die in eerdere wedstrijden van hetzelfde toernooi al gespeeld zijn
@@ -2752,7 +2752,9 @@ const isAutoLineup = m => { if (!m.autoSegs) return false; try { return segMask(
 function autoLineup(m){
   if ((m.phase || 'prep') !== 'prep' || !m.segments || !m.present.some(id => player(id) && isIn(m, id))) return false;
   if (!(m.segments.every(isEmptySeg) || isAutoLineup(m)) || m.autoSig === autoSig(m)) return false;
-  generate(m, false, 0); autoMark(m); return true;
+  generate(m, false, 0);
+  if (zelfPlan(m)) m.segments = m.segments.map(() => m.segments[0].slice());
+  autoMark(m); return true;
 }
 
 const PHASES = [['prep', '📝 Voorbereiding'], ['live', '▶️ Live'], ['post', '🏁 Afronden'], ['done', '✅ Klaar']];
@@ -2823,7 +2825,7 @@ function viewMatch(){
   const nRules = ph === 'done' ? 0 : activeRules(m).length;
   const nAll = ph === 'done' ? 0 : matchRules(m).length;
   const rulesTxt = m.rulesOff ? 'uit voor deze wedstrijd' : !nAll ? 'nog geen regels' : nRules === nAll ? `${nAll} regel${nAll === 1 ? '' : 's'} aan` : `${nRules} van ${nAll} aan`;
-  const rulesCard = ph === 'done' ? '' : `<div class="summary" data-act="rulesSheet">
+  const rulesCard = ph === 'done' || lvl() < 4 ? '' : `<div class="summary" data-act="rulesSheet">
     <div>🔁 <b>Wisselregels</b> · ${rulesTxt}${!m.rulesOff && warn.length ? ' · ⚠️ komt niet uit' : ''}</div><span>instellen</span></div>`;
   const tourCard = tourOf(m) ? `<div class="summary" data-act="tourOpen" data-id="${m.tourId}"><div>🏆 <b>${esc(tourOf(m).name || 'Toernooi')}</b> · ${esc(roundName(m.round))}</div><span>terug</span></div>` : '';
   const need = m.settings.fieldPlayers, haveN = (m.present || []).filter(id => player(id)).length;
@@ -2835,7 +2837,7 @@ function viewMatch(){
     <div class="card">
       <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '📋 Opstelling' : '📋 Opstelling'}</h2>
 
-      ${ph === 'live' || ph === 'post' ? '' : ph === 'prep' ? (simpleLive(m) ? '' : prepTijdlijn(m, times) + prepPlanLine(m)) : `<div>${segStrip(m, times)}</div>`}
+      ${ph === 'live' || ph === 'post' ? '' : ph === 'prep' ? (simpleLive(m) ? '' : prepTijdlijn(m, times) + zelfHint(m) + prepPlanLine(m)) : `<div>${segStrip(m, times)}</div>`}
       ${ph === 'post' ? `<div class="segnow">Opstelling van <b>${esc(blockLabel(m, ui.seg))}</b> · ${times[ui.seg][0]}'–${times[ui.seg][1]}'</div>` : ''}
       ${ph === 'live' && ui.peek ? `<div class="peekbar"><span>👁️ Je kijkt alleen naar <b>${esc(blockLabel(m, ui.seg))}</b>. Nu loopt <b>${esc(blockLabel(m, cur))}</b>.</span><button class="btn sm" data-act="seg" data-i="${cur}">Terug naar ${esc(blockLabel(m, cur))}</button></div>` : ''}
       ${ui.seg > 0 && ph !== 'prep' && !(ph === 'live' && !ui.peek) ? (() => {
@@ -2985,6 +2987,7 @@ function viewMatch(){
   let body;
   const nDone = se.matches.filter(x => x.phase === 'done').length;
   const nud = ph === 'prep' && m.lvl === 2 && nDone >= 3 ? nudge('n2new', '🗓️', 'Wil je voor deze wedstrijd een wisselplan maken?', 'Ja, maak een wisselplan')
+    : ph === 'prep' && m.lvl === 3 && lvl() === 3 && se.matches.filter(x => x.phase === 'done' && x.lvl === 3).length >= 3 ? nudge('n3auto', '✨', `Je hebt ${se.matches.filter(x => x.phase === 'done' && x.lvl === 3).length} wedstrijden zelf je wissels ingevuld. Wil je je wisselplan in één tik invullen? Daarna kun je alles nog aanpassen.`, 'Probeer bij deze wedstrijd')
     : ph === 'post' && m.lvl === 2 && (m.mid || []).length >= 4 ? nudge('n2wissels', '🔁', `Je wisselde ${(m.mid || []).length} keer. Wil je je wissels vooraf plannen?`) : '';
   const trial = ph === 'post' || ph === 'done' ? trialCard(m) : '';
   if (ph === 'prep') body = `${nud}${tourCard}${ui.infoEdit === m.id ? infoCard : infoLine}${attCard(m)}${attWarn}${lineupCard}
@@ -3011,19 +3014,34 @@ const LVL_KEY = 'lineup.level', NUDGE_KEY = 'lineup.nudge';
 const LVLS = [
   [1, 'Score', 'Alleen de stand bijhouden. Geen spelers nodig.'],
   [2, 'Opstelling', 'Je startopstelling op het veld, vrij wisselen en wie scoort.'],
-  [3, 'Wisselplan', 'Alles: wisselmomenten, eerlijke speeltijd en statistieken.']];
-const lvlName = v => (LVLS.find(x => x[0] === v) || LVLS[2])[1];
-function lvlRaw(){ let v = 0; try { v = +localStorage.getItem(LVL_KEY) || 0; } catch(e){} return v >= 1 && v <= 3 ? v : 0; }
-const lvl = () => lvlRaw() || 3;   // nog niet gekozen = alles, zoals het altijd was
+  [3, 'Wisselplan (zelf)', 'Vaste wisselmomenten en speeltijd per speler. Jij bepaalt wie er wisselt.'],
+  [4, 'Wisselplan (automatisch)', 'De app vult de hele wedstrijd eerlijk in, op basis van voorkeursposities en wisselregels. Jij past aan wat je wilt.']];
+const lvlName = v => (LVLS.find(x => x[0] === v) || LVLS[3])[1];
+// sinds er 4 niveaus zijn (LVL_V = 2) is 3 'Wisselplan (zelf)'; een oud opgeslagen 3 was het automatische plan, dus 4
+const LVL_V = 'lineup.level.v';
+function lvlRaw(){ let v = 0;
+  try { v = +localStorage.getItem(LVL_KEY) || 0;
+    if (v === 3 && localStorage.getItem(LVL_V) !== '2'){ v = 4; localStorage.setItem(LVL_KEY, '4'); }
+    if (v) localStorage.setItem(LVL_V, '2'); } catch(e){}
+  return v >= 1 && v <= 4 ? v : 0; }
+const lvl = () => lvlRaw() || 4;   // nog niet gekozen = alles, zoals het altijd was
+const lvlCloud = u => !u || !u.level ? 0 : u.levelV === 2 ? +u.level : (+u.level === 3 ? 4 : +u.level);
 function setLvl(v){
-  try { localStorage.setItem(LVL_KEY, String(v)); } catch(e){}
-  try { if (myUid()) cloud.api.userSet(myUid(), {level: v}).catch(() => {}); } catch(e){}
+  try { localStorage.setItem(LVL_KEY, String(v)); localStorage.setItem(LVL_V, '2'); } catch(e){}
+  try { if (myUid()) cloud.api.userSet(myUid(), {level: v, levelV: 2}).catch(() => {}); } catch(e){}
+}
+// Wisselplan (zelf): de app zet alleen de startopstelling neer, de trainer kiest per wisselmoment wie wisselt
+const zelfPlan = m => lvl() === 3 && !!m && (m.segments || []).length > 1;
+function zelfHint(m){
+  if (!zelfPlan(m) || !ui.seg) return '';
+  const same = JSON.stringify(m.segments[ui.seg]) === JSON.stringify(m.segments[ui.seg - 1]);
+  return `<div class="l2hint ${same ? 'on' : ''}" style="margin-top:8px">${same ? 'Dezelfde spelers als bij het vorige wisselmoment. ' : ''}Sleep een reserve op een speler om te wisselen. Wat je hier verandert, loopt door naar de volgende wisselmomenten.</div>`;
 }
 // een wedstrijd met maar één stuk (geen wisselmomenten) speel je bij Opstelling met vrij wisselen
 const simpleLive = m => lvl() <= 2 && !!m && (m.segments || []).length === 1;
 const scoreOnly = m => !!m && (m.lvl === 1 || lvl() === 1);
 function lvlCards(sel, now, pick){
-  return LVLS.map(([n, t, d]) => `<button class="lvl ${pick ? 'sm' : ''} ${n === sel ? 'on' : ''}" ${pick ? `data-x="pick" data-v="${n}"` : `data-act="lvlSet" data-v="${n}"`}><span class="nr">${n}</span><span><b>${t}${n === now ? ' <span class="lvtag">zo werk je nu</span>' : ''}</b><small>${d}</small><span class="lvdots">${[1, 2, 3].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span></span></button>`).join('');
+  return LVLS.map(([n, t, d]) => `<button class="lvl ${pick ? 'sm' : ''} ${n === sel ? 'on' : ''}" ${pick ? `data-x="pick" data-v="${n}"` : `data-act="lvlSet" data-v="${n}"`}><span class="nr">${n}</span><span><b>${t}${n === now ? ' <span class="lvtag">zo werk je nu</span>' : ''}</b><small>${d}</small><span class="lvdots">${[1, 2, 3, 4].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span></span></button>`).join('');
 }
 function lvlCard(){
   return `<div class="card lvlcard"><h2>Hoe gebruik je LineMeUp?</h2><div class="muted" style="font-size:12.5px;margin:-4px 0 10px">Geldt voor jou, bij al je teams.</div>${lvlCards(lvl(), 0, false).replace(/class="lvl /g, 'class="lvl sm ')}</div>`;
@@ -3037,26 +3055,26 @@ function maybeLevelAsk(){
   if (typeof SURVEY_ID !== 'undefined' && SURVEY_ID) return;
   lvlAsked = true;
   const old = S.teams.some(t => hasContent(t) && t.name !== PLACEHOLDER);
-  let sel = old ? 3 : 2;
+  let sel = old ? 4 : 2;
   const d = document.createElement('div'); d.className = 'modal lvlask';
   const draw = () => { d.innerHTML = iconize(`<div class="box">${old
     ? `<p>✨ Nieuw: LineMeUp kan ook eenvoudiger</p><div class="lvtxt">Hou je alleen de score bij? Of gebruik je de app niet voor wissels? Dan kun je nu kiezen voor een eenvoudigere instelling.</div>`
     : `<p>👋 Welkom bij LineMeUp</p><div class="lvq">Hoe wil je LineMeUp gebruiken?</div>`}
-    ${lvlCards(sel, old ? 3 : 0, true)}
+    ${lvlCards(sel, old ? 4 : 0, true)}
     <div class="lvnote">Dit geldt voor al je teams. Later wisselen kan altijd bij Instellingen.</div>
     ${old ? `<div class="grid2"><button class="btn" data-x="keep">Alles houden</button><button class="btn pri" data-x="ok">Opslaan</button></div>` : `<button class="btn pri full" data-x="ok">Verder</button>`}</div>`); };
   draw(); document.body.appendChild(d);
   d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-x]'); if (!b) return;
     if (b.dataset.x === 'pick'){ sel = +b.dataset.v; draw(); return; }
-    const v = b.dataset.x === 'keep' ? 3 : sel;
+    const v = b.dataset.x === 'keep' ? 4 : sel;
     setLvl(v); d.remove(); ui.matchId = null; if (v === 1 && ui.tab === 'stats') ui.tab = 'matches'; render();
-    if (old && v !== 3) toast(`Je gebruikt nu ${lvlName(v)}. Terug kan bij Instellingen.`);
+    if (old && v !== 4) toast(`Je gebruikt nu ${lvlName(v)}. Terug kan bij Instellingen.`);
   });
 }
 // ---- seintjes om een niveau hoger te proberen: hooguit één nieuw seintje per week, nooit tijdens een wedstrijd
 function nudgeSt(){ let v = null; try { v = JSON.parse(localStorage.getItem(NUDGE_KEY)); } catch(e){} v = v && typeof v === 'object' ? v : {}; v.no = v.no || {}; v.never = v.never || {}; return v; }
 function nudgeSave(v){ try { localStorage.setItem(NUDGE_KEY, JSON.stringify(v)); } catch(e){} }
-const nudgeTo = key => /^n1/.test(key) ? 2 : 3;
+const nudgeTo = key => /^n1/.test(key) ? 2 : key === 'n2wissels' ? 3 : 4;
 function nudge(key, ic, txt, yes){
   if (isViewOnly() || nudgeTo(key) <= lvl()) return '';
   const s = nudgeSt();
@@ -3079,7 +3097,8 @@ async function nudgeAct(act, key, m){
   if (act === 'nNever'){ s.never[key] = true; s.cur = null; nudgeSave(s); render(); toast('Je krijgt dit seintje niet meer'); return; }
   if (act === 'nYes'){
     const to = nudgeTo(key); s.trial = {from: lvl(), to}; s.cur = null; nudgeSave(s); setLvl(to);
-    if (key === 'n2new' && m && m.phase === 'prep'){ delete m.ownPlan; m.lvl = 3; delete m.settings.cuts; m.settings.subMoments = -1; commit(); toast('Je maakt nu een wisselplan voor deze wedstrijd'); return; }
+    if (key === 'n3auto' && m && m.phase === 'prep'){ m.lvl = 4; generate(m, false, 0); autoMark(m); m.edited = true; commit(); toast('Je wisselplan is ingevuld. Je kunt alles nog aanpassen'); return; }
+    if (key === 'n2new' && m && m.phase === 'prep'){ delete m.ownPlan; m.lvl = 4; delete m.settings.cuts; m.settings.subMoments = -1; commit(); toast('Je maakt nu een wisselplan voor deze wedstrijd'); return; }
     render(); toast(`Je volgende wedstrijd speel je met ${lvlName(to)}`); return;
   }
   if (act === 'trialKeep'){ delete s.trial; nudgeSave(s); render(); toast(`Je blijft ${lvlName(lvl())} gebruiken`); return; }
@@ -5232,7 +5251,7 @@ function viewPlayers(adv, advBtn){
   ${surveyCard(se, team(), true)}
   <div class="card list">
     <h2>👥 Selectie ${esc(team().name)} (${se.players.length})</h2>
-    ${true ? `<div class="muted prefhead" style="margin-bottom:4px">Tik op een speler om de naam of voorkeursposities (maximaal 3) te wijzigen.${usePos() ? '' : ' <b style="color:var(--txt)">Voorkeursposities staan uit</b>, dus de app doet er nu niets mee. <button class="btn sm" data-act="togglePos">Aanzetten</button>'}</div>` : `<div class="muted" style="margin-bottom:4px">Voorkeursposities per speler staan uit. Zet ze aan bij <a href="#" data-act="stab" data-v="team">⚙️ Opstelling</a>.</div>`}
+    ${true ? `<div class="muted prefhead" style="margin-bottom:4px">Tik op een speler om de naam of voorkeursposities (maximaal 3) te wijzigen.${usePos() ? '' : ' De app gebruikt ze alleen bij <b style="color:var(--txt)">Wisselplan (automatisch)</b>.'}</div>` : `<div class="muted" style="margin-bottom:4px">Voorkeursposities per speler staan uit. Zet ze aan bij <a href="#" data-act="stab" data-v="team">⚙️ Opstelling</a>.</div>`}
     ${se.players.length ? se.players.map(p => ui.pOpen !== p.id ? (() => { const opts = prefOpts(se, p), pf = (prefsOf(p) || []).filter(Boolean);
         return `<button class="srow" data-act="pOpen" data-id="${p.id}" aria-label="${esc(pshort(p))} bewerken"><b>${esc(pshort(p))}</b>${pf.length ? `<span class="sp">${pf.map(c => ' · ' + esc((opts.find(o => o.c === c) || {l: prefName(c)}).l)).join('')}</span>` : `<span class="sp none">· geen positie</span>`}<span class="chev">›</span></button>`; })() : `
       <div class="item popen" style="flex-wrap:wrap">
@@ -5452,7 +5471,7 @@ function viewSettings(){
     <h2>⏱️ Wissels</h2>
     ${usesPlan(se) ? wisselAdvBlock(se) : settingsBlock(se, 'season', false, true)}
   </div>
-  ${se.players.length > 1 ? `<div class="card list">
+  ${lvl() >= 4 && se.players.length > 1 ? `<div class="card list">
     <h2>🔁 Wisselregels <span class="muted" style="font-weight:400">(${(se.rules || []).length})</span></h2>
     ${ruleClash(se).length ? `<div class="card pend" style="margin:0 0 10px"><b>⚠️ Let op</b><div>${ruleClash(se).map(id => esc(pshort(player(id)))).join(', ')} ${ruleClash(se).length === 1 ? 'zit' : 'zitten'} in meer dan één regel. Dat kan botsen; de app meldt het bij de wedstrijd als het niet uitkomt.</div></div>` : ''}
     <div class="muted" style="margin-bottom:8px">Twee spelers die samen wisselen of nooit samen reserve zijn, of een speler die als reserve begint of eindigt. Dit zijn de vaste regels van het team. Ze worden overgenomen in elke nieuwe wedstrijd; per wedstrijd kun je ze daarna aan- en uitzetten, toevoegen en weghalen bij de voorbereiding.</div>
@@ -5465,10 +5484,6 @@ function viewSettings(){
   <div class="card">
     <div class="set" style="border:0;padding:0"><div class="lbl">⚽ Ook de assist vragen<small>Tijdens de wedstrijd vraagt de app na "Wij scoren" wie de assist gaf. Overslaan kan altijd.</small></div>
       <button class="switch ${se.askAssist ? 'on' : ''}" data-act="toggleAssist" aria-label="Assist vragen aan/uit"><i></i></button></div>
-  </div>
-  <div class="card">
-    <div class="set" style="border:0;padding:0"><div class="lbl">🎯 Voorkeursposities per speler<small>Per speler een 1e, 2e en 3e positie. Daarmee kan de app de hele wedstrijd automatisch opstellen. Invullen doe je bij Spelers.</small></div>
-      <button class="switch ${se.usePositions ? 'on' : ''}" data-act="togglePos" aria-label="Voorkeursposities aan/uit"><i></i></button></div>
   </div>`}`;
   else if (st === 'spelers'){ body = viewPlayers(adv, advBtn); if (se.survey && !ui.surveyBusy && Date.now() - (ui.surveyFetched || 0) > 20000){ ui.surveyFetched = Date.now(); setTimeout(() => fetchSurvey(se, true), 50); } }
   else body = teamInfoCard(t) + (t.onb && t.onbBy === myUid() && myUid() && !isViewOnly() && onbSteps().some(x => !x.done) ? `<button class="btn full" style="margin-bottom:12px" data-act="onbShow">👋 Welkomstappen voor nieuwe trainers tonen</button>` : '') + `<div class="sgroup">Samenwerken</div>${cloudCard()}<div class="sgroup">Account</div>${accountCard()}
@@ -5570,10 +5585,11 @@ async function saveDone(m){
   toast('Wedstrijd opgeslagen als gespeeld ✅');
 }
 function swap(m, a, b){
-  const lu = m.segments[ui.seg];
+  const lu = m.segments[ui.seg], was = JSON.stringify(lu);
   if (a.type === 'f' && b.type === 'f') [lu[a.i], lu[b.i]] = [lu[b.i], lu[a.i]];
   else if (a.type === 'bz' || b.type === 'bz'){ const f = a.type === 'f' ? a : b; if (f.type === 'f') lu[f.i] = null; }
   else { const f = a.type === 'f' ? a : b, bn = a.type === 'b' ? a : b; lu[f.i] = bn.id; }
+  if (zelfPlan(m) && (m.phase || 'prep') === 'prep') for (let k = ui.seg + 1; k < m.segments.length && JSON.stringify(m.segments[k]) === was; k++) m.segments[k] = lu.slice();
   m.edited = true;
   if (ui.autoAt && Date.now() - ui.autoAt < 36e5){ ui.autoAt = 0; logMet('autoEdit'); }
 }
@@ -5765,7 +5781,7 @@ document.addEventListener('click', async e => {
     case 'prepMeer': {
       const it = (r, t) => `<button data-r="${r}">${t}</button>`;
       const r = await sheetPick(`<h3 class="wktit">Meer</h3><div class="mlist">
-        ${it('rulesSheet', '🔁 Wisselregels')}${it('autoMix', '🔀 Andere verdeling')}${it('addSub', '＋ Wisselmoment toevoegen')}
+        ${lvl() >= 4 ? it('rulesSheet', '🔁 Wisselregels') + it('autoMix', '🔀 Andere verdeling') : ''}${it('addSub', '＋ Wisselmoment toevoegen')}
         ${ui.seg > 0 ? it('delSub', '🗑️ Wisselmoment weghalen') + it('copyPrev', '📋 Vorige opstelling overnemen') : ''}
         ${m.cutsLocked ? it('resetSubs', '↩️ Standaard wisselmomenten') : ''}${it('clearSeg', '🧹 Opstelling leegmaken')}
         ${it('speeltijd', '⏱️ Speeltijdtabel')}${it('share', '📤 Delen')}${it('print', '🖨️ Printen')}
@@ -6130,13 +6146,17 @@ document.addEventListener('click', async e => {
       const wie = g.us ? (g.by ? pshort(player(g.by)) : g.og ? 'eigen doelpunt tegenstander' : 'doelpunt') : 'tegendoelpunt';
       if (await ask(`Laatste score weghalen (${wie})?`, 'Weghalen')){ delGoal(m, g.id); toast('Score weggehaald'); } break; }
     case 'togglePos': se.usePositions = !se.usePositions; commit(); toast(se.usePositions ? 'Voorkeursposities aan' : 'Voorkeursposities uit'); break;
-    case 'rulesSheet': { const r = await autoSheet(m);
+    case 'rulesSheet': { const regelsWas = JSON.stringify(activeRules(m)), r = await autoSheet(m);
       if (r === 'auto'){
         const filled = m.segments.some(lu => !isEmptySeg(lu));
         if (filled && !await ask('De hele opstelling opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', 'Invullen')){ render(); break; }
         generate(m, false, 0); autoMark(m); m.edited = true; ui.autoAt = Date.now(); ui.seg = 0; ui.sel = null; commit(); logMet('autoAll'); toast('Hele wedstrijd opgesteld ⚡'); break; }
       if (r === 'regen'){ generate(m, false, ui.seg + 1); m.edited = true; commit(); toast('De rest van de wedstrijd is opnieuw eerlijk verdeeld'); break; }
-      if (m.phase === 'prep') regenIfNeeded(m);
+      // alleen sluiten verandert niets; na een andere regel verdelen we opnieuw, behalve als de trainer zelf schoof
+      if (m.phase === 'prep' && JSON.stringify(activeRules(m)) !== regelsWas){
+        if (isAutoLineup(m)){ generate(m, false, 0); autoMark(m); toast('Opstelling bijgewerkt'); }
+        else toast('Je eigen opstelling blijft staan');
+      }
       commit(); break; }
     case 'autoAll': case 'autoMix': {
       const mix = act === 'autoMix';
@@ -6341,7 +6361,7 @@ function prefQuality(c, P){
   if (lineOf(c) === P.line) return .2;
   return 0;
 }
-const usePos = () => !!season().usePositions;
+const usePos = () => lvl() >= 4;   // alleen bij Wisselplan (automatisch), en daar altijd
 const posCodes = st => POS_ORDER.filter(c => positions(st.fieldPlayers, st.formation).some(p => p.code === c));
 const prefsOf = p => ((p && p.pos) || []).filter(Boolean);
 function prefScore(p, P){
@@ -6829,7 +6849,7 @@ const HELP_TIPS = [
   ['Een invaller toevoegen', 'Een invaller komt eerst bij de reserves. Zet hem daarna zelf in de opstelling of in een wissel.'],
   ['Spelers zelf laten invullen', 'Kies bij Instellingen → Spelers "Vraag het de spelers / ouders" en deel de link in de team-app.'],
   ['Doelpunten bijhouden', 'Tik tijdens de wedstrijd op "Wij scoren" of "Tegen". Bij je eigen doelpunt kies je de maker.'],
-  ['Alles weer terugzetten', 'Staat er iets raar in de opstelling? Onder de drie puntjes in de live wedstrijd staan opties om posities terug te zetten of de rest eerlijk te verdelen.']
+  ['Een andere opstelling', 'Wil je vóór de wedstrijd een andere opstelling? Gebruik je Wisselplan (automatisch), tik dan in de voorbereiding op "Meer" en kies "Andere verdeling". De app verdeelt de spelers dan opnieuw. Bij de andere niveaus zet je zelf de spelers op hun plek.']
 ];
 const HELP_FAQ = [
   ['Hoe nodig ik een mede-trainer uit?', 'Ga naar Instellingen → Team en account en kies "Trainer uitnodigen". Je stuurt de link via WhatsApp.'],
@@ -8812,7 +8832,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.4';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -9079,8 +9099,9 @@ async function syncAccount(){
     const uid = myUid(), api = cloud.api;
     const udoc = await api.userGet(uid).catch(() => null) || {};
     if (!udoc.created) api.userSet(uid, {created: Date.now()}).catch(() => {});
-    if (udoc.level >= 1 && udoc.level <= 3 && udoc.level !== lvlRaw()){ if (!lvlRaw() || document.querySelector('.modal.lvlask')){ try { localStorage.setItem(LVL_KEY, String(udoc.level)); } catch(e){} document.querySelector('.modal.lvlask')?.remove(); render(); } }
-    else if (lvlRaw() && !udoc.level) api.userSet(uid, {level: lvlRaw()}).catch(() => {});
+    const ul = lvlCloud(udoc);
+    if (ul >= 1 && ul <= 4 && ul !== lvlRaw()){ if (!lvlRaw() || document.querySelector('.modal.lvlask')){ try { localStorage.setItem(LVL_KEY, String(ul)); localStorage.setItem(LVL_V, '2'); } catch(e){} document.querySelector('.modal.lvlask')?.remove(); render(); } }
+    else if (lvlRaw() && (!udoc.level || udoc.levelV !== 2)) api.userSet(uid, {level: lvlRaw(), levelV: 2}).catch(() => {});
     if (!myName()){
       const n = udoc.name || await askName();
       if (n){ try { localStorage.setItem(ME_KEY, n); } catch(e){} api.setName(n).catch(() => {}); cloud.user.displayName = n; }
@@ -9902,6 +9923,9 @@ const TOURS = {
       ['Groei mee als je wilt', 'Wil je later ook je opstelling maken of je wissels plannen? Dat zet je om bij Instellingen.', '✨']],
   2: [['Zet je startopstelling neer', 'Kies wie er zijn. De app zet ze op het veld en jij schuift ze naar hun plek.', '⚽'],
       ['Wissel wanneer jij wilt', 'Tik tijdens de wedstrijd op een speler en dan op wie erin komt. Bij een doelpunt kies je wie scoorde.', '🔁'],
+      ['Samen met je team', 'Vraag in de team-app wie er komen en deel het team met je mede-trainer. Iedereen werkt in dezelfde opstelling.', '👥']],
+  3: [['Vaste wisselmomenten', 'De app zet de wisselmomenten op een rij, zoals in de pauzes. Je ziet steeds hoeveel minuten iedereen speelt.', '⏱'],
+      ['Jij bepaalt wie er wisselt', 'Sleep per wisselmoment een reserve op een speler. Je wissel loopt door naar de volgende wisselmomenten.', '🔁'],
       ['Samen met je team', 'Vraag in de team-app wie er komen en deel het team met je mede-trainer. Iedereen werkt in dezelfde opstelling.', '👥']]};
 const TOUR3 = [
   ['Sleep spelers op hun plek', 'Kies een formatie en sleep je spelers naar hun positie. Of laat de app een eerlijke opstelling maken voor alle kwarten.', '⚽'],
