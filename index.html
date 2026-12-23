@@ -5999,9 +5999,10 @@ document.addEventListener('click', async e => {
       if (l2.pos == null){ if (lu[i]){ l2.pos = i; render(); } break; }
       const j = l2.pos; l2.pos = null;
       if (j === i){ render(); break; }
-      const before = lu.slice(), a = lu[j], b = lu[i];
-      lu[i] = a; lu[j] = b; m.edited = true; ui.lv = null; commit();
-      toastUndo(b ? `${pshort(player(a))} en ${pshort(player(b))} van plek geruild` : `${pshort(player(a))} naar een andere plek`, () => { m.segments[cur] = before; ui.lv = null; commit(); });
+      const before = lu.slice(), midWas = (m.mid || []).map(x => ({...x})), a = lu[j], b = lu[i];
+      // de tussendoor-wissels op beide plekken schuiven mee, anders telt de nieuwe plek alsof iemand er vanaf de aftrap stond
+      wswSwapIn(m, cur, i, j); m.edited = true; ui.lv = null; commit();
+      toastUndo(b ? `${pshort(player(a))} en ${pshort(player(b))} van plek geruild` : `${pshort(player(a))} naar een andere plek`, () => { m.segments[cur] = before; m.mid = midWas; ui.lv = null; commit(); });
       break; }
     case 'lvExtraGo': { const l2 = lvGet(m); l2.mode = 'extra'; l2.tab = 'nu'; l2.ex = null; render(); window.scrollTo(0, 0); break; }
     case 'lvAanpassen': { const l2 = lvGet(m); l2.mode = 'plan'; l2.tab = 'nu'; l2.steps = lvSteps(m); render(); window.scrollTo(0, 0); break; }
@@ -8912,7 +8913,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.10';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.11';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
