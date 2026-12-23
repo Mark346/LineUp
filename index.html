@@ -1708,9 +1708,11 @@ function renderLogo(){
   if (b){ b.classList.toggle('clublogo', hasClubLogo(name)); b.innerHTML = clubLogo(name); }
   const c = document.getElementById('clubName'); if (c && logoSrc && c.textContent && !c.querySelector('img')) c.insertAdjacentHTML('afterbegin', `<img src="${logoSrc}" alt="" class="clubimg">`);
 }
+// alleen de eigenaar, of de clubbeheerder van precies deze club
+const canEditLook = k => !!k && (adm.owner || adm.clubs.some(c => c.key === k));
 // kaart in Beheer
 function lookCard(k, name){
-  if (!k) return '';
+  if (!canEditLook(k)) return '';
   const l = lookOf(name) || lookOf(k);
   return `<div class="card"><h2>🎨 Clubkleuren</h2><div class="lkrow">${l ? `<span class="lksw" style="background:${l.a}"></span><span class="lksw" style="background:${l.b}"></span>` : ''}<span class="grow"><b>${l ? 'Eigen kleuren' : 'Standaardkleuren'}</b><small>Alle teams van ${esc(name)} zien de app zo.</small></span></div>
     <button class="btn full" data-act="admLook" data-id="${esc(k)}">Kleuren en logo aanpassen</button></div>`;
@@ -7987,6 +7989,7 @@ async function admAction(act, id){
       const cl = d.clubs.find(y => y.id === id);
       await api.clubAdminsSet(id, {name: (cl && cl.name) || (d.teams.find(t => t.club === id) || {}).clubName || id, uids: {[us.id]: {name: us.name || '', email: us.email || ''}}}); return reload(`${us.name || mail} is nu clubbeheerder`); }
     if (act === 'admLook'){
+      if (!canEditLook(id)){ await tell('Alleen de clubbeheerder van deze club of de eigenaar kan de clubkleuren aanpassen.'); return; }
       const cl = d.clubs.find(x => x.id === id), cname = (cl && cl.name) || (d.teams.find(t => t.club === id) || {}).clubName || id;
       const v = await lookSheet(id, cname); if (!v) return;
       await api.clubAdminsSet(id, {name: cname, look: v});
