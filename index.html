@@ -1294,7 +1294,7 @@
   .lfp.rp3,.lrb.rp3{outline:3px solid #1d4ed8;outline-offset:-1px}.lfp.rp4,.lrb.rp4{outline:3px solid #be185d;outline-offset:-1px}.lfp.rp5,.lrb.rp5{outline:3px solid #57534e;outline-offset:-1px}
   .lrb[class*=" rp"]{background:#fff}
   .lvattkop{width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;margin:0}.lvattkop{display:flex;justify-content:space-between;align-items:center;gap:8px}.lvattkop h2{margin:0;white-space:nowrap}.lvattkop i{font-style:normal;margin-left:6px}
-  .lvavail .lvattkop + *{margin-top:12px}.lvlines{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+  .lvavail .lvattkop + *{margin-top:12px}.lvlines{position:absolute;left:0;top:0;pointer-events:none;z-index:5;overflow:visible}
   .lfp.wp0,.lrb.wp0{background:#c2410c}.lfp.wp1,.lrb.wp1{background:#7e22ce}.lfp.wp2,.lrb.wp2{background:#0f766e}
   .lfp.wp3,.lrb.wp3{background:#1d4ed8}.lfp.wp4,.lrb.wp4{background:#be185d}.lfp.wp5,.lrb.wp5{background:#57534e}
   .lfp[class*=" wp"],.lfp[class*=" wp"] i,.lfp[class*=" wp"] .ln1 b,.lrb[class*=" wp"] b,.lrb[class*=" wp"] small{color:#fff}
@@ -3660,7 +3660,7 @@ function liveCompact(m, times, cur, last){
     bench = lvBench(m, cur, up).map(id => hurt(id)
       ? {name: pshort(player(id)), note: 'doet niet meer mee', cls: 'hurt'}
       : {name: pshort(player(id)), note: minOf(up, id), cls: kl('b', id), act: `data-act="lvWB" data-id="${esc(id)}"`});
-    knop = `<div class="lvk2"><button class="btn full lvk wit" data-act="lvCancel">Annuleer</button><button class="btn full lvk groen" data-act="lvWisKlaar">Wisselen klaar</button></div>`;
+    knop = `<div class="lvk2"><button class="btn full lvk wit" data-act="lvCancel">Annuleer</button><button class="btn full lvk groen" data-act="lvWisKlaar">Bevestig wissels</button></div>`;
   } else if (mode === 'plan'){
     // wisselstand, geplande wissels: donkere wisselborden, vervallen bordjes zijn tikbaar
     const bordLu = (m.segments[cur] || []).slice();
@@ -3732,7 +3732,7 @@ function lvAvail(m){
       : `<button class="btn sm" style="margin-top:10px" data-act="guestOpen">＋ Invaller toevoegen</button>`}
   </div>`;
 }
-// lijntjes in de kleur van het paar: van de wissel (boven) naar de veldspeler die eruit gaat
+// pijlen in de kleur van het paar: van de wissel (boven) het veld in, naar de veldspeler die eruit gaat; boven de bordjes zodat je ziet wie voor wie komt
 const LV_KLEUR = ['#c2410c', '#7e22ce', '#0f766e', '#1d4ed8', '#be185d', '#57534e'];
 function lvLines(){
   const c = document.querySelector('.lvc'); if (!c) return;
@@ -3743,9 +3743,19 @@ function lvLines(){
   const lines = lv.pairs.map((q, k) => {
     const b = c.querySelector(`.lrb[data-id="${CSS.escape(q.inId)}"]`), f = c.querySelector(`.lfp[data-i="${lu.indexOf(q.outId)}"]`);
     if (!b || !f) return '';
-    const rb = b.getBoundingClientRect(), rf = f.getBoundingClientRect();
-    const x1 = rb.left + rb.width / 2 - r0.left, y1 = rb.bottom - r0.top - 2, x2 = rf.left + rf.width / 2 - r0.left, y2 = rf.top - r0.top + 2;
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${LV_KLEUR[(q.c != null ? q.c : k) % 6]}" stroke-width="3.5" stroke-linecap="round"/>`;
+    const rb = b.getBoundingClientRect(), rf = f.getBoundingClientRect(), kl = LV_KLEUR[(q.c != null ? q.c : k) % 6];
+    const x1 = rb.left + rb.width / 2 - r0.left, y1 = rb.bottom - r0.top - 2;
+    // de punt van de pijl stopt op de rand van het bordje van de speler die eruit gaat
+    const cx = rf.left + rf.width / 2 - r0.left, cy = rf.top + rf.height / 2 - r0.top;
+    const dx = cx - x1, dy = cy - y1, hw = rf.width / 2 + 4, hh = rf.height / 2 + 4;
+    const t = Math.min(dx ? hw / Math.abs(dx) : 1e9, dy ? hh / Math.abs(dy) : 1e9);
+    const x2 = cx - dx * t, y2 = cy - dy * t, L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+    const H = 15, W = 8, bx = x2 - ux * H, by = y2 - uy * H;
+    const kop = `${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - uy * W).toFixed(1)},${(by + ux * W).toFixed(1)} ${(bx + uy * W).toFixed(1)},${(by - ux * W).toFixed(1)}`;
+    return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <polygon points="${kop}" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+      <line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${kl}" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="${kop}" fill="${kl}"/>`;
   }).join('');
   c.insertAdjacentHTML('beforeend', `<svg class="lvlines" aria-hidden="true" width="${r0.width}" height="${r0.height}">${lines}</svg>`);
 }
@@ -3779,7 +3789,7 @@ function lvWisTap(lv, kind, id){
 function lvTopBtn(m){
   if (simpleLive(m)) return '';
   const lv = ui.lv && ui.lv.mid === m.id ? ui.lv : null;
-  if (lv && lv.mode === 'wis') return `<button class="btn full lvk groen lvwis" data-act="lvWisKlaar">${I('check')}Wisselen klaar</button>`;
+  if (lv && lv.mode === 'wis') return `<button class="btn full lvk groen lvwis" data-act="lvWisKlaar">${I('check')}Bevestig wissels</button>`;
   return `<button class="btn full lvk zwart lvwis" data-act="lvWis">${I('swap')}Wisselen</button>`;
 }
 // Klaar: was dit het nieuwe wisselmoment of een extra wissel?
@@ -8917,7 +8927,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.15';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.16';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
