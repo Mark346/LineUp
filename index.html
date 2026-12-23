@@ -1294,6 +1294,19 @@
   .lfp.rp3,.lrb.rp3{outline:3px solid #1d4ed8;outline-offset:-1px}.lfp.rp4,.lrb.rp4{outline:3px solid #be185d;outline-offset:-1px}.lfp.rp5,.lrb.rp5{outline:3px solid #57534e;outline-offset:-1px}
   .lrb[class*=" rp"]{background:#fff}
   .lvattkop{width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;margin:0}.lvattkop{display:flex;justify-content:space-between;align-items:center;gap:8px}.lvattkop h2{margin:0;white-space:nowrap}.lvattkop i{font-style:normal;margin-left:6px}
+  .lvc .lrb.wok{position:relative}
+  .lvc .wok::before{content:"✓";position:absolute;top:-15px;left:-17px;width:28px;height:28px;border-radius:50%;background:#16a34a;color:#fff;font-size:19px;font-weight:900;line-height:28px;text-align:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4);z-index:3}
+  .lvc .lfp.wok,.lvc .lrb.wok{background:#fff;color:#1d3b22}
+  .lvc .lfp.swp{outline:3px dashed #facc15;outline-offset:2px}
+  .lvbal{position:absolute;z-index:7;background:#fff;border-radius:14px;padding:8px;box-sizing:border-box;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .lvbal::before{content:"";position:absolute;left:var(--tx);top:-9px;transform:translateX(-50%);border:9px solid transparent;border-top:0;border-bottom-color:#fff}
+  .lvbal.boven::before{top:auto;bottom:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+  .lvbal .btn{min-height:46px;height:46px;font-size:16px;margin:0}
+  .lvann{display:flex;flex-direction:column;gap:2px;margin:0 0 6px;font-size:13px;font-weight:600;color:#4f4f49}
+  .lvann div{display:flex;align-items:center;gap:8px;min-height:34px}
+  .lvann i{width:11px;height:11px;border-radius:50%;flex:none}
+  .lvann button,.lvstop{border:0;background:none;font:inherit;font-weight:600;color:#4f4f49;text-decoration:underline;padding:0;cursor:pointer}
+  .lvstop{display:block;margin:4px auto 0;font-size:14px;min-height:40px}
   .lvavail .lvattkop + *{margin-top:12px}.lvlines{position:absolute;left:0;top:0;pointer-events:none;z-index:5;overflow:visible}
   .lfp.wp0,.lrb.wp0{background:#c2410c}.lfp.wp1,.lrb.wp1{background:#7e22ce}.lfp.wp2,.lrb.wp2{background:#0f766e}
   .lfp.wp3,.lrb.wp3{background:#1d4ed8}.lfp.wp4,.lrb.wp4{background:#be185d}.lfp.wp5,.lrb.wp5{background:#57534e}
@@ -3486,9 +3499,12 @@ function lvChain(m){
 const lvVervOf = chain => chain.flatMap(t => t.pairs.filter(p => p.verv));
 const lvVervTxt = (m, p) => `${pshort(player(p.inId))} erin voor ${pshort(player(p.outId))} (na ${lcFirst(blockLabel(m, p.b))})`;
 // stand van het live-scherm; bouwt opnieuw op zodra het schema verandert
-function lvGet(m){
+function lvSig(m){
   const cur = m.cur || 0;
-  const sig = JSON.stringify([m.segments.slice(cur), m.planLu || null, (m.mid || []).length, (m.mid || []).map(x => x.np ? 1 : 0).join(''), m.out || {}, m.present.length]);
+  return JSON.stringify([m.segments.slice(cur), m.planLu || null, (m.mid || []).length, (m.mid || []).map(x => x.np ? 1 : 0).join(''), m.out || {}, m.present.length]);
+}
+function lvGet(m){
+  const cur = m.cur || 0, sig = lvSig(m);
   if (!ui.lv || ui.lv.mid !== m.id || ui.lv.b !== cur || ui.lv.sig !== sig){
     const old = ui.lv && ui.lv.mid === m.id && ui.lv.b === cur ? ui.lv : null;
     ui.lv = {mid: m.id, b: cur, sig, tab: old && typeof old.tab === 'number' ? old.tab : 'nu', mode: null, ex: null, steps: lvSteps(m)};
@@ -3649,18 +3665,20 @@ function liveCompact(m, times, cur, last){
       .map(id => ({name: pshort(player(id)), note: hurt(id) && viewB >= m.out[id] ? 'doet niet meer mee' : insN.includes(id) ? `erin bij ${lcNaam(wisselKort(m.settings, times[viewB + 1][0]))}` : 'op de bank', cls: insN.includes(id) ? 'plan rin' : 'plan'}));
     knop = `<button class="btn full lvk wit" data-act="lvView" data-v="nu">Terug naar nu</button>`;
   } else if (mode === 'wis'){
-    // wisselstand: elk paar (wissel erin, veldspeler eruit) krijgt een eigen kleur; tik een reserve en een veldspeler
-    const lu = m.segments[cur] || [], prs = lv.pairs || [], pk = lv.pick;
-    const pl = lv.plan || [];
-    const kl = (kind, id) => { const q = prs.find(x => kind === 'b' ? x.inId === id : x.outId === id);
-      const sel = pk && pk.kind === kind && pk.id === id ? ' sel' : '';
-      return (q ? 'wp' + q.c : '') + sel; };
-    lu.forEach((id, i) => { items[i] = id ? {t: 'chip', id, min: minOf(up, id), cls: kl('f', id), act: `data-act="lvWF" data-i="${i}"`} : {t: 'leeg'}; });
+    // wisselstand: voorgestelde wissels zijn gevuld in de kleur van hun paar, met een pijl. Tik een speler: bij de andere
+    // speler van dat paar staat een ballon "Bevestig wissel". Bevestigd = de spelers staan echt omgewisseld, met rand en groot vinkje.
+    const wl = lvWisLu(m, lv), prs = lv.pairs || [], dn = lv.done || [], pk = lv.pick, sw = lv.swap;
+    const kl = (kind, id) => { const sel = pk && pk.kind === kind && pk.id === id ? ' sel' : '', swp = sw && sw.b === id ? ' swp' : '';
+      const d = dn.find(x => x.inId === id || x.outId === id); if (d) return 'rp' + d.c + ' wok' + sel + swp;
+      const q = prs.find(x => kind === 'b' ? x.inId === id : x.outId === id);
+      return (q ? 'wp' + q.c : '') + sel + swp; };
+    wl.forEach((id, i) => { items[i] = id ? {t: 'chip', id, min: minOf(up, id), cls: kl('f', id), act: `data-act="lvWF" data-i="${i}"`} : {t: 'leeg'}; });
     caption = ''; fieldCls = 'geelrand';
-    bench = lvBench(m, cur, up).map(id => hurt(id)
+    bench = lvBench(m, cur, up).map(id => { const d = dn.find(x => x.inId === id); return d ? d.outId : id; }).map(id => hurt(id)
       ? {name: pshort(player(id)), note: 'doet niet meer mee', cls: 'hurt'}
+      : dn.some(x => x.outId === id) ? {name: pshort(player(id)), note: minOf(up, id), cls: kl('b', id)}
       : {name: pshort(player(id)), note: minOf(up, id), cls: kl('b', id), act: `data-act="lvWB" data-id="${esc(id)}"`});
-    knop = `<div class="lvk2"><button class="btn full lvk wit" data-act="lvCancel">Annuleer</button><button class="btn full lvk groen" data-act="lvWisKlaar">Bevestig wissels</button></div>`;
+    knop = `${dn.length ? `<div class="lvann">${dn.map((q, k) => `<div><i style="background:${LV_KLEUR[q.c % 6]}"></i>${esc(pshort(player(q.inId)))} voor ${esc(pshort(player(q.outId)))} · <button data-act="lvAnn" data-k="${k}">Annuleer wissel</button></div>`).join('')}</div>` : ''}<button class="lvstop" data-act="lvCancel">Stoppen met wisselen</button>`;
   } else if (mode === 'plan'){
     // wisselstand, geplande wissels: donkere wisselborden, vervallen bordjes zijn tikbaar
     const bordLu = (m.segments[cur] || []).slice();
@@ -3738,8 +3756,10 @@ function lvLines(){
   const c = document.querySelector('.lvc'); if (!c) return;
   const old = c.querySelector('.lvlines'); if (old) old.remove();
   const lv = ui.lv, m = match();
-  if (!lv || lv.mode !== 'wis' || !m || !(lv.pairs || []).length) return;
-  const r0 = c.getBoundingClientRect(), lu = m.segments[m.cur || 0] || [];
+  if (!lv || lv.mode !== 'wis' || !m) return;
+  const r0 = c.getBoundingClientRect(), lu = lvWisLu(m, lv);
+  lvBalloon(c, r0, lv, lu);
+  if (!(lv.pairs || []).length) return;
   const lines = lv.pairs.map((q, k) => {
     const b = c.querySelector(`.lrb[data-id="${CSS.escape(q.inId)}"]`), f = c.querySelector(`.lfp[data-i="${lu.indexOf(q.outId)}"]`);
     if (!b || !f) return '';
@@ -3759,6 +3779,27 @@ function lvLines(){
   }).join('');
   c.insertAdjacentHTML('beforeend', `<svg class="lvlines" aria-hidden="true" width="${r0.width}" height="${r0.height}">${lines}</svg>`);
 }
+// het veld in de wisselstand: de bevestigde wissels staan er al echt in
+function lvWisLu(m, lv){
+  const lu = (m.segments[m.cur || 0] || []).slice();
+  ((lv && lv.done) || []).forEach(q => { if (lu[q.slot] === q.outId) lu[q.slot] = q.inId; });
+  return lu;
+}
+// ballon onder het bordje van de andere speler: "Bevestig wissel", of "Ruil van plek" bij twee veldspelers
+function lvBalloon(c, r0, lv, lu){
+  const old = c.querySelector('.lvbal'); if (old) old.remove();
+  let el = null, txt = '', act = '';
+  if (lv.swap){ el = c.querySelector(`.lfp[data-i="${lu.indexOf(lv.swap.b)}"]`); txt = 'Ruil van plek'; act = 'lvRuil'; }
+  else if (lv.pick){ const pk = lv.pick, q = (lv.pairs || []).find(x => pk.kind === 'b' ? x.inId === pk.id : x.outId === pk.id);
+    if (q) el = pk.kind === 'b' ? c.querySelector(`.lfp[data-i="${lu.indexOf(q.outId)}"]`) : c.querySelector(`.lrb[data-id="${CSS.escape(q.inId)}"]`);
+    txt = 'Bevestig wissel'; act = 'lvBev'; }
+  if (!el) return;
+  const r = el.getBoundingClientRect(), W = 190, cx = r.left + r.width / 2 - r0.left;
+  const left = Math.max(4, Math.min(r0.width - W - 4, cx - W / 2));
+  const onder = r.bottom - r0.top + 74 < r0.height + 40;
+  const top = onder ? r.bottom - r0.top + 10 : r.top - r0.top - 74;
+  c.insertAdjacentHTML('beforeend', `<div class="lvbal${onder ? '' : ' boven'}" style="left:${left}px;top:${top}px;width:${W}px;--tx:${(cx - left).toFixed(0)}px"><button class="btn full lvk groen" data-act="${act}">${txt}</button></div>`);
+}
 // wisselstand openen: de geplande wissels van het volgende wisselmoment staan al als kleurparen klaar
 function lvWisStart(m){
   const t0 = lvChain(m)[0], lu = m.segments[m.cur || 0] || [];
@@ -3768,34 +3809,42 @@ function lvWisStart(m){
     .filter(p => { if (uit.has(p.outId) || erin.has(p.inId)) return false; uit.add(p.outId); erin.add(p.inId); return true; })
     .map(p => ({inId: p.inId, outId: p.outId}));
 }
-// tik in de wisselstand: kind 'b' = reserve, 'f' = veldspeler. Een wissel telt pas als je beide spelers hebt aangetikt;
-// nog een keer hetzelfde paar aantikken haalt de wissel weer weg. De kleur is die van het geplande paar, anders een vrije kleur.
+// tik in de wisselstand: kind 'b' = reserve, 'f' = veldspeler. De eerste tik kiest een speler; zit die in een voorgestelde wissel,
+// dan staat bij de andere speler de ballon "Bevestig wissel". Een speler aan de andere kant aantikken maakt (of kiest) die wissel.
+// Twee veldspelers na elkaar: ballon "Ruil van plek". Bevestigde wissels gaan alleen terug via "Annuleer wissel" onder het veld.
 function lvWisTap(lv, kind, id){
-  lv.pairs = lv.pairs || [];
-  const pk = lv.pick;
-  if (!pk || pk.kind === kind){ lv.pick = pk && pk.id === id ? null : {kind, id}; return; }
+  lv.pairs = lv.pairs || []; lv.done = lv.done || [];
+  const vast = x => lv.done.some(q => q.inId === x || q.outId === x);
+  const pk = lv.pick, sw = lv.swap; lv.swap = null;
+  if (kind === 'b' && vast(id)) return;
+  if (!pk){ lv.pick = {kind, id}; return; }
+  if (pk.id === id){ lv.pick = null; return; }
+  if (pk.kind === kind){
+    if (kind === 'f' && !(sw && sw.b === id)){ lv.swap = {a: pk.id, b: id}; return; }
+    lv.pick = {kind, id}; return;
+  }
+  if (vast(id) || vast(pk.id)){ lv.pick = {kind, id}; return; }
   const inId = kind === 'b' ? id : pk.id, outId = kind === 'f' ? id : pk.id;
-  lv.pick = null;
-  const same = lv.pairs.findIndex(q => q.inId === inId && q.outId === outId);
-  if (same >= 0){ lv.pairs.splice(same, 1); return; }
+  if (lv.pairs.some(q => q.inId === inId && q.outId === outId)) return;
   lv.pairs = lv.pairs.filter(q => q.inId !== inId && q.outId !== outId);
   const pl = lv.plan || [], j = pl.findIndex(q => q.inId === inId && q.outId === outId);
   let c = j >= 0 ? j % 6 : -1;
-  if (c < 0){ const bezet = new Set([...lv.pairs.map(q => q.c), ...pl.map((q, i) => i % 6)]);
-    c = [0, 1, 2, 3, 4, 5].find(x => !bezet.has(x)); if (c == null) c = lv.pairs.length % 6; }
+  if (c < 0){ const bezet = new Set([...lv.pairs.map(q => q.c), ...lv.done.map(q => q.c), ...pl.map((q, i) => i % 6)]);
+    c = [0, 1, 2, 3, 4, 5].find(x => !bezet.has(x)); if (c == null) c = (lv.pairs.length + lv.done.length) % 6; }
   lv.pairs.push({inId, outId, c});
 }
 // de knop direct onder het scorebord (blijft samen met het scorebord bovenin staan)
 function lvTopBtn(m){
   if (simpleLive(m)) return '';
   const lv = ui.lv && ui.lv.mid === m.id ? ui.lv : null;
-  if (lv && lv.mode === 'wis') return `<button class="btn full lvk groen lvwis" data-act="lvWisKlaar">${I('check')}Bevestig wissels</button>`;
+  if (lv && lv.mode === 'wis'){ const n = (lv.done || []).length;
+    return `<button class="btn full lvk groen lvwis" data-act="lvWisKlaar">${I('check')}Klaar${n ? ` · ${n} wissel${n === 1 ? '' : 's'}` : ''}</button>`; }
   return `<button class="btn full lvk zwart lvwis" data-act="lvWis">${I('swap')}Wisselen</button>`;
 }
 // Klaar: was dit het nieuwe wisselmoment of een extra wissel?
 async function lvWisKlaar(m){
   const lv = ui.lv, cur = m.cur || 0, last = m.segments.length - 1, times = segTimes(m.settings);
-  const pairs = (lv.pairs || []).slice();
+  const pairs = (lv.done || []).map(q => ({inId: q.inId, outId: q.outId, c: q.c}));
   const n = pairs.length, wt = `${n} wissel${n === 1 ? '' : 's'}`;
   if (cur >= last){ if (n) await lvWisExtra(m, pairs); else { ui.lv = null; render(); } return; }
   const r = await sheetPick(`<h3 class="wktit">Wat was dit?</h3>
@@ -6023,15 +6072,27 @@ document.addEventListener('click', async e => {
       if (l2.steps.some(st => st.verv)){ l2.mode = 'plan'; l2.tab = 'nu'; render(); window.scrollTo(0, 0); toast('Eerst de vervallen wissels oplossen'); break; }
       await lvConfirm(m, (m.cur || 0) + 1); break; }
     case 'lvCancel': ui.lv = null; render(); break;
-    case 'lvWis': { const l2 = lvGet(m); l2.mode = 'wis'; l2.tab = 'nu'; l2.pick = null; l2.plan = lvWisStart(m); l2.pairs = l2.plan.map((q, i) => ({...q, c: i % 6})); render(); break; }
+    case 'lvWis': { const l2 = lvGet(m); l2.mode = 'wis'; l2.tab = 'nu'; l2.pick = null; l2.swap = null; l2.done = []; l2.plan = lvWisStart(m); l2.pairs = l2.plan.map((q, i) => ({...q, c: i % 6})); render(); break; }
     case 'lvWB': { const l2 = lvGet(m); if (l2.mode === 'wis'){ lvWisTap(l2, 'b', el.dataset.id); render(); } break; }
-    case 'lvWF': { const l2 = lvGet(m), id = (m.segments[m.cur || 0] || [])[+el.dataset.i]; if (l2.mode === 'wis' && id){ lvWisTap(l2, 'f', id); render(); } break; }
+    case 'lvWF': { const l2 = lvGet(m), id = lvWisLu(m, l2)[+el.dataset.i]; if (l2.mode === 'wis' && id){ lvWisTap(l2, 'f', id); render(); } break; }
+    case 'lvBev': { const l2 = lvGet(m), pk = l2.pick; if (l2.mode !== 'wis' || !pk) break;
+      const k = (l2.pairs || []).findIndex(x => pk.kind === 'b' ? x.inId === pk.id : x.outId === pk.id); if (k < 0) break;
+      const q = l2.pairs.splice(k, 1)[0], slot = (m.segments[m.cur || 0] || []).indexOf(q.outId);
+      if (slot >= 0) (l2.done = l2.done || []).push({...q, slot});
+      l2.pick = null; l2.swap = null; render(); break; }
+    case 'lvAnn': { const l2 = lvGet(m); if (l2.mode === 'wis'){ (l2.done || []).splice(+el.dataset.k, 1); l2.pick = null; l2.swap = null; render(); } break; }
+    case 'lvRuil': { const l2 = lvGet(m), sw = l2.swap; if (l2.mode !== 'wis' || !sw) break;
+      const cur = m.cur || 0, wl = lvWisLu(m, l2), i = wl.indexOf(sw.a), j = wl.indexOf(sw.b);
+      l2.pick = null; l2.swap = null; if (i < 0 || j < 0) { render(); break; }
+      // het veld van nu ruilt meteen; bevestigde wissels en pijlen blijven aan de persoon vastzitten
+      wswSwapIn(m, cur, i, j); (l2.done || []).forEach(q => { if (q.slot === i) q.slot = j; else if (q.slot === j) q.slot = i; });
+      m.edited = true; l2.sig = lvSig(m); commit(); toast(`${pshort(player(sw.a))} en ${pshort(player(sw.b))} van plek geruild`); break; }
     case 'lvWisKlaar': await lvWisKlaar(m); break;
     case 'lvAtt': ui.lvAtt = ui.lvAtt === m.id ? null : m.id; render(); break;
     case 'lvOut': { const lv = lvGet(m); if (lv.mode === 'extra'){ await lvExtra(m, +el.dataset.i); render(); } break; }
     case 'lvVerv': { const lv = lvGet(m); if (lv.steps[+el.dataset.i]){ await lvVervSheet(m, lv, +el.dataset.i); render(); } break; }
     case 'lvBekijk': { const lv = lvGet(m), v = el.dataset.v;
-      if (v === 'plan'){ lv.mode = 'wis'; lv.pick = null; lv.plan = lvWisStart(m); lv.pairs = lv.plan.map((q, i) => ({...q, c: i % 6})); } else lv.tab = +v;
+      if (v === 'plan'){ lv.mode = 'wis'; lv.pick = null; lv.swap = null; lv.done = []; lv.plan = lvWisStart(m); lv.pairs = lv.plan.map((q, i) => ({...q, c: i % 6})); } else lv.tab = +v;
       render(); window.scrollTo(0, 0); break; }
     case 'lvCard': { const lv = ui.lv; if (lv && lv.steps[+el.dataset.i]){ await subSheet(m, lv, +el.dataset.i); render(); } break; }
     case 'lvMid': await midSubPick(m); break;
@@ -8927,7 +8988,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.16';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.17';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
