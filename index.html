@@ -880,6 +880,10 @@
   .maplink{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:800}
   .wieaddr{margin:12px 0 0;display:flex;flex-direction:column;gap:10px}.wieaddr small{display:block;font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--muted)}.wieaddr b{font-size:18px}
   .wieaddr a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px}
+  .spr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.spr:last-of-type{border-bottom:0}.spr .grow{flex:1;min-width:0;display:flex;flex-direction:column}.spr b{font-size:15px}.spr small{font-size:12px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+  .spt{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.spr .spt:has(+.grow){flex:none}
+  .spc{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;background:#fff}.spc.on{background:var(--g);border-color:transparent}
+  select.sps{width:auto;max-width:128px;flex:none;min-height:44px;padding:8px 10px;font-weight:800;font-size:14px;border-radius:12px}select.sps.nw{background:var(--ysoft);border-color:var(--ybd)}.spbig{font-size:19px;font-weight:900;margin-bottom:4px}
   .admhead{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.admhead select{flex:1}.admhead b{flex:1;font-size:16px}
   .admrole{font-size:12px;font-weight:900;letter-spacing:.12em;padding:5px 10px;border-radius:999px;background:var(--y);color:var(--on-y)}
   .admhead .btn.sm{margin-left:auto}
@@ -2680,8 +2684,8 @@ function matchRow(m){
 }
 function viewMatches(){
   const se = season(), t = team();
-  if (t.name === PLACEHOLDER && !hasContent(t) && pendList().length && S.teams.length === 1)
-    return `${pendCard()}<div class="card empty"><b>⏳</b>Zodra een trainer je toelaat, verschijnt het team hier vanzelf. Je hoeft niets te doen.</div>`;
+  if (t.name === PLACEHOLDER && !hasContent(t) && (pendList().length || Object.keys(suList()).length) && S.teams.length === 1)
+    return `${pendCard()}${signCard()}<div class="card empty"><b>⏳</b>Zodra je bent toegelaten, verschijnt het team hier vanzelf. Je hoeft niets te doen.</div>`;
   if (lvl() === 1) return viewMatches1();
   const dkey = x => x.date || '9999-99-99';
   const open = se.matches.filter(m => m.phase !== 'done' && !m.tourId).sort((a, b) => dkey(a).localeCompare(dkey(b)));
@@ -2689,14 +2693,14 @@ function viewMatches(){
   const tOpen = (se.tours || []).filter(t => t.phase !== 'done').sort((a, b) => dkey(a).localeCompare(dkey(b)));
   const tDone = (se.tours || []).filter(t => t.phase === 'done').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return `
-  ${pendCard()}
+  ${pendCard()}${signCard()}
   ${t.inactive ? `<div class="card pend"><div class="arow" style="border:0;padding:0"><span class="mav">💤</span><span class="grow"><b>Dit team staat op niet actief</b><small>Het staat niet tussen je teams bovenin.</small></span><button class="btn sm" data-act="toggleInactive" data-id="${t.id}">Weer actief</button></div></div>` : ''}
   ${onbCard() || (!se.players.length ? `<div class="card empty"><b>👋</b>Begin met spelers toevoegen voor ${esc(t.name)}.<br><br><button class="btn pri" ${myUid() ? 'data-act="onbStep" data-id="players"' : 'data-act="goPlayers"'}>👥 Spelers toevoegen</button></div>` : '')}
   <button class="btn pri full nieuwbtn" data-act="newPick" ${se.players.length ? '' : 'disabled style="opacity:.5"'}>＋ ${se.matches.length || (se.tours || []).length ? 'Nieuwe wedstrijd' : 'Eerste wedstrijd'}</button>
   ${open.length || tOpen.length ? `<div class="sgroup">Komende wedstrijden</div>${
     [...tOpen.map(t => ({d: dkey(t), h: tourBig(t)})),
      ...open.map(m => ({d: dkey(m), h: `<button class="mbig ${m.phase}" data-act="openMatch" data-id="${m.id}" aria-label="Open wedstrijd ${esc(matchTitle(m))}, ${esc(String(phaseName(m.phase)).replace(/[^\p{L}\s-]/gu, '').trim())}">
-      <span class="mbt"><b>${esc(matchTitle(m))}</b><small>${fmtDate(m.date)} · ${m.present.length} spelers${hasScore(m) ? ' · ' + scoreLine(m) : ''}</small></span>
+      <span class="mbt"><b>${esc(matchTitle(m))}</b><small>${fmtDate(m.date)} · ${m.sl && m.phase === 'prep' ? slWhen(m) : `${m.present.length} spelers`}${hasScore(m) ? ' · ' + scoreLine(m) : ''}</small></span>
       <span class="mph">${phaseName(m.phase)}</span>
     </button>`}))].sort((a, b) => a.d.localeCompare(b.d)).map(x => x.h).join('')}` : ''}
   ${!se.matches.length && !(se.tours || []).length && !(se.history || []).length && se.players.length ? `<div class="card empty"><b>📅</b>Nog geen wedstrijden.<br>Plan je eerste wedstrijd; de app loopt even met je door de instellingen.</div>` : ''}
@@ -3130,16 +3134,17 @@ function viewMatches1(){
   const se = season();
   const all = se.matches.filter(m => !m.tourId);
   const done = all.filter(m => m.phase === 'done').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const open = all.filter(m => m.phase !== 'done');
+  const open = all.filter(m => m.phase !== 'done' && !m.slNew), next = all.filter(m => m.phase !== 'done' && m.slNew).sort((a, b) => (a.date + (a.kickoff || '')).localeCompare(b.date + (b.kickoff || '')));
   const sc = m => m.home === false ? `${+m.goalsAgainst || 0} – ${+m.goalsFor || 0}` : `${+m.goalsFor || 0} – ${+m.goalsAgainst || 0}`;
   const row = m => `<div class="s1row" data-act="openMatch" data-id="${m.id}" role="button"><div class="grow"><div class="name">${esc(matchTitle(m))}</div><div class="muted">${fmtDate(m.date)} · ${m.home === false ? 'uit' : 'thuis'}${m.phase !== 'done' ? ' · bezig' : ''}</div></div><b class="sc">${sc(m)}</b></div>`;
   let w = 0, g = 0, v = 0; done.forEach(m => { const a = +m.goalsFor || 0, b = +m.goalsAgainst || 0; if (a > b) w++; else if (a === b) g++; else v++; });
   return `${done.length >= 3 ? nudge('n1three', '📋', `Je hebt ${done.length} wedstrijden bijgehouden. Wil je ook je opstelling maken?`) : ''}
   <button class="btn pri full big nieuwbtn" data-act="newMatch1">＋ Nieuwe wedstrijd</button>
   ${open.length ? `<div class="card"><h2>Bezig</h2>${open.map(row).join('')}</div>` : ''}
+  ${next.length ? `<div class="card"><h2>Komende wedstrijden</h2>${next.map(m => `<div class="s1row" data-act="openMatch" data-id="${m.id}" role="button"><div class="grow"><div class="name">${esc(matchTitle(m))}</div><div class="muted">${fmtDate(m.date)} · ${slWhen(m)}</div></div></div>`).join('')}</div>` : ''}
   ${done.length ? `<div class="card"><h2>Gespeeld</h2>${done.map(row).join('')}</div>
   <div class="card"><h2>Dit seizoen</h2><div class="s1wgv"><div><b>${w}</b><span class="muted">gewonnen</span></div><div><b>${g}</b><span class="muted">gelijk</span></div><div><b>${v}</b><span class="muted">verloren</span></div></div></div>`
-  : (open.length ? '' : `<div class="card empty"><b>⚽</b>Tik op Nieuwe wedstrijd en houd de stand bij.</div>`)}`;
+  : (open.length || next.length ? '' : `<div class="card empty"><b>⚽</b>Tik op Nieuwe wedstrijd en houd de stand bij.</div>`)}`;
 }
 // ---- niveau 2: live met vrij wisselen (tik een speler en dan wie erin komt)
 function liveSimple(m){
@@ -5614,6 +5619,7 @@ document.addEventListener('click', async e => {
   const act = el.dataset.act, id = el.dataset.id, se = season(), m = match();
   if (/^adm|^dash|^dsort$|^dcsv$|^req(Ok|No)$/.test(act)){ await admAction(act, id); return; }
   if (/^help/.test(act)){ await helpAction(act, id, el); return; }
+  if (act === 'signCancel'){ await cancelSignup(id); return; }
   if (act === 'reqSend'){ await sendRequest(); return; }
   if (act === 'reqCancel'){ await cloud.api.reqDel(myUid()).catch(() => {}); adm.myReq = null; render(); return; }
   if (act === 'verifyMail'){ try { await cloud.api.sendVerify(); tell('We hebben je een e-mail gestuurd. Klik op de link erin en log daarna opnieuw in.'); } catch(e){ tell('Versturen lukt niet: ' + (e.message || e)); } return; }
@@ -5847,7 +5853,7 @@ document.addEventListener('click', async e => {
     case 'ruleOff': { const m = match(); if (!m) break; const off = m.ruleOff = m.ruleOff || [];
       const i = off.indexOf(id); if (i >= 0) off.splice(i, 1); else off.push(id);
       if (m.phase === 'prep') regenIfNeeded(m); commit(); break; }
-    case 'openMatch': ui.open = {}; ui.tab = 'matches'; ui.matchId = id; ui.seg = 0; ui.sel = null;
+    case 'openMatch': if (!await slOpen(se.matches.find(x => x.id === id))) break; ui.open = {}; ui.tab = 'matches'; ui.matchId = id; ui.seg = 0; ui.sel = null;
       if ((match() || {}).phase === 'prep') ui.lineupAt = Date.now();
       render(); window.scrollTo(0, 0); break;
     case 'back': { const mm = match(); ui.tourId = mm && mm.tourId ? mm.tourId : null; } ui.matchId = null; ui.sel = null; render(); window.scrollTo(0, 0); break;
@@ -6180,6 +6186,8 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const el = e.target, se = season(), m = match();
   if (el.dataset.admclub){ adm.club = el.value; adm.data = null; adm.view = null; render(); return; }
+  if (el.dataset.adsp){ const s = adm.sp && adm.sp.sel[el.dataset.adsp]; if (s) s.rid = el.value; render(); return; }
+  if (el.dataset.adsu){ adm.su[el.dataset.adsu] = {rid: el.value, on: !!el.value}; render(); return; }
   if (el.dataset.admq){ adm.q = el.value; render(); return; }
   if (el.dataset.dash){ const k = el.dataset.dash; dash[k] = el.type === 'checkbox' ? el.checked : el.value;
     if (k === 'club') dash.team = ''; dash._recs = null; dash._sig = null; render(); return; }
@@ -6931,6 +6939,7 @@ async function loadQuestions(){
   const out = [];
   await Promise.all([...keys].map(async k => { try { (await cloud.api.questionsClub(k)).forEach(q => out.push({...q, _club: k})); } catch(e){} }));
   const evs = []; await Promise.all([...keys].map(async k => { try { (await cloud.api.eventsClub(k)).forEach(e => evs.push({...e, _club: k})); } catch(e){} }));
+  if (cloud.api.signupList) await Promise.all([...keys].filter(k => k !== '-').map(async k => { try { adm.signups[k] = await cloud.api.signupList(k); } catch(e){} }));
   adm.evs = evs.sort((a, b) => (b.at || 0) - (a.at || 0)); adm.evUnseen = adm.evs.filter(e => e.at > evSeenAt() && e.uid !== myUid()).length;
   adm.qs = out.sort((a, b) => (b.created || 0) - (a.created || 0));
   adm.qOpen = adm.qs.filter(q => !q.answer).length;
@@ -7021,7 +7030,7 @@ function updateAdminTab(){
   let b = nav.querySelector('[data-tab="beheer"]');
   const show = adm.owner || adm.clubs.length > 0;
   const ab = document.getElementById('admBtn');
-  if (ab){ const q = (adm.qOpen || 0) + (adm.evUnseen || 0); ab.innerHTML = iconize('🛡️') + ' Beheerder' + (q ? `<span class="bdg">${q}</span>` : ''); ab.hidden = !show; hMore.adm = q; }
+  if (ab){ const q = (adm.qOpen || 0) + (adm.evUnseen || 0) + signCount(); ab.innerHTML = iconize('🛡️') + ' Beheerder' + (q ? `<span class="bdg">${q}</span>` : ''); ab.hidden = !show; hMore.adm = q; }
   hMore.showAdm = show; updMore();
   if (!show && ui.tab === 'beheer'){ ui.tab = 'matches'; render(); }
   document.body.classList.toggle('has-admin', show);
@@ -7056,6 +7065,7 @@ async function loadAdmin(force){
     }
     out.links = out.pending.filter(p => p.kind === 'clublink'); out.pending = out.pending.filter(p => p.kind !== 'clublink');
     adm.data = out;
+    if (api.sportGet) await slLoad(adm.owner ? [...new Set([...out.clubs.map(c => c.id), ...out.teams.map(t => t.club).filter(Boolean)])] : [adm.club]);
   } catch(e){ console.error(e); adm.err = 'Laden lukt niet: ' + (e.message || e); }
   adm.loading = false; render();
 }
@@ -7609,6 +7619,7 @@ function viewBeheer(){
     if (kind === 'team') return head + back + admTeamView(id);
     if (kind === 'trainer') return head + back + admTrainerView(id);
     if (kind === 'club') return head + back + admClubView(id);
+    if (kind === 'sport') return head + back + admSpView(id);
   }
   if (adm.sub === 'vragen') return head + admQuestions();
   if (adm.sub === 'trainers') return head + admTrainersList();
@@ -7616,6 +7627,395 @@ function viewBeheer(){
   if (adm.sub === 'clubs' && adm.owner) return head + admClubsList();
   if (adm.sub === 'teams') return head + admTeamsCard(adm.data.teams);
   return head + admOverview();
+}
+
+/* ===================== Wedstrijden uit Sportlink (Club.Dataservice), per club ===================== */
+// clubSport/{club} = {cid, map: {teamcode: {name, on, rid}}, last: {...}}; alleen de eigenaar en de clubbeheerder van die club kunnen erbij
+// clubIndex/{club}/signups/{uid} = {name, email, via, at, picks: {k: {rid, label}}, res: {k: rid of 'no'}}: aanmeldingen via de link voor alle trainers
+const SL_URL = 'https://data.sportlink.com/';
+adm.sport = {}; adm.signups = {}; adm.sp = null; adm.su = {}; adm.spBusy = '';
+const canSport = k => !!k && k !== '-' && canEditLook(k);
+const usesSport = k => Object.values((adm.sport[k] || {}).map || {}).some(x => x.on);
+const admClubName = k => { const d = adm.data || {}; return ((d.clubs || []).find(c => c.id === k) || {}).name || ((d.teams || []).find(t => t.club === k) || {}).clubName || (adm.clubs.find(c => c.key === k) || {}).name || k; };
+async function slGet(cid, article, params){
+  let r;
+  try { r = await fetch(SL_URL + article + '?' + new URLSearchParams({client_id: cid, ...params}), {credentials: 'omit', referrerPolicy: 'no-referrer'}); }
+  catch(e){ throw new Error('Sportlink is niet te bereiken. Controleer je internet en probeer het later nog eens.'); }
+  const j = await r.json().catch(() => null), er = j && j.error;
+  if (r.status === 401 || (er && +er.code === 4012)) throw new Error('Sportlink kent deze client-ID niet, of hij is verlopen. Controleer de code bij je club.');
+  if (!r.ok || er || !j) throw new Error('Sportlink geeft een fout' + (er && er.message ? ': ' + er.message : ' (' + r.status + ')'));
+  return Array.isArray(j) ? j : [];
+}
+const slWords = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+// "Maliskamp JO8-1" -> "JO8-1"
+function slShort(name, club){
+  const drop = new Set([...slWords(club), 'rkvv', 'rksv', 'rkav', 'vv', 'sv', 'vsv']), p = String(name || '').trim().split(/\s+/);
+  while (p.length > 1 && slWords(p[0]).length && slWords(p[0]).every(w => drop.has(w))) p.shift();
+  const n = p.join(' '); return (/^\d+$/.test(n) ? 'Senioren ' + n : n).slice(0, 30);
+}
+// JO8-1, O8-1JM en JO 8-1 zijn hetzelfde team; MO15-1 en O15-1M ook
+function slKey(name){
+  const m = String(name || '').toUpperCase().match(/(?:^|[^A-Z])([JMV]?)O\s*-?\s*(\d{1,2})(?:\s*-\s*(\d{1,2})\s*(JM|J|M)?)?(?![A-Z0-9])/);
+  if (!m) return null;
+  return {age: +m[2], nr: m[3] ? +m[3] : 0, girl: m[1] === 'M' || m[1] === 'V' || m[4] === 'M'};
+}
+const slRaw = t => { const n = String((t.raw && t.raw.name) || t.label || '').trim(); return n; };
+// een team van een vorig seizoen telt niet meer mee
+const slOld = t => { const se = t.raw && t.raw.seasons && t.raw.seasons[t.raw.seasons.length - 1], n = se && se.name; return /^\d{4}-\d{4}$/.test(n || '') && n !== seasonName(); };
+const slTeamsOf = k => adm.data.teams.filter(t => t.club === k && !t.inactive && !slOld(t) && !(adm.hide || []).includes(t.id));
+function slGuess(name, all, ts, used){
+  const k = slKey(name), free = ts.filter(t => !used.has(t.id));
+  const exact = free.find(t => slWords(slRaw(t)).join('') === slWords(name).join('')); if (exact) return exact.id;
+  if (!k) return '';
+  const same = (a, b) => a && b && a.age === b.age && a.girl === b.girl;
+  const hit = free.filter(t => { const x = slKey(slRaw(t)); return same(x, k) && x.nr === k.nr; }); if (hit.length === 1) return hit[0].id;
+  // "JO8" zonder nummer: alleen als de club één team van die leeftijd heeft
+  const loose = free.filter(t => { const x = slKey(slRaw(t)); return same(x, k) && !x.nr; });
+  return loose.length === 1 && all.filter(n => same(slKey(n), k)).length === 1 ? loose[0].id : '';
+}
+async function slTeams(cid, cname){
+  const out = {};
+  (await slGet(cid, 'teams', {gebruiklokaleteamgegevens: 'NEE'})).forEach(x => {
+    const c = +x.teamcode > 0 ? String(x.teamcode) : +x.lokaleteamcode > 0 ? 'L' + x.lokaleteamcode : ''; if (!c || out[c]) return;
+    out[c] = {code: c, name: slShort(x.teamnaam, cname) || c, full: x.teamnaam || ''};
+  });
+  return Object.values(out).sort((a, b) => { const x = slKey(a.name), y = slKey(b.name); return (x ? x.age : 99) - (y ? y.age : 99) || a.name.localeCompare(b.name, 'nl', {numeric: true}); });
+}
+// één regel uit Sportlink -> gegevens van een wedstrijd, gezien vanuit dit team
+function slMatch(x, code, full){
+  const eq = (a, b) => slWords(a).join('') === slWords(b).join('') && !!slWords(a).length;
+  const h = String(x.thuisteamid) === code || (!!full && eq(x.thuisteam, full)), a = String(x.uitteamid) === code || (!!full && eq(x.uitteam, full));
+  const date = (String(x.wedstrijddatum || '').match(/^\d{4}-\d{2}-\d{2}/) || String(x.kaledatum || '').match(/^\d{4}-\d{2}-\d{2}/) || [''])[0];
+  const opp = String((h ? x.uitteam : x.thuisteam) || '').trim();
+  if (h === a || !date || !x.wedstrijdcode || !opp) return null;
+  const t = String(x.aanvangstijd || '').match(/^(\d{1,2}):(\d{2})/);
+  return {sl: String(x.wedstrijdcode), date, kickoff: t ? t[1].padStart(2, '0') + ':' + t[2] : '', home: h, opponent: opp.slice(0, 60),
+    address: h ? '' : [x.accommodatie, x.plaats].map(s => String(s || '').trim()).filter(Boolean).filter((s, i, l) => l.indexOf(s) === i).join(', ').slice(0, 120), off: /afgelast|uitgesteld|vervallen/i.test(x.status || '')};
+}
+const SL_FIELDS = ['date', 'kickoff', 'home', 'opponent', 'address'];
+// wedstrijden in het seizoen zetten: nieuwe erbij, verplaatste bijwerken; wat de trainer zelf veranderde of weghaalde blijft zo
+function slApply(se, rows, today){
+  const n = {nieuw: 0, moved: 0, linked: 0, off: 0};
+  se.matches = se.matches || []; se.slSeen = se.slSeen || [];
+  const big = s => slWords(s).filter(w => w.length > 3 && !/^\d+$/.test(w));
+  rows.forEach(r => {
+    const src = {}; SL_FIELDS.forEach(f => { src[f] = r[f]; });
+    let m = se.matches.find(x => x.sl === r.sl);
+    if (!m){
+      if (se.slSeen.includes(r.sl)) return;                       // de trainer heeft hem verwijderd
+      if (r.date < today) return;
+      const day = se.matches.filter(x => !x.sl && !x.tourId && x.date === r.date);
+      m = day.find(x => !String(x.opponent || '').trim() || big(x.opponent).some(w => big(r.opponent).includes(w)));
+      if (m){                                                      // stond er al met de hand in: koppelen en alleen aanvullen
+        m.sl = r.sl; m.slv = src; se.slSeen.push(r.sl); n.linked++;
+        if (m.phase === 'prep'){ if (!String(m.opponent || '').trim()) m.opponent = r.opponent; if (!m.kickoff && r.kickoff) m.kickoff = r.kickoff; if (!m.address && r.address && m.home === false) m.address = r.address; }
+        return;
+      }
+      if (r.off) return;
+      m = {id: 'sl' + r.sl, sl: r.sl, slv: src, slNew: true, ...src, present: [], keepers: {}, goalsFor: '', goalsAgainst: '', settings: slSettings(se), phase: 'prep', cur: 0, goals: {}};
+      m.segments = Array.from({length: m.settings.subMoments + 1}, () => Array(positions(se.fieldPlayers, se.formation).length).fill(null));
+      se.matches.push(m); se.slSeen.push(r.sl); n.nieuw++;
+      return;
+    }
+    if (m.phase !== 'prep') return;
+    const old = m.slv || {}; let ch = false;
+    SL_FIELDS.forEach(f => { if (old[f] !== src[f]){ if ((m[f] ?? '') === (old[f] ?? '')) m[f] = src[f]; ch = true; } });
+    if (ch){ m.slv = src; n.moved++; }
+    if (!!m.slOff !== r.off){ if (r.off){ m.slOff = true; n.off++; } else delete m.slOff; }
+  });
+  return n;
+}
+const slSettings = se => ({fieldPlayers: se.fieldPlayers, formation: se.formation, subMoments: se.subMoments, matchMinutes: se.matchMinutes, keeperMode: se.keeperMode, periods: periodCount(se), perPeriod: Math.max(1, +se.perPeriod || 1), base: periodCount(se)});
+// opgehaalde wedstrijd voor het eerst openen: nu pas de spelers en instellingen van dit moment erin zetten
+async function slOpen(m){
+  if (!m || !m.slNew || m.phase !== 'prep' || isViewOnly()) return true;
+  const se = season();
+  if (lvl() === 1){
+    if (!await ask(`${matchTitle(m)} nu beginnen? Je kunt daarna de stand bijhouden.`, 'Beginnen')) return false;
+    Object.assign(m, {present: [], goalsFor: 0, goalsAgainst: 0, s1: [], segments: [Array(positions(se.fieldPlayers, se.formation).length).fill(null)], phase: 'live', cur: 0, goals: {}, lvl: 1, ownPlan: true, cutsLocked: true,
+      settings: {...slSettings(se), subMoments: 0, perPeriod: 1, delen: se.delen || periodCount(se), wissel: {keuze: 'minuten', minuten: []}, cuts: []}});
+    delete m.slNew; save(); return true;
+  }
+  if (!se.players.length){ await tell('Voeg eerst je spelers toe. Daarna kun je de opstelling voor deze wedstrijd maken.'); return false; }
+  const att = m.att || {};
+  m.present = [...se.players.map(p => p.id).filter(id => att[id] !== 'nee'), ...(m.guests || []).map(g => g.id)];
+  m.settings = slSettings(se); m.lvl = lvl();
+  if (m.lvl <= 2){ m.ownPlan = true; m.settings.delen = se.delen || periodCount(se); m.settings.wissel = {keuze: 'minuten', minuten: []}; applyWissel(m.settings); }
+  fitSegments(m); delete m.slNew; save();
+  return true;
+}
+const slWhen = m => `${m.slOff ? 'Afgelast · ' : ''}${m.kickoff ? esc(m.kickoff) + ' uur · ' : ''}${m.home === false ? 'uit' : 'thuis'}`;
+
+// ---- Beheer: laden
+async function slLoad(keys){
+  await Promise.all(keys.filter(canSport).map(async k => {
+    try { adm.sport[k] = await cloud.api.sportGet(k) || {}; } catch(e){ adm.sport[k] = {err: true}; }
+    try { adm.signups[k] = await cloud.api.signupList(k); } catch(e){ adm.signups[k] = []; }
+  }));
+}
+// openstaande aanmeldingen: één regel per gekozen team
+const signRows = k => (adm.signups[k] || []).flatMap(s => Object.entries(s.picks || {}).filter(([p]) => !(s.res || {})[p]).map(([p, v]) => ({key: s.id + '|' + p, uid: s.id, p, name: s.name || 'Trainer', email: s.email || '', at: s.at || 0, rid: (v && v.rid) || '', label: String((v && v.label) || '')}))).sort((a, b) => a.at - b.at);
+const signCount = () => Object.keys(adm.signups).reduce((n, k) => n + signRows(k).length, 0);
+const noTrainer = k => adm.data.teams.filter(t => t.club === k && !t.inactive && !Object.keys(t.members || {}).length && !(adm.hide || []).includes(t.id));
+const nameList = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1];
+const chk = on => `<span class="spc ${on ? 'on' : ''}" aria-hidden="true">${on ? '✓' : ''}</span>`;
+
+// ---- Beheer: kaarten
+function admNoTrainerCard(k){
+  if (!canSport(k)) return '';
+  const l = noTrainer(k), n = signRows(k).length; if (!l.length) return '';
+  const nm = l.map(t => slRaw(t));
+  return `<div class="card pend"><div class="spbig">${l.length === 1 ? '1 team heeft' : l.length + ' teams hebben'} nog geen trainer</div>
+    <div class="muted">${esc(nm.length > 12 ? nm.slice(0, 12).join(', ') + ` en nog ${nm.length - 12}` : nameList(nm))}</div>
+    <button class="btn ${n ? '' : 'pri'} full" style="margin-top:12px" data-act="admTrInvite" data-id="${esc(k)}">📤 Trainers uitnodigen</button></div>`;
+}
+function admSignCard(k){
+  if (!canSport(k)) return '';
+  const rows = signRows(k); if (!rows.length) return '';
+  const ts = slTeamsOf(k), n = rows.filter(r => suSel(r, ts).on).length;
+  return `<div class="card"><h2>🙋 ${rows.length === 1 ? '1 aanmelding' : rows.length + ' aanmeldingen'} van trainers</h2>
+    <div class="muted" style="margin-bottom:8px">Controleer wie het is en bij welk team die hoort. Pas na koppelen kan een trainer bij het team.</div>
+    ${rows.map(r => { const s = suSel(r, ts), t = ts.find(x => x.id === s.rid), mem = t ? Object.keys(t.members || {}) : [];
+      const wish = r.rid ? `Koos ${esc(r.label)}` : `Team staat er niet bij: ${esc(r.label || '?')}`;
+      return `<div class="spr"><button class="spt" data-act="admSuTog" data-id="${esc(k + '|' + r.key)}" role="checkbox" aria-checked="${s.on}" aria-label="${esc(r.name)} koppelen">${chk(s.on)}</button>
+        <span class="grow"><b>${esc(r.name)}</b><small>${esc(r.email)}</small><small>${wish}${mem.includes(r.uid) ? ' · doet al mee' : mem.length ? ' · team heeft al ' + esc(nameList(mem.map(u => (t.people[u] || {}).name || 'een trainer'))) : ''}</small></span>
+        <select class="sps" data-adsu="${esc(r.key)}" aria-label="Team voor ${esc(r.name)}"><option value="">Kies team</option>${ts.map(x => `<option value="${esc(x.id)}" ${x.id === s.rid ? 'selected' : ''}>${esc(slRaw(x))}</option>`).join('')}</select>
+        <button class="x" data-act="admSuNo" data-id="${esc(k + '|' + r.key)}" aria-label="Aanmelding van ${esc(r.name)} afwijzen">×</button></div>`; }).join('')}
+    <button class="btn pri full" style="margin-top:14px" data-act="admSuOk" data-id="${esc(k)}" ${n && !adm.spBusy ? '' : 'disabled'}>${adm.spBusy ? esc(adm.spBusy) : n === 1 ? '1 trainer koppelen' : n + ' aanmeldingen koppelen'}</button></div>`;
+}
+function suSel(r, ts){
+  const s = adm.su[r.key]; if (s) return {rid: s.rid, on: s.on && !!s.rid};
+  const ok = ts.some(t => t.id === r.rid); return {rid: ok ? r.rid : '', on: ok};
+}
+function admSportCard(k){
+  if (!canSport(k)) return '';
+  const s = adm.sport[k] || {}, l = s.last || {}, head = '<h2>📅 Wedstrijden uit Sportlink</h2>';
+  if (s.err) return adm.owner ? `<div class="card">${head}<div class="muted">Deze kaart werkt zodra de nieuwe Firebase-regels zijn gepubliceerd.</div></div>` : '';
+  if (!s.cid || adm.spEdit === k) return `<div class="card">${head}<div class="muted" style="margin-bottom:10px">Haal alle teams en wedstrijden van ${esc(admClubName(k))} in één keer op. Vul de client-ID van de Club.Dataservice in. Je club vindt die in Sportlink Club.</div>
+    <label class="f">Client-ID<input id="spCid" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="${s.cid ? 'Nieuwe client-ID' : 'bv. Ab12Cd34Ef'}"></label>
+    <div class="muted" style="font-size:12px;margin-bottom:10px">🔒 Alleen de beheerders van deze club en de eigenaar van LineMeUp kunnen deze code zien.</div>
+    <button class="btn pri full" data-act="admSpCid" data-id="${esc(k)}" ${adm.spBusy ? 'disabled' : ''}>${esc(adm.spBusy || 'Opslaan en teams ophalen')}</button>${s.cid ? `<button class="btn full" style="margin-top:8px" data-act="admSpEdit" data-id="">Annuleren</button>` : ''}</div>`;
+  const on = Object.values(s.map || {}).filter(x => x.on).length, kv = (a, b) => `<div class="akv"><span>${a}</span><b>${b}</b></div>`;
+  return `<div class="card">${head}
+    ${on ? kv('Teams die meedoen', on) : '<div class="muted" style="margin-bottom:10px">Kies eerst welke teams meedoen.</div>'}
+    ${l.at ? kv('Laatst opgehaald', `${ago(l.at)}${l.by ? ' door ' + esc(l.by) : ''}`) + kv('Nieuwe wedstrijden', l.nieuw || 0) + kv('Gewijzigd', (l.moved || 0) + (l.off || 0)) : ''}
+    ${on ? `<button class="btn pri full" style="margin-top:12px" data-act="admSpGo" data-id="${esc(k)}" ${adm.spBusy ? 'disabled' : ''}>${esc(adm.spBusy || 'Wedstrijden ophalen')}</button>` : ''}
+    <button class="btn ${on ? '' : 'pri'} full" style="margin-top:8px" data-act="admSpPick" data-id="${esc(k)}" ${adm.spBusy ? 'disabled' : ''}>${!on && adm.spBusy ? esc(adm.spBusy) : on ? 'Teams aanpassen' : 'Teams kiezen'}</button>
+    <div style="text-align:center;margin-top:6px"><button class="linkback" data-act="admSpEdit" data-id="${esc(k)}">Client-ID wijzigen</button></div></div>`;
+}
+function admSpView(k){
+  const p = adm.sp; if (!p || p.k !== k) return '<div class="card empty">Kies opnieuw.</div>';
+  const ts = slTeamsOf(k), n = p.teams.filter(t => p.sel[t.code].on).length;
+  return `<div class="card"><h2>Welke teams doen mee?</h2><div class="muted" style="margin-bottom:10px">Dit zijn de teams van ${esc(admClubName(k))} in Sportlink. Je keuze blijft bewaard voor de volgende keer. Een team uitvinken stopt alleen het ophalen, er wordt niets verwijderd.</div>
+    <div class="grid2" style="margin-bottom:6px"><button class="btn sm" data-act="admSpAll" data-id="jeugd">Alle jeugdteams</button><button class="btn sm" data-act="admSpAll" data-id="">Niets</button></div>
+    ${p.teams.map(t => { const s = p.sel[t.code];
+      return `<div class="spr"><button class="spt" data-act="admSpTog" data-id="${esc(t.code)}" role="checkbox" aria-checked="${s.on}" aria-label="${esc(t.name)}">${chk(s.on)}<span class="grow"><b>${esc(t.name)}</b><small>${!s.on ? 'Doet niet mee' : s.rid ? 'Staat al in LineMeUp' : 'Wordt toegevoegd'}</small></span></button>
+        ${s.on ? `<select class="sps ${s.rid ? '' : 'nw'}" data-adsp="${esc(t.code)}" aria-label="Team in LineMeUp voor ${esc(t.name)}"><option value="">Nieuw team</option>${ts.map(x => `<option value="${esc(x.id)}" ${x.id === s.rid ? 'selected' : ''}>${esc(slRaw(x))}</option>`).join('')}</select>` : ''}</div>`; }).join('') || '<div class="muted">Sportlink geeft geen teams voor deze club.</div>'}
+    <button class="btn pri full" style="margin-top:14px" data-act="admSpSave" data-id="${esc(k)}" ${n && !adm.spBusy ? '' : 'disabled'}>${esc(adm.spBusy || `Opslaan en wedstrijden ophalen (${n} team${n === 1 ? '' : 's'})`)}</button></div>`;
+}
+
+// ---- Beheer: acties
+const slBusy = t => { adm.spBusy = t || ''; render(); };
+async function slPick(k){
+  const s = adm.sport[k], cname = admClubName(k);
+  slBusy('Teams ophalen…');
+  try {
+    const teams = await slTeams(s.cid, cname), ts = slTeamsOf(k), sel = {}, used = new Set(), names = teams.map(t => t.name);
+    teams.forEach(t => { const o = (s.map || {})[t.code]; if (o && o.rid && ts.some(x => x.id === o.rid) && !used.has(o.rid)){ sel[t.code] = {on: !!o.on, rid: o.rid}; used.add(o.rid); } });
+    const first = !Object.keys(s.map || {}).length;
+    teams.forEach(t => { if (sel[t.code]) return; const o = (s.map || {})[t.code], rid = slGuess(t.name, names, ts, used); if (rid) used.add(rid); sel[t.code] = {on: first ? !!rid : !!(o && o.on), rid}; });
+    adm.sp = {k, teams, sel}; adm.view = ['sport', k];
+  } finally { slBusy(''); }
+  window.scrollTo(0, 0);
+}
+async function slSave(k){
+  const p = adm.sp, s = adm.sport[k], cname = admClubName(k), on = p.teams.filter(t => p.sel[t.code].on);
+  const rids = on.map(t => p.sel[t.code].rid).filter(Boolean);
+  if (new Set(rids).size !== rids.length){ await tell('Twee Sportlink-teams staan op hetzelfde team in LineMeUp. Kies voor één van de twee een ander team.'); return; }
+  const nw = on.filter(t => !p.sel[t.code].rid);
+  if (nw.length && !await ask(`${nw.length === 1 ? '1 nieuw team' : nw.length + ' nieuwe teams'} toevoegen aan ${cname}? ${nameList(nw.map(t => t.name))}`, 'Toevoegen')) return;
+  const map = {...(s.map || {})};
+  p.teams.forEach(t => { map[t.code] = {name: t.name, full: t.full, on: p.sel[t.code].on, rid: p.sel[t.code].rid || ''}; });
+  const store = async () => { adm.sport[k] = {...adm.sport[k], map: {...map}}; await cloud.api.sportSet(k, {map}); };
+  try {
+    let i = 0;
+    for (const t of nw){                                             // na elk team opslaan: stopt het halverwege, dan komt er geen dubbel team
+      slBusy(`Team ${++i} van ${nw.length} toevoegen…`);
+      const rid = await admCreateTeam(k, cname, t.name); map[t.code].rid = p.sel[t.code].rid = rid; await store();
+    }
+    if (!nw.length) await store();
+    await slFetch(k);
+  } finally { slBusy(''); }
+}
+async function slFetch(k){
+  const s = adm.sport[k], cid = s.cid, today = slToday(), sum = {nieuw: 0, moved: 0, linked: 0, off: 0}, bad = [], old = [];
+  const jobs = Object.entries(s.map || {}).filter(([, x]) => x.on && x.rid); let done = 0;
+  slBusy('Wedstrijden ophalen…');
+  try {
+    const now = await slTeams(cid, admClubName(k)), known = new Set(Object.keys(s.map || {})), extra = now.filter(t => !known.has(t.code));
+    const one = async ([code, x]) => {
+      try {
+        const r = await cloud.api.teamGet(x.rid); if (!r || r.club !== k){ old.push(x.name); return; }
+        const pt = parseTeamDoc({...r, id: x.rid}); if (slOld(pt) || pt.inactive || !pt.raw){ old.push(x.name); return; }
+        const q = {aantaldagen: 250, aantalregels: 500, eigenwedstrijden: 'JA', thuis: 'JA', uit: 'JA', gebruiklokaleteamgegevens: 'NEE'};
+        q[code[0] === 'L' ? 'lokaleteamcode' : 'teamcode'] = code.replace('L', '');
+        const raw = await slGet(cid, 'programma', q), rows = raw.map(y => slMatch(y, code.replace('L', ''), x.full)).filter(Boolean);
+        if (raw.length && !rows.length) throw new Error('de wedstrijden zijn niet te lezen');
+        if (rows.length){
+          let n = null;
+          await cloud.api.teamPushTx(x.rid, cur => { const d = JSON.parse(cur.data), was = cur.data; n = slApply(pickSeason(d), rows, today); const nd = JSON.stringify(d); return nd === was ? {data: was} : {data: nd, updated: Date.now(), by: 'sportlink'}; });
+          Object.keys(sum).forEach(f => { sum[f] += n[f]; });
+        }
+      } catch(e){ console.error(e); bad.push(`${x.name}: ${e.message || e}`); }
+      finally { slBusy(`${++done} van ${jobs.length} teams opgehaald…`); }
+    };
+    const queue = jobs.slice(); await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await one(queue.shift()); }));
+    const last = {at: Date.now(), by: shortName(myName()) || '', ...sum};
+    adm.sport[k] = {...adm.sport[k], last}; await cloud.api.sportSet(k, {last});
+    adm.view = adm.owner ? ['club', k] : null; if (!adm.owner) adm.sub = 'overzicht'; adm.sp = null; adm.data = null; await loadAdmin(true); window.scrollTo(0, 0);
+    logMet('import');
+    const wd = (n, a, b) => `<div class="akv"><span>${n === 1 ? a : b}</span><b>${n}</b></div>`;
+    await sheet(`<h3>${bad.length || old.length ? 'Opgehaald, maar niet alles lukte' : 'Klaar'}</h3>${wd(sum.nieuw, 'Nieuwe wedstrijd', 'Nieuwe wedstrijden')}${wd(sum.moved, 'Gewijzigde wedstrijd', 'Gewijzigde wedstrijden')}${sum.off ? wd(sum.off, 'Afgelaste wedstrijd', 'Afgelaste wedstrijden') : ''}${sum.linked ? wd(sum.linked, 'Stond er al, nu gekoppeld', 'Stonden er al, nu gekoppeld') : ''}
+      ${old.length ? `<div class="muted" style="margin-top:10px">Van een vorig seizoen of verwijderd: ${esc(nameList(old))}. Kies deze opnieuw bij Teams aanpassen.</div>` : ''}
+      ${bad.length ? `<div class="muted" style="margin-top:10px;color:var(--red)">Niet gelukt: ${esc(bad.slice(0, 5).join('; '))}${bad.length > 5 ? ` en nog ${bad.length - 5}` : ''}</div>` : ''}
+      ${extra.length ? `<div class="muted" style="margin-top:10px">Nieuw in Sportlink: ${esc(nameList(extra.slice(0, 8).map(t => t.name)))}. Aanvinken kan bij Teams aanpassen.</div>` : ''}
+      <button class="btn pri full" style="margin-top:14px" data-r="ok">OK</button>`);
+  } finally { slBusy(''); }
+}
+const slToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// één link voor alle trainers: kiezen mag iedereen, koppelen doet de beheerder
+async function admPickLink(k){
+  const api = cloud.api, cname = admClubName(k), links = (adm.data.links || []).filter(l => l.club === k && l.expires > Date.now());
+  let l = links.find(x => x.pick);
+  if (!l){
+    const oud = links.filter(x => !x.pick);
+    if (oud.length && !await ask('Er is nog een oude clublink actief waarmee trainers zelf een team kunnen aanmaken. Die gaat uit. Trainers melden zich voortaan aan via de nieuwe link en jij koppelt ze.', 'Nieuwe link maken')) return;
+    for (const o of oud){ await api.inviteDelete(o.id).catch(() => {}); await api.pendingDel(k, o.id); }
+    l = {id: randId(24), expires: Date.now() + 30 * 864e5};
+    await api.inviteCreate(l.id, {kind: 'clublink', pick: true, club: k, clubName: cname, byName: myName(), by: myUid(), created: Date.now(), expires: l.expires, usedBy: null});
+    await api.pendingSet(k, l.id, {kind: 'clublink', pick: true, created: Date.now(), expires: l.expires, by: myUid()});
+    adm.data = null; loadAdmin(true);
+  }
+  linkSheet(`⚽ Hoi trainers van ${cname}! We gebruiken LineMeUp voor de opstellingen en wissels. De wedstrijden staan al klaar. Open deze link, log in en kies je team: ${inviteUrl(l.id)}`, inviteUrl(l.id), `Geldig tot ${fmtD(l.expires)}. Je krijgt de aanmeldingen in één lijst en koppelt ze zelf.`);
+}
+async function admSuKoppel(k){
+  const ts = slTeamsOf(k), rows = signRows(k).map(r => ({...r, s: suSel(r, ts)})).filter(r => r.s.on), bad = []; let i = 0;
+  try {
+    for (const r of rows){
+      slBusy(`${++i} van ${rows.length} koppelen…`);
+      try {
+        await cloud.api.teamPushTx(r.s.rid, cur => { if (!cur) throw new Error('team bestaat niet meer');
+          if ((cur.members || {})[r.uid]) return {updated: cur.updated || Date.now()};
+          const d = JSON.parse(cur.data); d.people = d.people || {}; d.people[r.uid] = {name: r.name, email: r.email, joined: Date.now()};
+          return {data: JSON.stringify(d), members: {...(cur.members || {}), [r.uid]: 'trainer'}, updated: Date.now(), by: 'beheer'}; });
+        const c = await cloud.api.teamGet(r.s.rid).catch(() => null);
+        if (c){ try { await cloud.api.idxSet(k, r.s.rid, {...idxInfo(JSON.parse(c.data)), updated: Date.now()}); } catch(e){ console.warn(e); } }
+        await cloud.api.signupRes(k, r.uid, r.p, r.s.rid); delete adm.su[r.key];
+      } catch(e){ console.error(e); bad.push(`${r.name}: ${e.message || e}`); }
+    }
+    adm.data = null; await loadAdmin(true); updateAdminTab();
+  } finally { slBusy(''); }
+  if (bad.length) await tell('Niet alles lukte. ' + bad.slice(0, 5).join('; ')); else toast(rows.length === 1 ? `${rows[0].name} is gekoppeld` : `${rows.length} aanmeldingen gekoppeld`);
+}
+async function slAction(act, id){
+  try {
+    if (act === 'admSpEdit'){ adm.spEdit = id; return render(); }
+    if (act === 'admSpCid'){
+      const v = (document.getElementById('spCid').value || '').trim(); if (!v){ document.getElementById('spCid').focus(); return; }
+      slBusy('Code controleren…');
+      try { await slTeams(v, admClubName(id)); await cloud.api.sportSet(id, {cid: v}); adm.sport[id] = {...adm.sport[id], cid: v}; adm.spEdit = ''; } finally { slBusy(''); }
+      return await slPick(id);
+    }
+    if (act === 'admSpPick') return await slPick(id);
+    if (act === 'admSpGo') return await slFetch(id);
+    if (act === 'admSpSave') return await slSave(id);
+    if (act === 'admSpTog'){ const s = adm.sp.sel[id]; s.on = !s.on; return render(); }
+    if (act === 'admSpAll'){ adm.sp.teams.forEach(t => { const x = slKey(t.name); adm.sp.sel[t.code].on = !!id && !!x && x.age <= 19; }); return render(); }
+    if (act === 'admTrInvite') return await admPickLink(id);
+    if (act === 'admSuOk') return await admSuKoppel(id);
+    if (act === 'admSuGo'){ adm.view = adm.owner ? ['club', id] : null; if (!adm.owner) adm.sub = 'trainers'; render(); window.scrollTo(0, 0); return; }
+    const [k, u, p] = id.split('|'), r = signRows(k).find(x => x.uid === u && x.p === p); if (!r) return;
+    if (act === 'admSuTog'){ const s = suSel(r, slTeamsOf(k)); if (!s.rid){ toast('Kies eerst een team'); return; } adm.su[r.key] = {rid: s.rid, on: !s.on}; return render(); }
+    if (act === 'admSuNo'){ if (!await ask(`Aanmelding van ${r.name} voor ${r.label || 'dit team'} afwijzen?`, 'Afwijzen')) return; await cloud.api.signupRes(k, u, p, 'no'); adm.signups[k] = await cloud.api.signupList(k); updateAdminTab(); return render(); }
+  } catch(e){ console.error(e); adm.spBusy = ''; render(); await tell(/permission/i.test(e.code || e.message || '') ? 'Dit mag niet volgens de Firebase-regels. Zijn de nieuwe regels al gepubliceerd?' : (e.message || String(e))); }
+}
+
+// ---- trainer: aanmelden via de link
+const SU_KEY = 'lineup.signups';
+const suList = () => { try { return JSON.parse(localStorage.getItem(SU_KEY)) || {}; } catch(e){ return {}; } };   // {club: {name, labels: []}}
+const suStore = v => { try { localStorage.setItem(SU_KEY, JSON.stringify(v)); } catch(e){} };
+function clubPickSheet(inv, mine){
+  return new Promise(async res => {
+    let teams = []; try { teams = (await cloud.api.idxList(inv.club)).filter(x => x.label && !x.inactive && !mine.has(x.id)).sort((a, b) => a.label.localeCompare(b.label, 'nl', {numeric: true})); }
+    catch(e){ console.error(e); await tell('De teams konden niet geladen worden. Probeer het zo nog eens.'); return res(null); }
+    const d = document.createElement('div'), sel = new Set(); d.className = 'modal';
+    const lab = () => nameList(teams.filter(t => sel.has(t.id)).map(t => t.label));
+    const draw = () => { const b = d.querySelector('.box'), y = b ? b.scrollTop : 0; d.innerHTML = iconize(`<div class="box" style="max-height:90vh;overflow:auto"><p>Welk team train jij?</p>
+      <div class="muted" style="margin-bottom:8px">Train je meer teams, tik ze dan allemaal aan. De clubbeheerder van ${esc(inv.clubName)} controleert je keuze. Daarna staat je team in je app.</div>
+      ${teams.map(t => `<div class="spr"><button class="spt" data-r="t:${esc(t.id)}" role="checkbox" aria-checked="${sel.has(t.id)}">${chk(sel.has(t.id))}<span class="grow"><b>${esc(t.label)}</b><small>${(t.trainers || []).length ? 'Trainer: ' + esc(t.trainers.join(', ')) : 'Nog geen trainer'}</small></span></button></div>`).join('') || '<div class="muted">Er staan nog geen teams klaar.</div>'}
+      <button class="btn pri full" style="margin-top:14px" data-r="ok" ${sel.size ? '' : 'disabled'}>${sel.size ? 'Aanmelden voor ' + esc(lab()) : 'Kies je team'}</button>
+      <button class="btn full" style="margin-top:8px" data-r="other">Mijn team staat er niet bij</button>
+      <button class="btn full" style="margin-top:8px;border:0;background:none" data-r="no">Annuleren</button></div>`); d.querySelector('.box').scrollTop = y; };
+    d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
+      if (r.startsWith('t:')){ const i = r.slice(2); sel.has(i) ? sel.delete(i) : sel.size < 8 && sel.add(i); return draw(); }
+      d.remove(); res(r === 'ok' ? teams.filter(t => sel.has(t.id)).map(t => ({rid: t.id, label: t.label})) : r === 'other' ? 'other' : null); });
+    document.body.appendChild(d); draw();
+  });
+}
+async function openPickLink(iid, inv){
+  await checkSignups();
+  const mine = new Set(Object.values(cloudMap()).filter(c => !c.admin).map(c => c.id));
+  let ch = await clubPickSheet(inv, mine);
+  if (ch === 'other'){ const n = await askText('Hoe heet jouw team? De clubbeheerder zoekt het voor je uit.', ''); ch = n && n.trim() ? [{rid: '', label: n.trim().slice(0, 30)}] : null; }
+  if (!ch || !ch.length){ setResume(null); return; }
+  try {
+    const cur = await cloud.api.signupGet(inv.club, myUid()).catch(() => null), open = cur ? Object.entries(cur.picks || {}) : [], picks = Object.fromEntries(open);
+    ch.forEach(c => { if (!open.some(([p, v]) => !(cur.res || {})[p] && v.rid === c.rid && v.label === c.label)) picks['p' + uid()] = c; });
+    const v = {name: (myName() || 'Trainer').slice(0, 80), email: (cloud.user && cloud.user.email) || '', via: iid, at: Date.now(), picks};
+    await cloud.api.signupSet(inv.club, myUid(), v, !!cur);
+    suStore({...suList(), [inv.club]: {name: inv.clubName || '', labels: Object.entries(picks).filter(([p]) => !((cur || {}).res || {})[p]).map(([, x]) => x.label)}});
+    cloud.api.userSet(myUid(), {signups: {[inv.club]: true}}).catch(() => {});
+    setResume(null); render();
+    await tell(`Je aanmelding voor ${nameList(ch.map(c => c.label))} is verstuurd. Zodra de clubbeheerder je koppelt, staat je team vanzelf in je app.`);
+    signWatch();
+  } catch(e){ console.error(e); await tell('Aanmelden lukt niet: ' + (/permission/i.test(e.code || e.message || '') ? 'de link is verlopen of uitgezet. Vraag de clubbeheerder om een nieuwe link.' : (e.message || e))); }
+}
+function signCard(){
+  const l = Object.entries(suList()); if (!l.length || !myUid()) return '';
+  return `<div class="card pend">${l.map(([k, x]) => `<div class="arow"><span class="mav">⏳</span><span class="grow"><b>${esc(nameList(x.labels || []) || x.name || 'Aangemeld')}</b><small>Wacht tot de clubbeheerder je koppelt</small></span><button class="x" data-act="signCancel" data-id="${esc(k)}" aria-label="Aanmelding intrekken">×</button></div>`).join('')}</div>`;
+}
+let signTimer = null, signBusy = false;
+function signWatch(){ clearInterval(signTimer); if (Object.keys(suList()).length) signTimer = setInterval(() => { if (document.visibilityState === 'visible') checkSignups(); }, 15000); }
+function signDone(k){ const l = suList(); delete l[k]; suStore(l); if (myUid()) cloud.api.userSet(myUid(), {signups: {[k]: false}}).catch(() => {}); }
+async function cancelSignup(k){
+  if (!await ask('Je aanmelding intrekken?', 'Intrekken')) return;
+  try { await cloud.api.signupDel(k, myUid()); signDone(k); } catch(e){ await tell('Intrekken lukt niet: ' + (e.message || e)); }
+  render();
+}
+async function checkSignups(){
+  if (signBusy || !myUid() || !cloud.api || !cloud.api.signupGet) return; signBusy = true;
+  try {
+    for (const k of Object.keys(suList())){
+      let s; try { s = await cloud.api.signupGet(k, myUid()); } catch(e){ continue; }
+      if (!s){ signDone(k); render(); continue; }
+      const picks = Object.entries(s.picks || {}), res = s.res || {}, added = []; let wait = false;
+      for (const rid of new Set(Object.values(res).filter(x => x && x !== 'no'))){
+        const own = Object.entries(cloudMap()).find(([, c]) => c.id === rid);
+        if (own && !own[1].admin) continue;
+        if (own){ const map = cloudMap(); map[own[0]] = {id: rid, v: 7}; setCloudMap(map); added.push(own[0]); continue; }   // keek al mee als beheerder
+        let r; try { r = await cloud.api.teamGet(rid); } catch(e){ wait = !/permission/i.test(e.code || e.message || '') || wait; continue; }
+        const td = r && teamFromRemote(r, null); if (!td) continue;
+        const tid = placeTeam(td, rid); listenTeam(tid); added.push(tid);
+      }
+      if (added.length){ pruneEmpty(); await saveUserTeams(); S.active.team = added[0]; ui.tab = 'matches'; ui.matchId = null; commit(); toast(`Je doet nu mee met ${nameList(added.map(i => teamLabel(S.teams.find(t => t.id === i))))}`); }
+      const open = picks.filter(([p]) => !res[p]).map(([, x]) => x.label);
+      if (!open.length && !wait){
+        await cloud.api.signupDel(k, myUid()).catch(() => {}); signDone(k); render();
+        const no = picks.filter(([p]) => res[p] === 'no').map(([, x]) => x.label);
+        if (no.length) tell(`Je aanmelding voor ${nameList(no)} is niet geaccepteerd. Vraag je clubbeheerder hoe het zit.`);
+      } else if (!wait){ const l = suList(); if (l[k] && l[k].labels.join() !== open.join()){ l[k].labels = open; suStore(l); render(); } }
+    }
+  } finally { signBusy = false; signWatch(); }
 }
 
 const isNewClub = k => !!k && k !== '-' && !((adm.allClubs || []).some(c => c.id === k));
@@ -7630,8 +8030,8 @@ function admLinkCard(k, fold){
   const l = ((adm.data && adm.data.links) || []).filter(p => p.club === k).sort((a, b) => (b.created || 0) - (a.created || 0))[0];
   const live = l && l.expires > Date.now();
   const n = l ? new Set(adm.evs.filter(e => e.via === l.id && (e.type === 'new' || e.type === 'request')).map(e => e.uid)).size : 0;
-  const inner = `<div class="muted" style="margin-bottom:10px">Zet één link in de club-WhatsApp. Elke trainer kiest zijn team of maakt een nieuw team aan. Jij krijgt een melding bij elke trainer en elk team.</div>
-    ${live ? `<div class="hans" style="margin:0 0 10px"><small>Link actief tot ${fmtD(l.expires)}</small>${n} trainer${n === 1 ? '' : 's'} via deze link</div>
+  const inner = `<div class="muted" style="margin-bottom:10px">${(live && l.pick) || usesSport(k) ? 'Zet één link in de club-WhatsApp. Elke trainer kiest een team en jij koppelt ze.' : 'Zet één link in de club-WhatsApp. Elke trainer kiest zijn team of maakt een nieuw team aan. Jij krijgt een melding bij elke trainer en elk team.'}</div>
+    ${live ? `<div class="hans" style="margin:0 0 10px"><small>Link actief tot ${fmtD(l.expires)}</small>${l.pick ? 'Aanmeldingen staan in Beheerder klaar om te koppelen' : `${n} trainer${n === 1 ? '' : 's'} via deze link`}</div>
       <button class="btn pri full" data-act="admLinkShare" data-id="${esc(l.id + '|' + k)}">📤 Link delen</button>
       <button class="btn full" style="margin-top:8px" data-act="admLinkOff" data-id="${esc(l.id + '|' + k)}">Link uitzetten</button>`
     : `${l ? '<div class="muted" style="margin-bottom:8px">De vorige link is verlopen of uitgezet.</div>' : ''}<button class="btn pri full" data-act="admLinkNew" data-id="${esc(k)}">🔗 Link maken en delen (30 dagen)</button>`}`;
@@ -7648,13 +8048,15 @@ function admOverview(){
   const waitTeams = d.teams.filter(t => !t.inactive && !Object.keys(t.members || {}).length).length + openInv.filter(p => p.kind !== 'team').length;
   const waitTr = openInv.length;
   const tiles = adm.owner
-    ? [tile(clubsCount, 'clubs'), tile(d.teams.filter(t => !t.inactive).length + waitTeams, `teams${waitTeams ? ` (${waitTeams} wachten)` : ''}`), tile(tr.length, `trainers${waitTr ? ` (${waitTr} wachten)` : ''}`), tile(players, 'spelers'), tile(week, 'wedstrijden deze week'), tile(active, 'actief 7 dagen')]
-    : [tile(d.teams.filter(t => !t.inactive).length + waitTeams, `teams${waitTeams ? ` (${waitTeams} wachten)` : ''}`), tile(tr.length, `trainers${waitTr ? ` (${waitTr} wachten)` : ''}`), tile(players, 'spelers'), tile(week, 'wedstrijden deze week'), tile(d.teams.reduce((n, t) => n + t.won, 0), 'gewonnen'), tile(d.pending.length, 'uitnodigingen open')];
+    ? [tile(clubsCount, 'clubs'), tile(d.teams.filter(t => !t.inactive).length + openInv.filter(p => p.kind !== 'team').length, `teams${waitTeams ? ` (${waitTeams} wachten)` : ''}`), tile(tr.length, `trainers${waitTr ? ` (${waitTr} wachten)` : ''}`), tile(players, 'spelers'), tile(week, 'wedstrijden deze week'), tile(active, 'actief 7 dagen')]
+    : [tile(d.teams.filter(t => !t.inactive).length + openInv.filter(p => p.kind !== 'team').length, `teams${waitTeams ? ` (${waitTeams} wachten)` : ''}`), tile(tr.length, `trainers${waitTr ? ` (${waitTr} wachten)` : ''}`), tile(players, 'spelers'), tile(week, 'wedstrijden deze week'), tile(d.teams.reduce((n, t) => n + t.won, 0), 'gewonnen'), tile(d.pending.length, 'uitnodigingen open')];
   let req = '';
   if (adm.owner && d.requests.length) req = `<div class="card"><div class="ahead"><h2>Aanvragen clubbeheer</h2>${achip(d.requests.length + ' nieuw', 1)}</div>
     ${d.requests.map(r => `${arow(r.name, esc(r.name || r.email), `wil beheerder worden van ${esc(r.clubName)}${r.func ? ' · ' + esc(r.func) : ''} · ${esc(r.email || '')}`)}<div class="grid2" style="margin:4px 0 10px"><button class="btn pri" data-act="reqOk" data-id="${esc(r.id)}">Goedkeuren</button><button class="btn" data-act="reqNo" data-id="${esc(r.id)}">Afwijzen</button></div>`).join('')}</div>`;
   const recent = d.teams.slice().sort((a, b) => b.updated - a.updated).slice(0, 5);
-  return `<div class="atiles">${tiles.join('')}</div>${req}${admEventsCard()}${adm.owner ? admImportCard() : ''}
+  const sg = Object.keys(adm.signups).filter(k => signRows(k).length && (adm.owner || k === adm.club));
+  const sgc = sg.map(k => { const n = signRows(k).length; return `<div class="card pend"><div class="spbig">${n === 1 ? '1 trainer wacht' : n + ' aanmeldingen wachten'} op koppelen</div>${adm.owner ? `<div class="muted">${esc(admClubName(k))}</div>` : ''}<button class="btn pri full" style="margin-top:12px" data-act="admSuGo" data-id="${esc(k)}">Bekijken en koppelen</button></div>`; }).join('');
+  return `${sgc}${adm.owner ? '' : admNoTrainerCard(adm.club)}<div class="atiles">${tiles.join('')}</div>${req}${adm.owner ? '' : admSportCard(adm.club)}${admEventsCard()}${adm.owner ? admImportCard() : ''}
     ${adm.owner ? admClubsList(true) : admTeamsCard(d.teams)}
     ${adm.owner ? '' : admMyClubCard()}
     ${adm.owner ? '' : admLinkCard(adm.club)}
@@ -7702,7 +8104,7 @@ function admInvitedRows(){
 function admTrainersList(){
   const tr = adminTrainers(), q = (adm.q || '').toLowerCase();
   const list = tr.filter(x => !q || [x.name, x.email, ...x.teams.map(t => t.label)].join(' ').toLowerCase().includes(q));
-  return `<label class="f">Zoeken<input data-admq="1" value="${esc(adm.q || '')}" placeholder="Naam, e-mail of team" autocomplete="off"></label>
+  return `${adm.owner ? '' : admSignCard(adm.club)}<label class="f">Zoeken<input data-admq="1" value="${esc(adm.q || '')}" placeholder="Naam, e-mail of team" autocomplete="off"></label>
     <div class="card"><div class="ahead"><h2>${tr.length} trainers</h2><button class="btn sm" data-act="admInvite" data-id="${esc(adm.owner ? '' : adm.club)}">＋ Uitnodigen</button></div>
     ${admInvitedRows()}
     ${list.map(x => arow(x.name || x.email, esc(x.name || 'Naam onbekend'), `${esc(x.email || 'e-mail nog onbekend')}${x.provider ? ' · ' + (x.provider === 'google.com' ? 'Google' : 'e-mail') : ''} · ${esc(x.teams.map(t => t.label).join(', ') || 'geen team')}`,
@@ -7751,6 +8153,7 @@ function admClubView(k){
       <button class="btn full" style="margin-top:12px" data-act="admAddAdmin" data-id="${esc(k)}">＋ Clubbeheerder toevoegen</button></details></div>`;
   return `<div class="card"><div style="display:flex;align-items:center;gap:12px">${ck ? `<span class="logo clublogo" style="box-shadow:none">${clubLogo(name)}</span>` : ''}<h2 style="margin:0;font-size:24px">${esc(name)}</h2></div>
       <div class="atiles" style="margin-top:10px">${tile(cnt.teams, `teams${cnt.waitTeams ? ` (${cnt.waitTeams} wachten)` : ''}`)}${tile(cnt.trainers, `trainers${cnt.waitTrainers ? ` (${cnt.waitTrainers} wachten)` : ''}`)}${tile(cnt.players, 'spelers')}</div></div>
+    ${admSignCard(k)}${admNoTrainerCard(k)}${admSportCard(k)}
     ${admTeamsCard(ts, k === '-' ? '' : k)}
     ${k !== '-' ? lookCard(k, name) + adminCard + admLinkCard(k, true) : ''}
     ${adm.owner && k !== '-' ? `<button class="btn red full" style="margin:12px 0" data-act="admDelClub" data-id="${esc(k)}">🗑️ Club verwijderen</button>` : ''}`;
@@ -7793,6 +8196,7 @@ async function watchUser(who, startRid){
 
 // ---- acties
 async function admAction(act, id){
+  if (/^adm(Sp|Su|TrInvite)/.test(act)) return slAction(act, id);
   const api = cloud.api, d = adm.data;
   const reload = async msg => { const y = window.scrollY; if (msg) toast(msg); adm.data = null; await loadAdmin(true); requestAnimationFrame(() => window.scrollTo(0, y)); };
   try {
@@ -7813,6 +8217,7 @@ async function admAction(act, id){
       const [a1, a2] = act === 'admLinkNew' ? [null, id] : id.split('|'), k = a2;
       const cl = d.clubs.find(x => x.id === k), cname = (cl && cl.name) || (d.teams.find(t => t.club === k) || {}).clubName || k;
       if (act === 'admLinkOff'){ if (!await ask('Deze link uitzetten? Wie hem opent, kan niet meer meedoen.', 'Uitzetten')) return; await api.inviteDelete(a1).catch(() => {}); await api.pendingDel(k, a1); return reload('Link uitgezet'); }
+      if (act === 'admLinkNew' ? usesSport(k) : (d.links || []).some(x => x.id === a1 && x.pick)) return await admPickLink(k);
       let iid = a1;
       if (act === 'admLinkNew'){
         iid = randId(24); const expires = Date.now() + 30 * 864e5;
@@ -8026,6 +8431,8 @@ async function admAction(act, id){
       for (const t of ts){ await api.teamDelete(t.id).catch(e => console.warn(e)); await api.idxDel(id, t.id).catch(() => {}); }
       for (const p of pend){ await api.inviteDelete(p.id).catch(() => {}); await api.pendingDel(id, p.id).catch(() => {}); }
       try { (await api.eventsClub(id)).forEach(e => api.eventDel(id, e.id).catch(() => {})); } catch(e){}
+      if (api.sportDel) await api.sportDel(id).catch(() => {});
+      try { for (const x of await api.signupList(id)) await api.signupDel(id, x.id); } catch(e){}
       await api.clubAdminsDel(id);
       adm.view = null; adm.data = null; await loadAdmin(true); render(); window.scrollTo(0, 0); toast(`Club ${name} verwijderd`); return;
     }
@@ -8405,7 +8812,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
@@ -8507,6 +8914,15 @@ function firebaseApi(){
       inviteGet: async id => data(await fs.getDoc(d('invites', id))),
       inviteClaim: (id, uid, name) => fs.updateDoc(d('invites', id), {usedBy: uid, usedName: name || '', usedAt: Date.now()}),
       inviteDelete: id => fs.deleteDoc(d('invites', id)),
+      // wedstrijden uit Sportlink + aanmeldingen van trainers
+      sportGet: async club => data(await fs.getDoc(d('clubSport', club))),
+      sportSet: (club, v) => fs.setDoc(d('clubSport', club), v, {merge: true}),
+      sportDel: club => fs.deleteDoc(d('clubSport', club)),
+      signupList: async club => (await fs.getDocs(fs.collection(db, 'clubIndex', club, 'signups'))).docs.map(x => ({id: x.id, ...x.data()})),
+      signupGet: async (club, u) => data(await fs.getDoc(d('clubIndex', club, 'signups', u))),
+      signupSet: (club, u, v, upd) => upd ? fs.updateDoc(d('clubIndex', club, 'signups', u), v) : fs.setDoc(d('clubIndex', club, 'signups', u), v),
+      signupRes: (club, u, p, rid) => fs.updateDoc(d('clubIndex', club, 'signups', u), {['res.' + p]: rid}),
+      signupDel: (club, u) => fs.deleteDoc(d('clubIndex', club, 'signups', u)),
       // eigen lijst met teams (voor een nieuwe telefoon)
       userGet: async uid => data(await fs.getDoc(d('users', uid))),
       userSet: (uid, v) => fs.setDoc(d('users', uid), v, {merge: true}),
@@ -8700,6 +9116,7 @@ async function syncAccount(){
     const pd = Object.entries(udoc.pending || {}).filter(([rid, v]) => v && !linked.has(rid) && !Object.values(cloudMap()).some(c => c.id === rid));
     if (pd.length){ const have = pendList(); pd.forEach(([rid, v]) => { if (!have.some(p => p.rid === rid)) have.push({rid, label: v.label, at: v.at}); }); setPend(have); }
     if (pendList().length) checkPending();
+    { const l = suList(); Object.entries(udoc.signups || {}).forEach(([k, v]) => { if (v && !l[k]) l[k] = {name: '', labels: []}; }); suStore(l); if (Object.keys(l).length) checkSignups(); }
   } finally { cloud.syncing = false; }
   setTimeout(resumeInvite, 300);
 }
@@ -8993,7 +9410,7 @@ async function changeMyName(){
 function wipeDevice(){
   clearInterval(pendTimer);
   try { Object.keys(localStorage).forEach(k => { if (k.indexOf('lineup.') === 0 || k.indexOf('opstellingmaker.') === 0) localStorage.removeItem(k); }); } catch(e){}
-  [KEY, CLOUD_MAP_KEY, ME_KEY, LAST_UID, FS_KEY, PEND_KEY, RESUME_KEY].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  [KEY, CLOUD_MAP_KEY, ME_KEY, LAST_UID, FS_KEY, PEND_KEY, SU_KEY, RESUME_KEY].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
   S = defaultState(); normalize();
   cloud.links = {};
   adm.owner = false; adm.clubs = []; adm.data = null; adm.myReq = null; adm.view = null; adm.evs = []; adm.qs = [];
@@ -9120,6 +9537,7 @@ async function openInviteNow(iid, resume){
     if (!resume && !await inviteSheet({...inv, teamLabel: 'Trainers van ' + (inv.clubName || 'de club'), club: inv.clubName, multi: true, name: ''}, inviteUrl(iid))) return;
     setResume(iid);
     if (!await needLogin(`Maak een account om mee te doen met ${inv.clubName}.`, 'up')) return;
+    if (inv.pick) return openPickLink(iid, inv);
     const mine = new Set(Object.values(cloudMap()).map(c => c.id));
     const ch = await clubTeamsSheet({...inv, teamName: ''}, mine);
     if (!ch || ch.mode === 'cancel'){ setResume(null); return; }
@@ -9239,7 +9657,7 @@ function inviteSheet(inv, url){
     const lbl = inv.teamLabel || 'een team';
     d.innerHTML = iconize(`<div class="box" style="max-height:90vh;overflow:auto">
       <div class="svhead" style="margin:0 0 10px"><div class="logo ${hasClubLogo(inv.club) ? 'clublogo' : ''}">${clubLogo(inv.club)}</div><div><div class="club">${esc(inv.club || 'LineMeUp')}</div><div class="svteam">${esc(lbl)}</div></div></div>
-      <p style="margin-top:0;font-size:15px;font-weight:500;line-height:1.45">Hoi ${esc(inv.multi ? 'trainer' : (inv.name || 'trainer'))}! ${inv.kind === 'clublink' ? `<b>${esc(inv.byName || 'De club')}</b> nodigt je uit voor <b>${esc(inv.clubName || 'de club')}</b> in LineMeUp. Je maakt je eigen team aan, of haakt aan bij een team dat er al is.` : inv.kind === 'clubadmin' ? `<b>${esc(inv.byName || 'De eigenaar')}</b> nodigt je uit om <b>clubbeheerder</b> te worden van <b>${esc(inv.clubName || 'de club')}</b>. Je ziet dan alle teams en trainers van de club en kunt trainers uitnodigen.` : inv.kind === 'newteam' ? `<b>${esc(inv.byName || 'De club')}</b> nodigt je uit om trainer te worden van <b>${esc(lbl)}</b>${inv.clubName ? ' bij ' + esc(inv.clubName) : ''}. Na het inloggen staat je team klaar en voeg je je spelers toe.` : `<b>${esc(inv.byName || 'Een trainer')}</b> deelt <b>${esc(lbl)}</b> met je in LineMeUp. Samen maken jullie de opstellingen; wijzigingen zien jullie bij elkaar meteen.`}</p>
+      <p style="margin-top:0;font-size:15px;font-weight:500;line-height:1.45">Hoi ${esc(inv.multi ? 'trainer' : (inv.name || 'trainer'))}! ${inv.kind === 'clublink' ? `<b>${esc(inv.byName || 'De club')}</b> nodigt je uit voor <b>${esc(inv.clubName || 'de club')}</b> in LineMeUp. ${inv.pick ? 'Je kiest je team en de clubbeheerder koppelt je eraan. De wedstrijden staan al klaar.' : 'Je maakt je eigen team aan, of haakt aan bij een team dat er al is.'}` : inv.kind === 'clubadmin' ? `<b>${esc(inv.byName || 'De eigenaar')}</b> nodigt je uit om <b>clubbeheerder</b> te worden van <b>${esc(inv.clubName || 'de club')}</b>. Je ziet dan alle teams en trainers van de club en kunt trainers uitnodigen.` : inv.kind === 'newteam' ? `<b>${esc(inv.byName || 'De club')}</b> nodigt je uit om trainer te worden van <b>${esc(lbl)}</b>${inv.clubName ? ' bij ' + esc(inv.clubName) : ''}. Na het inloggen staat je team klaar en voeg je je spelers toe.` : `<b>${esc(inv.byName || 'Een trainer')}</b> deelt <b>${esc(lbl)}</b> met je in LineMeUp. Samen maken jullie de opstellingen; wijzigingen zien jullie bij elkaar meteen.`}</p>
       <div class="muted" style="margin:-4px 0 12px;font-size:13px">🔒 Je logt één keer in met Google of met je e-mailadres. Zo kan alleen jij bij jouw teams.</div>
       <button class="btn pri full big" data-r="ok">✅ Meedoen</button>
       ${standalone ? '' : `<div class="sgroup" style="margin-top:16px">📲 LineMeUp op je beginscherm zetten</div>
@@ -9341,7 +9759,7 @@ function onbSteps(t = team(), se = season()){
 // welkom-stappen voor nieuwe trainers: als grote pop-up (niet meer als blok onder Wedstrijden)
 function onbActive(){
   const t = team(); if (!myUid() || isViewOnly() || !t.onb || t.onbBy !== myUid() || t.inactive) return false;
-  if (t.name === PLACEHOLDER && pendList().length) return false;
+  if (t.name === PLACEHOLDER && (pendList().length || Object.keys(suList()).length)) return false;
   try { if (localStorage.getItem(ONB_KEY(t.id))) return false; } catch(e){}
   return onbSteps().some(x => !x.done);
 }
