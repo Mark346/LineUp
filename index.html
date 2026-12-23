@@ -7992,7 +7992,7 @@ async function admAction(act, id){
       if (!canEditLook(id)){ await tell('Alleen de clubbeheerder van deze club of de eigenaar kan de clubkleuren aanpassen.'); return; }
       const cl = d.clubs.find(x => x.id === id), cname = (cl && cl.name) || (d.teams.find(t => t.club === id) || {}).clubName || id;
       const v = await lookSheet(id, cname); if (!v) return;
-      await api.clubAdminsSet(id, {name: cname, look: v});
+      await api.clubAdminsSet(id, cl && cl.name ? {look: v} : {name: cname, look: v});   // clubbeheerder mag van de regels alleen look wijzigen
       setLooks([{id, look: v}]); return reload(v.off ? 'Standaardkleuren teruggezet' : 'Clubkleuren opgeslagen');
     }
     if (act === 'admNewClub'){
