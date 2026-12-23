@@ -6130,13 +6130,17 @@ document.addEventListener('click', async e => {
       const wie = g.us ? (g.by ? pshort(player(g.by)) : g.og ? 'eigen doelpunt tegenstander' : 'doelpunt') : 'tegendoelpunt';
       if (await ask(`Laatste score weghalen (${wie})?`, 'Weghalen')){ delGoal(m, g.id); toast('Score weggehaald'); } break; }
     case 'togglePos': se.usePositions = !se.usePositions; commit(); toast(se.usePositions ? 'Voorkeursposities aan' : 'Voorkeursposities uit'); break;
-    case 'rulesSheet': { const r = await autoSheet(m);
+    case 'rulesSheet': { const regelsWas = JSON.stringify(activeRules(m)), r = await autoSheet(m);
       if (r === 'auto'){
         const filled = m.segments.some(lu => !isEmptySeg(lu));
         if (filled && !await ask('De hele opstelling opnieuw invullen? Wat je zelf hebt neergezet wordt vervangen.', 'Invullen')){ render(); break; }
         generate(m, false, 0); autoMark(m); m.edited = true; ui.autoAt = Date.now(); ui.seg = 0; ui.sel = null; commit(); logMet('autoAll'); toast('Hele wedstrijd opgesteld ⚡'); break; }
       if (r === 'regen'){ generate(m, false, ui.seg + 1); m.edited = true; commit(); toast('De rest van de wedstrijd is opnieuw eerlijk verdeeld'); break; }
-      if (m.phase === 'prep') regenIfNeeded(m);
+      // alleen sluiten verandert niets; na een andere regel verdelen we opnieuw, behalve als de trainer zelf schoof
+      if (m.phase === 'prep' && JSON.stringify(activeRules(m)) !== regelsWas){
+        if (isAutoLineup(m)){ generate(m, false, 0); autoMark(m); toast('Opstelling bijgewerkt'); }
+        else toast('Je eigen opstelling blijft staan');
+      }
       commit(); break; }
     case 'autoAll': case 'autoMix': {
       const mix = act === 'autoMix';
@@ -6829,7 +6833,7 @@ const HELP_TIPS = [
   ['Een invaller toevoegen', 'Een invaller komt eerst bij de reserves. Zet hem daarna zelf in de opstelling of in een wissel.'],
   ['Spelers zelf laten invullen', 'Kies bij Instellingen → Spelers "Vraag het de spelers / ouders" en deel de link in de team-app.'],
   ['Doelpunten bijhouden', 'Tik tijdens de wedstrijd op "Wij scoren" of "Tegen". Bij je eigen doelpunt kies je de maker.'],
-  ['Alles weer terugzetten', 'Staat er iets raar in de opstelling? Onder de drie puntjes in de live wedstrijd staan opties om posities terug te zetten of de rest eerlijk te verdelen.']
+  ['Een andere opstelling', 'Wil je vóór de wedstrijd een andere opstelling? Tik in de voorbereiding op "Meer" en kies "Andere verdeling". De app verdeelt de spelers dan opnieuw.']
 ];
 const HELP_FAQ = [
   ['Hoe nodig ik een mede-trainer uit?', 'Ga naar Instellingen → Team en account en kies "Trainer uitnodigen". Je stuurt de link via WhatsApp.'],
@@ -8812,7 +8816,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.2';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.3';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
