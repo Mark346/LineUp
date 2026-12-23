@@ -2847,7 +2847,7 @@ function viewMatch(){
     <div class="card">
       <h2>${ph === 'live' ? '▶️ Live opstelling' : ph === 'prep' ? '📋 Opstelling' : '📋 Opstelling'}</h2>
 
-      ${ph === 'live' || ph === 'post' ? '' : ph === 'prep' ? (simpleLive(m) ? '' : prepTijdlijn(m, times) + zelfHint(m) + prepPlanLine(m)) : `<div>${segStrip(m, times)}</div>`}
+      ${ph === 'live' || ph === 'post' ? '' : ph === 'prep' ? (simpleLive(m) ? '' : prepTijdlijn(m, times)) : `<div>${segStrip(m, times)}</div>`}
       ${ph === 'post' ? `<div class="segnow">Opstelling van <b>${esc(blockLabel(m, ui.seg))}</b> · ${times[ui.seg][0]}'–${times[ui.seg][1]}'</div>` : ''}
       ${ph === 'live' && ui.peek ? `<div class="peekbar"><span>👁️ Je kijkt alleen naar <b>${esc(blockLabel(m, ui.seg))}</b>. Nu loopt <b>${esc(blockLabel(m, cur))}</b>.</span><button class="btn sm" data-act="seg" data-i="${cur}">Terug naar ${esc(blockLabel(m, cur))}</button></div>` : ''}
       ${ui.seg > 0 && ph !== 'prep' && !(ph === 'live' && !ui.peek) ? (() => {
@@ -2855,7 +2855,7 @@ function viewMatch(){
         const ins = lu.filter(id => id && !prevLu.includes(id)), outs = prevLu.filter(id => id && !lu.includes(id));
         return `<div class="wissel">🔁 Op ${times[ui.seg][0]}': <b style="color:var(--ok)">erin</b> ${ins.map(id => esc(pname(id))).join(', ') || '–'} · <b style="color:var(--red)">eruit</b> ${outs.map(id => esc(pname(id))).join(', ') || '–'}</div>`;
       })() : ''}
-      ${ph === 'prep' ? prepCompact(m, ui.seg, up, bench, minUp) : pitchHTML(m, ui.seg, editable, true)}
+      ${ph === 'prep' ? prepCompact(m, ui.seg, up, bench, minUp) + (simpleLive(m) ? '' : prepTlCap(m, times) + zelfHint(m) + prepPlanLine(m)) : pitchHTML(m, ui.seg, editable, true)}
       ${editable ? `${ph === 'prep' ? '' : `
       <div class="benchtitle">${ph === 'live' ? 'Bank · minst gespeeld eerst' : '🪑 Reserves'} <span>${ph === 'live'
         ? `doel ± ${Math.round(m.settings.matchMinutes * m.settings.fieldPlayers / Math.max(1, (m.present || []).filter(id => player(id)).length))}'`
@@ -4387,11 +4387,11 @@ function wswCard(m, times){
   const tus = (m.mid || []).some(x => x.blk === s);
   return `<div class="card wsw">
     <h2>👥 Wie stond waar</h2>
-    <div class="whint">Klopt de opstelling niet? Tik op twee spelers om ze van plek te ruilen, of op een speler en een reserve als eigenlijk iemand anders speelde.</div>
     ${tijdlijnHTML(st, times, {mode: 'prep', sel: s}).replace(/data-act="seg"/g, 'data-act="wswSeg"')}
-    <div class="tlcap"><b>${s > 0 ? `Vanaf ${esc(lcNaam(wisselNaam(st, times[s][0])))}` : 'Vanaf de aftrap'}</b><small>${fmtMin(times[s][0])}'–${fmtMin(times[s][1])}'</small></div>
     ${lvField(m, items, {cls: 'prepf', inset: 34})}
     <div class="lvres prepres"><div class="lrt">RESERVES <span>minuten hele wedstrijd</span></div>${resHtml ? `<div class="lrg">${resHtml}</div>` : '<div class="lrleeg">Geen reserves in dit stuk</div>'}</div>
+    <div class="tlcap" style="margin-top:12px"><b>${s > 0 ? `Vanaf ${esc(lcNaam(wisselNaam(st, times[s][0])))}` : 'Vanaf de aftrap'}</b><small>${fmtMin(times[s][0])}'–${fmtMin(times[s][1])}'</small></div>
+    <div class="whint">Klopt de opstelling niet? Tik op twee spelers om ze van plek te ruilen, of op een speler en een reserve als eigenlijk iemand anders speelde.</div>
     ${tus ? `<div class="whint">↓ = in dit stuk tussendoor gewisseld.</div>` : ''}
     <button class="tusbtn" data-act="tusSheet"><span>🔁 Tussendoor-wissels <small>· ${(m.mid || []).length ? (m.mid || []).length + ' in deze wedstrijd' : 'nog geen'}</small></span><span aria-hidden="true">›</span></button>
     ${w.sel ? `<div class="whint geel">${esc(selNm)} gekozen. Tik op ${w.sel.type === 'b' ? 'de speler die eigenlijk niet speelde' : 'wie er eigenlijk op die plek stond, of op een reserve'}.</div>` : ''}
@@ -6505,9 +6505,11 @@ function liveStand(m){
   return cur < last ? `volgende: ${wisselKort(m.settings, times[cur + 1][0])}` : 'laatste stuk';
 }
 // tijdlijn in de voorbereiding: tik op een stukje om die opstelling te zien en aan te passen
-function prepTijdlijn(m, times){
+function prepTijdlijn(m, times){ return tijdlijnHTML(m.settings, times, {mode: 'prep', sel: ui.seg}); }
+// onder het veld: welk wisselmoment je bekijkt, met de minuten
+function prepTlCap(m, times){
   const st = m.settings, s = ui.seg, n = times.length - 1;
-  return tijdlijnHTML(st, times, {mode: 'prep', sel: s}) + `<div class="tlcap"><b>${s > 0 ? `Vanaf ${esc(lcNaam(wisselNaam(st, times[s][0])))}` : 'Vanaf de aftrap'}</b><small>${fmtMin(times[s][0])}'–${fmtMin(times[s][1])}'</small></div>`
+  return `<div class="tlcap" style="margin-top:12px"><b>${s > 0 ? `Vanaf ${esc(lcNaam(wisselNaam(st, times[s][0])))}` : 'Vanaf de aftrap'}</b><small>${fmtMin(times[s][0])}'–${fmtMin(times[s][1])}'</small></div>`
     + `<div class="tlnext">${s > 0 ? wmTekst(s, n).replace(/^w/, 'W') : `Opstelling bij de aftrap · daarna ${n} wisselmoment${n === 1 ? '' : 'en'}`}</div>`;
 }
 // kop van de speeltijdtabel: de tijdlijn, met per stukje een kolom en een lege kolom voor elke pauze
@@ -8914,7 +8916,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.12';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-23.13';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
