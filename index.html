@@ -1452,6 +1452,11 @@
   .bigsb .s1pl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .bigsb .s1pl button{border:0;border-radius:18px;height:84px;font:inherit;font-weight:900;font-size:30px;cursor:pointer}
   .bigsb .s1pl .u{background:var(--lvlg);color:#fff}.bigsb .s1pl .t{background:#fff;color:#151515}
+  .s1nm{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 14px;border:2px solid #dfe9e2;border-radius:12px;margin:4px 0 10px}
+  .s1chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.s1chips button{font:inherit;font-weight:700;background:#f1f5f2;border:1px solid #dfe9e2;border-radius:999px;padding:7px 13px;cursor:pointer}
+  .s1tip{background:#fff8d6;border:1px solid #f1dc7a;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4;margin-bottom:14px}
+  .s1mk{margin-top:10px;font-weight:700;font-size:14px;opacity:.9}
+  .s1name{display:block;margin:-8px auto 14px;background:none;border:0;color:#5b6b62;font:inherit;font-size:13px;text-decoration:underline;padding:6px;cursor:pointer}
   .s1undo{display:block;margin:0 auto 14px;background:none;border:0;color:var(--lvlg);font:inherit;font-weight:700;text-decoration:underline;padding:8px;cursor:pointer}
   .s1res{background:#151515;color:#fff;border-radius:20px;padding:16px;text-align:center;margin-bottom:12px}
   .s1res .r1{font-size:13px;color:#aaa;font-weight:700;letter-spacing:.06em}.s1res .r2{font-size:56px;font-weight:900;line-height:1.1}.s1res .r3{font-weight:700}
@@ -3151,14 +3156,32 @@ async function newMatch1(){
     phase:'live', cur:0, goals:{}, lvl:1, ownPlan:true, cutsLocked:true};
   se.matches.push(m); ui.matchId = m.id; ui.tab = 'matches'; commit(); window.scrollTo(0, 0);
 }
+// Score: wie scoorde? Vrij tekstveld, mag leeg. Namen die je eerder typte staan klaar om aan te tikken
+async function s1Maker(){
+  const cnt = {}; season().matches.forEach(x => (x.s1m || []).forEach(n => { if (n) cnt[n] = (cnt[n] || 0) + 1; }));
+  const vaak = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 6);
+  const pr = sheetPick(`<h3 class="wktit">⚽ Doelpunt! Wie scoorde?</h3>
+    <input id="s1nm" class="s1nm" type="text" placeholder="Naam (mag leeg)" autocomplete="off" maxlength="30">
+    ${vaak.length ? `<div class="s1chips">${vaak.map(n => `<button data-r="n:${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+    <div class="s1tip">💡 <b>Tip:</b> met <b>Opstelling</b> tik je de maker gewoon aan en zie je in Statistieken wie je topscorer is.</div>
+    <button class="btn pri full" data-r="ok">Opslaan</button>
+    <button class="btn full wkann" style="margin-top:8px" data-r="no">Overslaan</button>`);
+  const inp = document.getElementById('s1nm');
+  if (inp){ inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); inp.closest('.modal').querySelector('[data-r=ok]').click(); } }); setTimeout(() => inp.focus(), 50); }
+  const r = await pr;
+  if (r && r.startsWith('n:')) return r.slice(2);
+  return r === 'ok' && inp ? inp.value.trim().slice(0, 30) : '';
+}
+const s1Makers = m => { const c = {}; (m.s1m || []).forEach(n => { if (n) c[n] = (c[n] || 0) + 1; });
+  const l = Object.entries(c).map(([n, k]) => esc(n) + (k > 1 ? ' ' + k : '')); return l.length ? `<div class="s1mk">⚽ ${l.join(' · ')}</div>` : ''; };
 function viewScore1(m){
   const thuis = m.home !== false, us = +m.goalsFor || 0, them = +m.goalsAgainst || 0, opp = m.opponent || 'Tegenstander';
   const L = thuis ? [team().name, us, 'u'] : [opp, them, 't'], R = thuis ? [opp, them, 't'] : [team().name, us, 'u'];
   const back = `<div class="backrow"><button class="btn sm" data-act="back">‹ Wedstrijden</button><h2>${m.phase === 'done' ? 'Uitslag' : esc(opp)}</h2></div>`;
   if (m.phase === 'done') return `<div class="fsz fs0">${back}
-    <div class="s1res"><div class="r1">EINDSTAND</div><div class="r2">${L[1]} – ${R[1]}</div><div class="r3">${esc(matchTitle(m))}</div></div>
+    <div class="s1res"><div class="r1">EINDSTAND</div><div class="r2">${L[1]} – ${R[1]}</div><div class="r3">${esc(matchTitle(m))}</div>${s1Makers(m)}</div>
     <div class="muted" style="text-align:center;margin-bottom:14px">Opgeslagen in je wedstrijden ✓</div>
-    ${nudge('n1score', '⚽', 'Wil je ook bijhouden wie er scoorde? Met Opstelling kies je bij elk doelpunt de maker en kun je wisselen. Met Wisselplan plan je ook je wissels vooruit.')}
+    ${nudge('n1score', '⚽', 'Wil je ook je opstelling bijhouden? Met Opstelling tik je de maker gewoon aan en kun je wisselen. Met Wisselplan plan je ook je wissels vooruit.')}
     <button class="btn full" data-act="back">Klaar</button>
     <div style="text-align:center;margin:22px 0 0"><button class="linkback" data-act="s1Edit">✏️ Toch iets aanpassen</button></div>
     <div style="text-align:center;margin:18px 0 24px"><button class="linkred" data-act="delMatch">Wedstrijd verwijderen</button></div></div>`;
@@ -3166,8 +3189,9 @@ function viewScore1(m){
   return `<div class="fsz fs0">${back}
     <div class="bigsb"><div class="tn"><div><small>THUIS</small>${esc(L[0])}</div><div><small>UIT</small>${esc(R[0])}</div></div>
       <div class="sc"><div>${L[1]}</div><span>–</span><div>${R[1]}</div></div>
-      <div class="s1pl">${btn(L)}${btn(R)}</div></div>
+      <div class="s1pl">${btn(L)}${btn(R)}</div>${s1Makers(m)}</div>
     ${(m.s1 || []).length ? `<button class="s1undo" data-act="s1Undo">↶ Laatste doelpunt ongedaan</button>` : '<div style="height:10px"></div>'}
+    ${m.s1skip && (m.s1m || []).includes('') ? `<button class="s1name" data-act="s1Name">⚽ Toch een maker invullen</button>` : ''}
     <div class="segc" style="margin-bottom:22px"><button class="${thuis ? 'on' : ''}" data-act="home" data-v="1">🏠 Thuis</button><button class="${thuis ? '' : 'on'}" data-act="home" data-v="0">🚌 Uit</button></div>
     <button class="btn full big" data-act="s1End">🏁 Einde wedstrijd</button>
     <div class="muted" style="text-align:center;font-size:12px;margin-top:10px">De uitslag komt daarna in je lijst met wedstrijden.</div>
@@ -5892,8 +5916,11 @@ document.addEventListener('click', async e => {
     case 'lvlSet': { const v = +el.dataset.v; if (v === lvl()) break; setLvl(v); ui.matchId = null; render(); toast(`Je gebruikt nu ${lvlName(v)}`); break; }
     case 'nYes': case 'nNo': case 'nNever': case 'trialKeep': case 'trialBack': await nudgeAct(act, id, m); break;
     case 'newMatch1': await newMatch1(); break;
-    case 's1Goal': if (m && m.phase !== 'done'){ const k = el.dataset.v === 'us' ? 'goalsFor' : 'goalsAgainst'; m[k] = (+m[k] || 0) + 1; m.s1 = [...(m.s1 || []), el.dataset.v]; if (m.phase === 'prep') m.phase = 'live'; commit(); } break;
-    case 's1Undo': if (m && (m.s1 || []).length){ const k = m.s1.pop() === 'us' ? 'goalsFor' : 'goalsAgainst'; m[k] = Math.max(0, (+m[k] || 0) - 1); commit(); } break;
+    case 's1Goal': if (m && m.phase !== 'done'){ const us = el.dataset.v === 'us', k = us ? 'goalsFor' : 'goalsAgainst'; m[k] = (+m[k] || 0) + 1; m.s1 = [...(m.s1 || []), el.dataset.v]; if (m.phase === 'prep') m.phase = 'live'; commit();
+      // eerste doelpunt zonder naam = deze wedstrijd niet meer vragen; invullen kan nog via het kleine linkje
+      if (us){ const vraag = !m.s1skip, nm = vraag ? await s1Maker() : ''; if (vraag && !nm && !(m.s1m || []).length) m.s1skip = true; m.s1m = [...(m.s1m || []), nm]; commit(); } } break;
+    case 's1Name': if (m){ const k = (m.s1m || []).lastIndexOf(''); if (k < 0) break; const nm = await s1Maker(); if (nm){ m.s1m[k] = nm; commit(); } } break;
+    case 's1Undo': if (m && (m.s1 || []).length){ const was = m.s1.pop(), k = was === 'us' ? 'goalsFor' : 'goalsAgainst'; m[k] = Math.max(0, (+m[k] || 0) - 1); if (was === 'us' && (m.s1m || []).length) m.s1m.pop(); commit(); } break;
     case 's1End': if (m){ m.phase = 'done'; m.cutsLocked = true; if (m.goalsFor === '') m.goalsFor = 0; if (m.goalsAgainst === '') m.goalsAgainst = 0; commit(); window.scrollTo(0, 0); } break;
     case 's1Edit': if (m){ m.phase = 'live'; commit(); } break;
     case 'l2B': { const l2 = lvGet(m); if (l2.pos != null){ const lu = m.segments[m.cur || 0] || []; if (lu[l2.pos]) l2.l2 = {slot: l2.pos, inId: id}; l2.pos = null; } else l2.bpick = l2.bpick === id ? null : id; render(); break; }
@@ -8988,7 +9015,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ===================== Online samenwerken (Firebase, met inloggen) ===================== */
-const APP_VERSION = '2026-12-23.18';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
+const APP_VERSION = '2026-12-24.1';    // bij elke nieuwe versie aanpassen: telefoons laden dan vanzelf opnieuw
 // nieuwe versie op GitHub? dan automatisch verversen (ook als de app op het beginscherm staat)
 async function checkNewVersion(){
   if (!/^https?:/.test(location.protocol)) return;
