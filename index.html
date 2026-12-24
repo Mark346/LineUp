@@ -1456,6 +1456,7 @@
   .s1chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.s1chips button{font:inherit;font-weight:700;background:#f1f5f2;border:1px solid #dfe9e2;border-radius:999px;padding:7px 13px;cursor:pointer}
   .s1tip{background:#fff8d6;border:1px solid #f1dc7a;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4;margin-bottom:14px}
   .s1mk{margin-top:10px;font-weight:700;font-size:14px;opacity:.9}
+  .s1name{display:block;margin:-8px auto 14px;background:none;border:0;color:#5b6b62;font:inherit;font-size:13px;text-decoration:underline;padding:6px;cursor:pointer}
   .s1undo{display:block;margin:0 auto 14px;background:none;border:0;color:var(--lvlg);font:inherit;font-weight:700;text-decoration:underline;padding:8px;cursor:pointer}
   .s1res{background:#151515;color:#fff;border-radius:20px;padding:16px;text-align:center;margin-bottom:12px}
   .s1res .r1{font-size:13px;color:#aaa;font-weight:700;letter-spacing:.06em}.s1res .r2{font-size:56px;font-weight:900;line-height:1.1}.s1res .r3{font-weight:700}
@@ -3190,6 +3191,7 @@ function viewScore1(m){
       <div class="sc"><div>${L[1]}</div><span>–</span><div>${R[1]}</div></div>
       <div class="s1pl">${btn(L)}${btn(R)}</div>${s1Makers(m)}</div>
     ${(m.s1 || []).length ? `<button class="s1undo" data-act="s1Undo">↶ Laatste doelpunt ongedaan</button>` : '<div style="height:10px"></div>'}
+    ${m.s1skip && (m.s1m || []).includes('') ? `<button class="s1name" data-act="s1Name">⚽ Toch een maker invullen</button>` : ''}
     <div class="segc" style="margin-bottom:22px"><button class="${thuis ? 'on' : ''}" data-act="home" data-v="1">🏠 Thuis</button><button class="${thuis ? '' : 'on'}" data-act="home" data-v="0">🚌 Uit</button></div>
     <button class="btn full big" data-act="s1End">🏁 Einde wedstrijd</button>
     <div class="muted" style="text-align:center;font-size:12px;margin-top:10px">De uitslag komt daarna in je lijst met wedstrijden.</div>
@@ -5915,7 +5917,9 @@ document.addEventListener('click', async e => {
     case 'nYes': case 'nNo': case 'nNever': case 'trialKeep': case 'trialBack': await nudgeAct(act, id, m); break;
     case 'newMatch1': await newMatch1(); break;
     case 's1Goal': if (m && m.phase !== 'done'){ const us = el.dataset.v === 'us', k = us ? 'goalsFor' : 'goalsAgainst'; m[k] = (+m[k] || 0) + 1; m.s1 = [...(m.s1 || []), el.dataset.v]; if (m.phase === 'prep') m.phase = 'live'; commit();
-      if (us){ const nm = await s1Maker(); m.s1m = [...(m.s1m || []), nm]; commit(); } } break;
+      // eerste doelpunt zonder naam = deze wedstrijd niet meer vragen; invullen kan nog via het kleine linkje
+      if (us){ const vraag = !m.s1skip, nm = vraag ? await s1Maker() : ''; if (vraag && !nm && !(m.s1m || []).length) m.s1skip = true; m.s1m = [...(m.s1m || []), nm]; commit(); } } break;
+    case 's1Name': if (m){ const k = (m.s1m || []).lastIndexOf(''); if (k < 0) break; const nm = await s1Maker(); if (nm){ m.s1m[k] = nm; commit(); } } break;
     case 's1Undo': if (m && (m.s1 || []).length){ const was = m.s1.pop(), k = was === 'us' ? 'goalsFor' : 'goalsAgainst'; m[k] = Math.max(0, (+m[k] || 0) - 1); if (was === 'us' && (m.s1m || []).length) m.s1m.pop(); commit(); } break;
     case 's1End': if (m){ m.phase = 'done'; m.cutsLocked = true; if (m.goalsFor === '') m.goalsFor = 0; if (m.goalsAgainst === '') m.goalsAgainst = 0; commit(); window.scrollTo(0, 0); } break;
     case 's1Edit': if (m){ m.phase = 'live'; commit(); } break;
